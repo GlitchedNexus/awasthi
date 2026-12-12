@@ -25,6 +25,7 @@ coverage.xml
 .ruff_cache/
 .mypy_cache/
 .pyright/
+.import_linter_cache/
 
 
 # Environment / secrets

@@ -10,6 +10,7 @@ Django + Django REST framework API, backed by PostgreSQL.
 | Database | PostgreSQL 18 in Docker (`compose.yaml`), psycopg 3 |
 | Formatting and linting | ruff |
 | Type checking | mypy (strict) with `django-stubs` and `djangorestframework-stubs` |
+| Import rules | import-linter |
 | Tests | pytest, pytest-django, pytest-cov, pytest-xdist, factory-boy |
 
 This file is the reference for how the server is built and the conventions to
@@ -52,7 +53,7 @@ variables override it, including ones passed to make, e.g.
 |---|---|
 | `make install` | `uv sync`: install dependencies into `.venv` |
 | `make format` | Format and apply automatic lint fixes |
-| `make lint` | Check formatting and lint; changes nothing |
+| `make lint` | Check formatting, lint and import rules; changes nothing |
 | `make typecheck` | mypy, strict |
 | `make migrations-check` | Fail if a model change has no migration (starts the database) |
 | `make test` | Run the test suite (starts the database if it isn't running) |
@@ -166,6 +167,9 @@ Each Django app is a top-level package in `apps/server`. To add one:
 4. If it has endpoints, give it a `urls.py` and include it in `config/urls.py`
    under `api/<name>/`.
 5. Create `tests/<name>/__init__.py` and its test modules.
+6. Register it with the import rules in `pyproject.toml`
+   (`[tool.importlinter]`): add it to `root_packages` and to every contract
+   list commented `# apps`. Until then its imports aren't checked.
 
 ### One module per resource
 
@@ -368,11 +372,42 @@ class UserViewSet(viewsets.ModelViewSet[User]):
   the serializer, the status code. Logic that writes data belongs in model
   managers or serializer `create()` / `update()`.
 
+### Import rules
+
+`make lint` runs [import-linter](https://import-linter.readthedocs.io/) with
+these contracts (in `pyproject.toml`). Each has a number that appears in the
+lint output; refer to rules by it (e.g. in reviews: "this breaks IMP1").
+
+| ID | Title | Rule | Why |
+|---|---|---|---|
+| IMP1 | Layered apps | Within an app, `views` may import `serializers` and `models`, `serializers` may import `models`, never the other way | Keeps HTTP handling, input/output shapes and data separate, and prevents circular imports |
+| IMP2 | Independent core | `core` doesn't import feature apps | `core` is shared by every app; depending on one would tangle them all together |
+| IMP3 | No config imports | Apps don't import `config` | Read settings with `from django.conf import settings`, which respects the active settings module |
+| IMP4 | No test imports | Production code doesn't import `tests` | Factories and fixtures stay out of the app |
+
+- Check a single rule with `uv run lint-imports --contract IMP1`.
+- New rules take the next number. A removed rule's number is never reused,
+  so old references stay unambiguous.
+
+- Feature apps may import each other (e.g. a future `orders` app importing
+  `users.models`). Prefer Django's string references where they exist:
+  `settings.AUTH_USER_MODEL`, `"users.User"`, `include("users.urls")`.
+- Modules outside the three layers (`admin.py`, `urls.py`, `apps.py`) aren't
+  constrained by the layers rule.
+- A broken contract is fixed by moving code to the right layer, not by
+  editing the contract.
+
 ### Code style
 
 - `make format` before committing; `make lint` must pass. Line length is 100.
 - Everything is typed; mypy runs in strict mode. Annotate every function,
   including tests (`-> None`).
+- **mypy is the only type checker that counts.** Pyright/basedpyright (the
+  default in many editors) doesn't understand Django and reports false errors,
+  so `pyproject.toml` turns its type checking off; it still provides
+  completion, hover and unresolved-import errors. For type errors in your
+  editor, use a mypy integration (e.g. the "Mypy Type Checker" extension in
+  VS Code), which reads the same config. Don't add `# pyright: ignore` comments.
 - Silence a check only on the exact line, with the specific code and a reason:
   `# type: ignore[misc]  # deliberate`, `# noqa: S105`. Bare `# type: ignore`
   or `# noqa` is not allowed (ruff flags unused ones).
