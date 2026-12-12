@@ -1,0 +1,146 @@
+[project]
+name = "sharded-server"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "django>=6.1.4",
+    "django-stubs-ext>=6.1.3",
+    "djangorestframework>=3.18.3",
+    "drf-spectacular>=0.30.0",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=6.1.3",
+    "djangorestframework-stubs>=3.18.2",
+    "factory-boy>=3.3.3",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+package = false
+
+# ---------------------------------------------------------------------------
+# Ruff
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = [
+  # Pycodestyle and Pyflakes
+  "E4",
+  "E7",
+  "E9",
+  "F",
+  "W605",
+  # Import sorting and syntax upgrades
+  "I",
+  "UP",
+  # Django-specific checks
+  "DJ",
+  # Common bugs and simplifications
+  "B",
+  "C4",
+  "PIE",
+  "SIM",
+  # Security-related patterns
+  "S",
+  # Timezone-aware datetimes
+  "DTZ",
+  # Logging and stray prints
+  "G",
+  "LOG",
+  "T20",
+  # Pytest conventions
+  "PT",
+  # Unused noqa directives
+  "RUF100",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]  # asserts and dummy passwords
+"**/test_*.py" = ["S101"]
+"**/conftest.py" = ["S101"]
+# Settings modules layer on top of base via star imports.
+"config/settings/*.py" = ["F403", "F405"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+# ---------------------------------------------------------------------------
+# Mypy (with the Django and DRF plugins)
+# ---------------------------------------------------------------------------
+
+[tool.mypy]
+python_version = "3.14"
+files = ["."]
+exclude = ['^\.venv/', '/migrations/']
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+
+[[tool.mypy.overrides]]
+# factory-boy's type hints are partial; relax the strictest checks in tests only.
+module = ["tests.*"]
+disallow_untyped_calls = false
+
+[[tool.mypy.overrides]]
+# factory/__init__.py re-exports its API without __all__.
+module = ["factory", "factory.*"]
+implicit_reexport = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+# ---------------------------------------------------------------------------
+# Pytest and coverage
+# ---------------------------------------------------------------------------
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--strict-config",
+  # Keep the test database between runs (migrations still apply);
+  # pass --create-db to rebuild it from scratch.
+  "--reuse-db",
+  "--cov",
+  "--cov-report=term-missing",
+]
+xfail_strict = true
+filterwarnings = ["error"]
+markers = ["slow: slow tests (deselect with -m 'not slow')"]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = [
+  ".venv/*",
+  "*/migrations/*",
+  "tests/*",
+  "manage.py",
+  "config/asgi.py",
+  "config/wsgi.py",
+  "config/settings/dev.py",
+  "config/settings/prod.py",
+]
+
+[tool.coverage.report]
+skip_covered = true
+fail_under = 90
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
