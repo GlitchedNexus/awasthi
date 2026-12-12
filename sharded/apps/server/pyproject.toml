@@ -1,0 +1,201 @@
+[project]
+name = "sharded-server"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "django>=6.1.4",
+    "django-stubs-ext>=6.1.3",
+    "djangorestframework>=3.18.3",
+    "drf-spectacular>=0.30.0",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]>=6.1.3",
+    "djangorestframework-stubs>=3.18.2",
+    "factory-boy>=3.3.3",
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+package = false
+
+# ---------------------------------------------------------------------------
+# Ruff
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = [
+  # Pycodestyle and Pyflakes
+  "E4",
+  "E7",
+  "E9",
+  "F",
+  "W605",
+  # Import sorting and syntax upgrades
+  "I",
+  "UP",
+  # Django-specific checks
+  "DJ",
+  # Common bugs and simplifications
+  "B",
+  "C4",
+  "PIE",
+  "SIM",
+  # Security-related patterns
+  "S",
+  # Timezone-aware datetimes
+  "DTZ",
+  # Logging and stray prints
+  "G",
+  "LOG",
+  "T20",
+  # Pytest conventions
+  "PT",
+  # Unused noqa directives
+  "RUF100",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]  # asserts and dummy passwords
+"**/test_*.py" = ["S101"]
+"**/conftest.py" = ["S101"]
+# Settings modules layer on top of base via star imports.
+"config/settings/*.py" = ["F403", "F405"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+# ---------------------------------------------------------------------------
+# Mypy (with the Django and DRF plugins)
+# ---------------------------------------------------------------------------
+
+[tool.mypy]
+python_version = "3.14"
+files = ["."]
+exclude = ['^\.venv/', '/migrations/']
+strict = true
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+
+[[tool.mypy.overrides]]
+# factory-boy's type hints are partial; relax the strictest checks in tests only.
+module = ["tests.*"]
+disallow_untyped_calls = false
+
+[[tool.mypy.overrides]]
+# factory/__init__.py re-exports its API without __all__.
+module = ["factory", "factory.*"]
+implicit_reexport = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+# ---------------------------------------------------------------------------
+# Import linter (`make lint`): which code may import which
+# ---------------------------------------------------------------------------
+# Adding an app? Add it to root_packages and to every list marked "apps" below
+# (README, "Apps" checklist). Rules are numbered IMP1, IMP2, ...; check one with
+# `uv run lint-imports --contract IMP1`. Never reuse a retired number.
+
+[tool.importlinter]
+root_packages = ["config", "tests", "core", "users"]
+
+[[tool.importlinter.contracts]]
+id = "IMP1"
+name = "IMP1 Layered apps: views -> serializers -> models, never upwards"
+type = "layers"
+containers = ["core", "users"]  # apps
+# Parentheses: an app doesn't have to have every layer.
+layers = ["(views)", "(serializers)", "(models)"]
+
+[[tool.importlinter.contracts]]
+id = "IMP2"
+name = "IMP2 Independent core: core doesn't import feature apps"
+type = "forbidden"
+source_modules = ["core"]
+forbidden_modules = ["users"]  # apps, except core
+
+[[tool.importlinter.contracts]]
+id = "IMP3"
+name = "IMP3 No config imports: apps use django.conf.settings, not config"
+type = "forbidden"
+source_modules = ["core", "users"]  # apps
+forbidden_modules = ["config"]
+
+[[tool.importlinter.contracts]]
+id = "IMP4"
+name = "IMP4 No test imports: production code doesn't import tests"
+type = "forbidden"
+source_modules = ["config", "core", "users"]  # apps, plus config
+forbidden_modules = ["tests"]
+
+# ---------------------------------------------------------------------------
+# basedpyright / pyright (editor language server)
+# ---------------------------------------------------------------------------
+# mypy is the type checker of record: its Django plugin understands models,
+# managers and settings, which pyright cannot. Pyright stays on for editor
+# features (completion, hover, go-to-definition, unresolved imports) but does
+# no type checking, so editors don't show false errors on Django code.
+
+[tool.basedpyright]
+typeCheckingMode = "off"
+# Still flag imports that don't resolve (typos, missing dependencies).
+reportMissingImports = "error"
+venvPath = "."
+venv = ".venv"
+
+# ---------------------------------------------------------------------------
+# Pytest and coverage
+# ---------------------------------------------------------------------------
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--strict-config",
+  # Keep the test database between runs (migrations still apply);
+  # pass --create-db to rebuild it from scratch.
+  "--reuse-db",
+  "--cov",
+  "--cov-report=term-missing",
+]
+xfail_strict = true
+filterwarnings = ["error"]
+markers = ["slow: slow tests (deselect with -m 'not slow')"]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = [
+  ".venv/*",
+  "*/migrations/*",
+  "tests/*",
+  "manage.py",
+  "config/asgi.py",
+  "config/wsgi.py",
+  "config/settings/dev.py",
+  "config/settings/prod.py",
+]
+
+[tool.coverage.report]
+skip_covered = true
+fail_under = 90
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

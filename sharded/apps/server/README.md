@@ -1,0 +1,489 @@
+# Sharded server
+
+Django + Django REST framework API, backed by PostgreSQL.
+
+| Concern | Tool |
+|---|---|
+| Python and dependencies | [uv](https://docs.astral.sh/uv/) (Python 3.14, pinned in `.python-version`) |
+| Web framework | Django 6.1, Django REST framework |
+| API docs | drf-spectacular (OpenAPI 3) |
+| Database | PostgreSQL 18 in Docker (`compose.yaml`), psycopg 3 |
+| Formatting and linting | ruff |
+| Type checking | mypy (strict) with `django-stubs` and `djangorestframework-stubs` |
+| Import rules | import-linter |
+| Tests | pytest, pytest-django, pytest-cov, pytest-xdist, factory-boy |
+
+This file is the reference for how the server is built and the conventions to
+follow. Coding agents: also read [`AGENTS.md`](AGENTS.md), which is the short
+list of rules.
+
+---
+
+## Getting started
+
+Requires [uv](https://docs.astral.sh/uv/) and Docker. Run everything from
+`apps/server` (or use the `server-*` / `db-*` targets in the repo-root
+`Makefile`, which call into this one).
+
+```sh
+cp .env.example .env    # then edit; set POSTGRES_PORT if 5432 is taken
+make install            # create .venv and install dependencies
+make db-up              # start Postgres and wait until it is healthy
+make migrate            # create the tables
+make dev                # http://127.0.0.1:8000
+```
+
+| URL | What |
+|---|---|
+| `/api/health/` | Liveness check (public) |
+| `/api/docs/` | Swagger UI |
+| `/api/redoc/` | ReDoc |
+| `/api/schema/` | Raw OpenAPI schema |
+| `/admin/` | Django admin (`uv run python manage.py createsuperuser` first) |
+
+## Commands
+
+All configuration comes from `.env`. Django loads it itself, so it applies to
+every command (`make`, `uv run pytest`, `uv run python manage.py ...`, editor
+test runners), and `docker compose` reads it for `compose.yaml`. Environment
+variables override it, including ones passed to make, e.g.
+`make db-up POSTGRES_PORT=5433`, `make dev PORT=9000`.
+
+| Command | What it does |
+|---|---|
+| `make install` | `uv sync`: install dependencies into `.venv` |
+| `make format` | Format and apply automatic lint fixes |
+| `make lint` | Check formatting, lint and import rules; changes nothing |
+| `make typecheck` | mypy, strict |
+| `make migrations-check` | Fail if a model change has no migration (starts the database) |
+| `make test` | Run the test suite (starts the database if it isn't running) |
+| `make test-parallel` | Same, across all CPU cores (starts the database too) |
+| `make check` | `lint` + `typecheck` + `migrations-check` + `test`: **what must pass before merging** |
+| `make dev` | Dev server with auto-reload (`config.settings.dev`) |
+| `make run` | Server with production settings, no reload; needs `DJANGO_SECRET_KEY`. Not a production server |
+| `make makemigrations` / `make migrate` | Create / apply migrations |
+| `make schema` | Write and validate `openapi.yaml` |
+| `make db-up` / `make db-down` | Start / stop Postgres |
+| `make db-logs` / `make db-shell` | Follow Postgres logs / open `psql` |
+| `make db-reset` | **Delete all local data**, then start a fresh database |
+
+## Project layout
+
+```
+apps/server/
+  manage.py
+  config/                 # project wiring, not an app
+    settings/
+      base.py             # everything shared
+      dev.py  test.py  prod.py
+    urls.py               # root URLconf
+    asgi.py  wsgi.py
+  core/                   # cross-cutting endpoints (health check)
+    views/
+      __init__.py         # re-exports every view
+      health.py
+    urls.py
+  users/                  # custom User model
+    models/
+      __init__.py         # re-exports every model
+      user.py
+    admin.py
+    migrations/
+  tests/                  # mirrors the source tree; see "Tests"
+  compose.yaml            # local Postgres
+  pyproject.toml          # dependencies and all tool configuration
+  uv.lock                 # exact versions; always committed
+```
+
+---
+
+## Conventions
+
+### Dependencies
+
+- Add with `uv add <pkg>` (runtime) or `uv add --dev <pkg>` (tooling, tests).
+  Never `pip install`, and never edit versions in `pyproject.toml` by hand.
+- Commit `pyproject.toml` and `uv.lock` together.
+- Packages without type information need stubs (`uv add --dev types-<pkg>`) or
+  a narrowly scoped `[[tool.mypy.overrides]]` in `pyproject.toml`, with a
+  comment saying why.
+
+### Settings
+
+- `config/settings/base.py` holds everything shared. `dev.py`, `test.py` and
+  `prod.py` start with `from .base import *` and override only what differs.
+- Which file is used:
+
+  | Entry point | Settings |
+  |---|---|
+  | `manage.py` (`make dev`, `make migrate`, ...) | `config.settings.dev` |
+  | pytest, mypy | `config.settings.test` |
+  | `wsgi.py`, `asgi.py`, `make run` | `config.settings.prod` |
+
+  Override with `DJANGO_SETTINGS_MODULE`.
+- Anything that differs between deployments (secrets, hosts, database) comes
+  from an environment variable, read with the `env()`, `env_bool()` and
+  `env_list()` helpers in `base.py`. Every new variable goes into
+  `.env.example` with a safe example value.
+- `.env` is loaded by `load_dotenv()` at the top of `base.py`. Variables
+  already in the environment win, so CI and deployments set real environment
+  variables and need no `.env`.
+- In `.env`, wrap values containing spaces, `#` or `$` in single quotes (e.g.
+  a secret key from Django's generator); otherwise `docker compose` treats `$`
+  as a variable reference.
+- `prod.py` refuses to start without `DJANGO_SECRET_KEY`. Never commit a real
+  secret; `.env` is git-ignored.
+- `django_stubs_ext.monkeypatch()` in `base.py` lets generic Django classes be
+  subscripted at runtime (e.g. `UserAdmin[User]`). Do not remove it.
+
+### Database
+
+- PostgreSQL only, in every environment including tests. Don't add SQLite
+  fallbacks: behaviour (constraints, case handling, locking) differs.
+- The container's host port is `POSTGRES_PORT`; Django reads the same
+  variables (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+  `POSTGRES_HOST`, `POSTGRES_PORT`), so they can't disagree.
+- The container applies `POSTGRES_DB`, `POSTGRES_USER` and
+  `POSTGRES_PASSWORD` **only when its data volume is first created**. Change
+  them later and Django uses the new values while the database keeps the old
+  ones, so logins fail. Apply changes with `make db-reset`, which deletes all
+  local data.
+- Data rules that must always hold are enforced **in the database** with
+  constraints, not only in forms or serializers. Model validation (`blank`,
+  validators) runs only in forms, serializers and `full_clean()`, never on
+  `save()`, `create()`, `bulk_create()` or `update()`.
+- Name constraints `<app>_<model>_<rule>`, e.g. `users_user_email_not_empty`,
+  so database errors are self-explanatory.
+
+### Apps
+
+Each Django app is a top-level package in `apps/server`. To add one:
+
+1. `uv run python manage.py startapp <name>`
+2. Replace the generated `models.py` and `views.py` with `models/`,
+   `serializers/` and `views/` packages (see "One module per resource"), and
+   delete the generated `tests.py`: tests live in `tests/<name>/`.
+3. Add `"<name>"` to the `# Local` section of `INSTALLED_APPS` in `base.py`.
+4. If it has endpoints, give it a `urls.py` and include it in `config/urls.py`
+   under `api/<name>/`.
+5. Create `tests/<name>/__init__.py` and its test modules.
+6. Register it with the import rules in `pyproject.toml`
+   (`[tool.importlinter]`): add it to `root_packages` and to every contract
+   list commented `# apps`. Until then its imports aren't checked.
+
+### One module per resource
+
+A *resource* is one thing the app manages, usually one model (`User`,
+`Order`). Models, serializers and views are **packages from the start**, with
+one module per resource, named after it in lowercase singular:
+
+```
+<app>/
+  models/
+    __init__.py        # re-exports: from <app>.models.order import Order
+    order.py           # Order (+ its manager/queryset)
+  serializers/
+    __init__.py
+    order.py           # OrderSerializer, OrderCreateSerializer, OrderUpdateSerializer
+  views/
+    __init__.py
+    order.py           # OrderViewSet
+  urls.py
+  admin.py
+```
+
+- Every class lives in its resource's module: all of a resource's serializers
+  share one file, and so do its views. Don't create one file per class.
+- Each package's `__init__.py` re-exports its public classes and lists them in
+  `__all__`, so the rest of the code imports from the package
+  (`from orders.serializers import OrderSerializer`).
+- Packages are only created when the app has something to put in them: an app
+  without endpoints has no `serializers/` or `views/`.
+- `urls.py` and `admin.py` stay single modules (they are short and
+  app-wide).
+
+### Models
+
+- Follow "One module per resource": `<app>/models/<resource>.py`, re-exported
+  in `<app>/models/__init__.py`.
+- Django only discovers models imported in `models/__init__.py`. **A model
+  not re-exported there gets no migration and no table.**
+- Annotate custom managers on the model so mypy knows their methods:
+  `objects: ClassVar[MyManager] = MyManager()`.
+- Every model with a meaningful identity defines `__str__`.
+- Do not move or rename a manager that has `use_in_migrations = True` (such as
+  `EmailRequiredUserManager`): migrations import it by its full path.
+
+### Migrations
+
+- Every model change gets a migration: `make makemigrations`, then review the
+  generated file. `make check` fails if one is missing.
+- Commit migrations with the model change that needs them.
+- Once a migration is committed and shared, never edit or delete it; add a new
+  one. Unshared local migrations may be regenerated (then `make db-reset`).
+
+### Users
+
+- The user model is `users.User` (`AUTH_USER_MODEL = "users.User"`). It extends
+  Django's `AbstractUser`: login is by username.
+- Never import `django.contrib.auth.models.User`. Use
+  `settings.AUTH_USER_MODEL` in foreign keys and `get_user_model()` in code
+  that might be reused; inside this project `from users.models import User` is
+  fine.
+- **Email is required and unique, ignoring case**, enforced at three levels:
+  1. `User.objects.create_user()` / `create_superuser()` raise `ValueError`
+     without an email.
+  2. Database constraints: `users_user_email_not_empty` (no `""`; NULL is
+     already rejected) and `users_user_email_ci_unique` (unique on
+     `Lower("email")`).
+  3. The admin "add user" form requires it.
+- Emails are stored as typed; only uniqueness ignores case.
+- Look users up by email with `User.objects.get_by_email(email)`. Avoid
+  `email__iexact`: on Postgres it can't use the unique index.
+- DRF serializers do **not** check the case-insensitive constraint on their
+  own. Every input serializer that writes `email` must validate uniqueness
+  itself (see the `validate_email` example under "Serializers"), or the client
+  gets a database error.
+- Create users with `create_user()`, never `User.objects.create()` or by
+  setting `user.password`: only the manager hashes the password.
+
+### API (Django REST framework)
+
+- All endpoints live under `/api/`.
+- Defaults, set in `REST_FRAMEWORK` in `base.py`:
+  - **Authentication required.** Public endpoints must opt out explicitly with
+    `permission_classes = [AllowAny]` (see `core/views.py`).
+  - Page-number pagination, 50 per page.
+  - JSON only; the clickable browsable API is enabled in `dev.py` only.
+- Every endpoint must appear correctly in the OpenAPI docs. When
+  drf-spectacular can't infer a request or response shape (e.g. an `APIView`
+  without a serializer, or an action whose input and output serializers
+  differ), describe it with `@extend_schema`. Run `make schema` to check for
+  warnings.
+
+### Serializers
+
+Reads and writes use **separate serializers** whenever what a client sends
+differs from what it gets back, which is true of most writable resources:
+
+| Kind | Name | Purpose |
+|---|---|---|
+| Output | `<Resource>Serializer` | What clients receive. One per resource; used by every read and as the response of every write |
+| Input | `<Resource><Action>Serializer`, e.g. `UserCreateSerializer`, `UserUpdateSerializer` | Exactly the fields one write action accepts, and that action's validation |
+
+- Input serializers list every writable field explicitly
+  (`fields = [...]`, never `"__all__"`), so adding a model field never makes
+  it writable by accident.
+- Validation that only applies to writes (uniqueness, password rules,
+  cross-field checks) lives in the input serializer.
+- Writes respond with the output shape. Input serializers do this by
+  delegating `to_representation()` to the output serializer (below), so DRF's
+  standard `create` / `update` actions work unchanged.
+- When input and output really are identical (simple read-write resources),
+  or the resource is read-only, one `<Resource>Serializer` is enough. Split it
+  as soon as they differ.
+- Type serializers with their model: `serializers.ModelSerializer[User]`.
+
+```python
+# users/serializers/user.py
+from typing import Any
+
+from rest_framework import serializers
+
+from users.models import User
+
+
+class UserSerializer(serializers.ModelSerializer[User]):
+    class Meta:
+        model = User
+        fields = ["id", "username", "email", "date_joined"]
+
+
+class UserCreateSerializer(serializers.ModelSerializer[User]):
+    password = serializers.CharField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = ["username", "email", "password"]
+
+    def validate_email(self, value: str) -> str:
+        try:
+            User.objects.get_by_email(value)
+        except User.DoesNotExist:
+            return value
+        raise serializers.ValidationError("A user with this email address already exists.")
+
+    def create(self, validated_data: dict[str, Any]) -> User:
+        return User.objects.create_user(**validated_data)
+
+    def to_representation(self, instance: User) -> dict[str, Any]:
+        # Respond with the output shape, not the fields that were sent.
+        return UserSerializer(instance, context=self.context).data
+
+
+class UserUpdateSerializer(serializers.ModelSerializer[User]):
+    class Meta:
+        model = User
+        fields = ["email"]
+
+    # validate_email: same uniqueness check as above, excluding self.instance.
+
+    def to_representation(self, instance: User) -> dict[str, Any]:
+        return UserSerializer(instance, context=self.context).data
+```
+
+### Views
+
+- **One view or viewset per resource**, not separate read and write views: a
+  URL such as `/api/users/` maps to a single view, which handles both `GET`
+  and `POST`.
+- The view picks the serializer per action, and documents the request and
+  response shapes when they differ:
+
+```python
+# users/views/user.py
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import viewsets
+from rest_framework.serializers import BaseSerializer
+
+from users.models import User
+from users.serializers import UserCreateSerializer, UserSerializer, UserUpdateSerializer
+
+
+@extend_schema_view(
+    create=extend_schema(request=UserCreateSerializer, responses=UserSerializer),
+    update=extend_schema(request=UserUpdateSerializer, responses=UserSerializer),
+    partial_update=extend_schema(request=UserUpdateSerializer, responses=UserSerializer),
+)
+class UserViewSet(viewsets.ModelViewSet[User]):
+    queryset = User.objects.all()
+
+    def get_serializer_class(self) -> type[BaseSerializer[User]]:
+        match self.action:
+            case "create":
+                return UserCreateSerializer
+            case "partial_update" | "update":
+                return UserUpdateSerializer
+            case _:
+                return UserSerializer
+```
+
+- Keep business logic out of views. Views handle HTTP: permissions, picking
+  the serializer, the status code. Logic that writes data belongs in model
+  managers or serializer `create()` / `update()`.
+
+### Import rules
+
+`make lint` runs [import-linter](https://import-linter.readthedocs.io/) with
+these contracts (in `pyproject.toml`). Each has a number that appears in the
+lint output; refer to rules by it (e.g. in reviews: "this breaks IMP1").
+
+| ID | Title | Rule | Why |
+|---|---|---|---|
+| IMP1 | Layered apps | Within an app, `views` may import `serializers` and `models`, `serializers` may import `models`, never the other way | Keeps HTTP handling, input/output shapes and data separate, and prevents circular imports |
+| IMP2 | Independent core | `core` doesn't import feature apps | `core` is shared by every app; depending on one would tangle them all together |
+| IMP3 | No config imports | Apps don't import `config` | Read settings with `from django.conf import settings`, which respects the active settings module |
+| IMP4 | No test imports | Production code doesn't import `tests` | Factories and fixtures stay out of the app |
+
+- Check a single rule with `uv run lint-imports --contract IMP1`.
+- New rules take the next number. A removed rule's number is never reused,
+  so old references stay unambiguous.
+
+- Feature apps may import each other (e.g. a future `orders` app importing
+  `users.models`). Prefer Django's string references where they exist:
+  `settings.AUTH_USER_MODEL`, `"users.User"`, `include("users.urls")`.
+- Modules outside the three layers (`admin.py`, `urls.py`, `apps.py`) aren't
+  constrained by the layers rule.
+- A broken contract is fixed by moving code to the right layer, not by
+  editing the contract.
+
+### Code style
+
+- `make format` before committing; `make lint` must pass. Line length is 100.
+- Everything is typed; mypy runs in strict mode. Annotate every function,
+  including tests (`-> None`).
+- **mypy is the only type checker that counts.** Pyright/basedpyright (the
+  default in many editors) doesn't understand Django and reports false errors,
+  so `pyproject.toml` turns its type checking off; it still provides
+  completion, hover and unresolved-import errors. For type errors in your
+  editor, use a mypy integration (e.g. the "Mypy Type Checker" extension in
+  VS Code), which reads the same config. Don't add `# pyright: ignore` comments.
+- Silence a check only on the exact line, with the specific code and a reason:
+  `# type: ignore[misc]  # deliberate`, `# noqa: S105`. Bare `# type: ignore`
+  or `# noqa` is not allowed (ruff flags unused ones).
+- Datetimes are timezone-aware (`USE_TZ = True`; ruff `DTZ` rules). Use
+  `django.utils.timezone.now()`.
+- No `print()`; use `logging`.
+
+### Tests
+
+Layout: `tests/` mirrors the source tree. A source file
+`<app>/<path>/<module>.py` is tested in `tests/<app>/<path>/test_<module>.py`:
+
+| Source | Tests |
+|---|---|
+| `users/models/user.py` | `tests/users/models/test_user.py` |
+| `users/serializers/user.py` | `tests/users/serializers/test_user.py` |
+| `core/views/health.py` | `tests/core/views/test_health.py` |
+| `users/admin.py` | `tests/users/test_admin.py` |
+
+```
+tests/
+  conftest.py          # fixtures every app can use
+  test_project.py      # project-wide checks (schema builds, DB reachable)
+  <app>/
+    __init__.py        # every test directory needs one (see below)
+    conftest.py        # fixtures only this app needs (optional)
+    factories.py       # factory-boy factories for this app's models
+    test_admin.py
+    models/
+      __init__.py
+      test_<resource>.py
+    serializers/ ...
+    views/ ...
+```
+
+- Every directory under `tests/` has an `__init__.py`. Without them, two
+  files with the same name (`tests/users/models/test_user.py` and
+  `tests/users/views/test_user.py`) clash.
+
+- Tests run against real Postgres, the same container as development.
+  `make test` starts it if needed; it is left running afterwards
+  (`make db-down` stops it). Running `uv run pytest` directly needs
+  `make db-up` first. pytest-django uses its own `test_<POSTGRES_DB>`
+  database, so tests never touch development data. The test database is
+  kept between runs (`--reuse-db`; migrations still apply). Pass
+  `uv run pytest --create-db` to rebuild it.
+- Tests use `config.settings.test` (production-like, fast password hashing).
+- Shared fixtures in `tests/conftest.py`:
+
+  | Fixture | Gives you |
+  |---|---|
+  | `api_client` | Unauthenticated DRF `APIClient` |
+  | `user` | A saved user |
+  | `auth_client` | `APIClient` logged in as `user`. Most API tests want this |
+
+  Put a fixture in the lowest `conftest.py` that needs it.
+- Build test data with factories, not hand-written `create()` calls. Call
+  `Factory.create()` / `Factory.build()`, not `Factory()`: mypy can't type the
+  latter.
+- Mark database access: `@pytest.mark.django_db` per test, or
+  `pytestmark = pytest.mark.django_db` for the whole module.
+- Any warning fails the run, and coverage must stay at or above 90%.
+- New behaviour comes with tests, including the failure paths (a constraint
+  rejecting bad data, an endpoint refusing an unauthenticated request, an
+  input serializer rejecting a field it doesn't accept).
+
+---
+
+## Not decided yet
+
+Don't introduce these without agreeing on them first:
+
+- **API authentication** (session, token or JWT). Until then, use
+  `auth_client` (`force_authenticate`) in tests.
+- **API versioning** (e.g. `/api/v1/`).
+- **CORS** for a separate frontend.
+- **Production server and deployment** (gunicorn/uvicorn, static files,
+  Dockerfile).
+- **Login by email** instead of username.
