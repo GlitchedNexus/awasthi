@@ -50,7 +50,9 @@ rules take the next number, and a removed rule's number is never reused.
   `settings.AUTH_USER_MODEL` in foreign keys. Create users with
   `User.objects.create_user()`. Look up by email with
   `User.objects.get_by_email()`, not `email__iexact`. Any serializer that
-  writes `email` must check case-insensitive uniqueness itself.
+  writes `email` must check case-insensitive uniqueness itself. Don't delete
+  users: deactivate them (`is_active = False`). Never block deactivation:
+  apps handle inactive users themselves (README "Users").
 - **R7 Database constraints:** data rules that must always hold go in
   database constraints, named `<app>_<model>_<rule>`. `blank=False` and
   validators are not enforced on `save()`.
@@ -67,10 +69,10 @@ rules take the next number, and a removed rule's number is never reused.
   make an error go away.
 - **R11 Tests:** all tests live under `tests/`, never inside an app, in two
   kinds (README "Tests"):
-  - *Unit tests* check one module and mirror the source tree:
+  - _Unit tests_ check one module and mirror the source tree:
     `<app>/<path>/<module>.py` is tested in
     `tests/<app>/<path>/test_<module>.py`.
-  - *Feature tests* check what a client can do, through the HTTP API only.
+  - _Feature tests_ check what a client can do, through the HTTP API only.
     They live in `tests/features/<feature>/test_<behaviour>.py`, are named
     after the behaviour, and are laid out as `# Given` / `# When` / `# Then`.
     They set up state with factories and never call views, serializers,
@@ -83,6 +85,7 @@ rules take the next number, and a removed rule's number is never reused.
   `tests/<app>/factories.py` via `.create()` / `.build()`, and the shared
   fixtures `api_client`, `user`, `auth_client`. Cover failure paths. Keep
   coverage at or above 90%.
+
 - **R12 Imports:** `make lint` enforces numbered import contracts (README
   "Import rules"); refer to them by ID:
   - IMP1 Layered apps: views -> serializers -> services -> models, never
@@ -94,6 +97,7 @@ rules take the next number, and a removed rule's number is never reused.
     never import `rest_framework`.
 
   Fix violations by moving code, not by editing contracts.
+
 - **R13 New app:** follow the checklist in README "Apps": replace generated
   `models.py` / `views.py` with packages, delete generated `tests.py`, add to
   `INSTALLED_APPS`, URLs under `api/<app>/`, create `tests/<app>/`, and add
@@ -124,6 +128,7 @@ rules take the next number, and a removed rule's number is never reused.
 
   Exempt a line only with a reason: `# pragma: no cover  # why`,
   `# pragma: no mutate  # why`.
+
 - **R15 Services:** business logic goes in `<app>/services/<resource>.py`
   (README "Services"): rules spanning several models or apps, multi-step
   writes, side effects (email, external calls). Services are typed functions

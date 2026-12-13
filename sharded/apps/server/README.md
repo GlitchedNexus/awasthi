@@ -81,9 +81,11 @@ apps/server/
       dev.py  test.py  prod.py
     urls.py               # root URLconf
     asgi.py  wsgi.py
-  core/                   # cross-cutting code: health check, service errors
+  core/                   # cross-cutting code: health check, service errors, shared bases
     exceptions.py         # ServiceError and subclasses, raised by services
     exception_handler.py  # turns them into API responses
+    models/               # abstract bases only (TimeStampedModel); no tables
+    validators.py         # shared validators (validate_dns_label)
     views/
       __init__.py         # re-exports every view
       health.py
@@ -94,6 +96,8 @@ apps/server/
       user.py
     admin.py
     migrations/
+  teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
+    models/  services/  admin.py  migrations/
   tests/                  # unit tests mirror the source tree; feature tests in tests/features/
   compose.yaml            # local Postgres
   pyproject.toml          # dependencies and all tool configuration
@@ -223,6 +227,14 @@ start**, with one module per resource, named after it in lowercase singular:
 - Annotate custom managers on the model so mypy knows their methods:
   `objects: ClassVar[MyManager] = MyManager()`.
 - Every model with a meaningful identity defines `__str__`.
+- Models extend `core.models.TimeStampedModel` (`created_at`, `updated_at`)
+  unless they have a reason not to.
+- Identifiers that may become Kubernetes names (team slugs, application codes) use
+  `core.validators.validate_dns_label` on the field **and** a `CheckConstraint`
+  on `DNS_LABEL_PATTERN`, with `max_length=DNS_LABEL_MAX_LENGTH`. When one must
+  never change, add a trigger in a migration that raises `check_violation`
+  with a constraint-style name in its message, so Django reports it as an
+  `IntegrityError` like other constraints.
 - Do not move or rename a manager that has `use_in_migrations = True` (such as
   `EmailRequiredUserManager`): migrations import it by its full path.
 
@@ -258,6 +270,14 @@ start**, with one module per resource, named after it in lowercase singular:
   gets a database error.
 - Create users with `create_user()`, never `User.objects.create()` or by
   setting `user.password`: only the manager hashes the password.
+- **Don't delete users; deactivate them**: untick "Active" in the admin
+  (`is_active = False`). They can no longer log in, and records that point to
+  them stay. Deleting a user with team memberships fails anyway
+  (`on_delete=PROTECT`).
+- **Deactivating is never refused**, so access can always be removed at once.
+  Apps deal with inactive users themselves instead of blocking it: count only
+  active users where it matters, and make the resulting state visible and fixable
+  (for example, `Team.objects.without_active_maintainer()`).
 
 ### API (Django REST framework)
 

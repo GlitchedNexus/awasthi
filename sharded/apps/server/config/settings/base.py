@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     # Local
     "core",
     "users",
+    "teams",
 ]
 
 AUTH_USER_MODEL = "users.User"
