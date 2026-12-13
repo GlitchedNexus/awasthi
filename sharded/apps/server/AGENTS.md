@@ -31,8 +31,10 @@ rules take the next number, and a removed rule's number is never reused.
 - **R2 One module per resource:** `models/`, `serializers/` and `views/` are
   packages from the start, with one module per resource
   (`<app>/serializers/order.py` holds every `Order*Serializer`). Never one file
-  per class. Each package's `__init__.py` re-exports its classes and lists
-  them in `__all__`; for models this is required, or Django won't see them.
+  per class. `services/` follows the same layout, created when the app first
+  has business logic. Each package's `__init__.py` re-exports its public names
+  and lists them in `__all__`; for models this is required, or Django won't
+  see them.
 - **R3 Serializers:** when input differs from output, use one output
   `<Resource>Serializer` plus one input `<Resource><Action>Serializer` per
   write action. Input serializers list fields explicitly (never `"__all__"`)
@@ -41,7 +43,7 @@ rules take the next number, and a removed rule's number is never reused.
 - **R4 Views:** one view or viewset per resource, never separate read and write
   views. Choose the serializer per action in `get_serializer_class()` and
   declare differing request/response shapes with `@extend_schema`. No business
-  logic in views.
+  logic in views: it goes in services (R15).
 - **R5 Migrations:** every model change gets one (`make makemigrations`). Never
   edit or delete a committed migration; add a new one.
 - **R6 Users:** never import `django.contrib.auth.models.User`; use
@@ -71,9 +73,9 @@ rules take the next number, and a removed rule's number is never reused.
   - *Feature tests* check what a client can do, through the HTTP API only.
     They live in `tests/features/<feature>/test_<behaviour>.py`, are named
     after the behaviour, and are laid out as `# Given` / `# When` / `# Then`.
-    They set up state with factories and never call views, serializers or
-    model methods directly. Every endpoint gets feature tests for its main
-    success and failure scenarios. Unit tests are for logic (validation,
+    They set up state with factories and never call views, serializers,
+    services or model methods directly. Every endpoint gets feature tests for
+    its main success and failure scenarios. Unit tests are for logic (validation,
     permissions, querysets): don't repeat a feature test as a unit test.
     `features` is reserved: no app may use that name.
 
@@ -83,10 +85,13 @@ rules take the next number, and a removed rule's number is never reused.
   coverage at or above 90%.
 - **R12 Imports:** `make lint` enforces numbered import contracts (README
   "Import rules"); refer to them by ID:
-  - IMP1 Layered apps: views -> serializers -> models, never upwards.
+  - IMP1 Layered apps: views -> serializers -> services -> models, never
+    upwards.
   - IMP2 Independent core: `core` never imports feature apps.
   - IMP3 No config imports: apps use `django.conf.settings`, never `config`.
   - IMP4 No test imports: production code never imports `tests`.
+  - IMP5 Framework-free services: `<app>.services` and `core.exceptions`
+    never import `rest_framework`.
 
   Fix violations by moving code, not by editing contracts.
 - **R13 New app:** follow the checklist in README "Apps": replace generated
@@ -119,6 +124,17 @@ rules take the next number, and a removed rule's number is never reused.
 
   Exempt a line only with a reason: `# pragma: no cover  # why`,
   `# pragma: no mutate  # why`.
+- **R15 Services:** business logic goes in `<app>/services/<resource>.py`
+  (README "Services"): rules spanning several models or apps, multi-step
+  writes, side effects (email, external calls). Services are typed functions
+  with keyword-only arguments that take and return models and plain values,
+  never `Request`s or serializers; wrap multi-write services in
+  `transaction.atomic()`. To refuse an operation, raise a `core.exceptions`
+  error (`ServiceError` 400, `NotFoundError` 404, `ConflictError` 409, with
+  `field=` for a field error) or Django's `PermissionDenied` (403), never a
+  DRF exception (IMP5). Serializer `create()` / `update()` and viewset
+  actions call services; logic about a single model stays on its model or
+  manager. Unit-test services in `tests/<app>/services/test_<resource>.py`.
 
 ## Ask before
 

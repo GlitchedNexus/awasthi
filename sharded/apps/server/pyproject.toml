@@ -117,14 +117,16 @@ django_settings_module = "config.settings.test"
 
 [tool.importlinter]
 root_packages = ["config", "tests", "core", "users"]
+# Lets contracts forbid third-party packages (IMP5).
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 id = "IMP1"
-name = "IMP1 Layered apps: views -> serializers -> models, never upwards"
+name = "IMP1 Layered apps: views -> serializers -> services -> models, never upwards"
 type = "layers"
 containers = ["core", "users"]  # apps
 # Parentheses: an app doesn't have to have every layer.
-layers = ["(views)", "(serializers)", "(models)"]
+layers = ["(views)", "(serializers)", "(services)", "(models)"]
 
 [[tool.importlinter.contracts]]
 id = "IMP2"
@@ -146,6 +148,14 @@ name = "IMP4 No test imports: production code doesn't import tests"
 type = "forbidden"
 source_modules = ["config", "core", "users"]  # apps, plus config
 forbidden_modules = ["tests"]
+
+[[tool.importlinter.contracts]]
+id = "IMP5"
+name = "IMP5 Framework-free services: services and core.exceptions don't import DRF"
+type = "forbidden"
+# The wildcard covers every app's services package, so new apps need no edit.
+source_modules = ["core.exceptions", "*.services"]
+forbidden_modules = ["rest_framework"]
 
 # ---------------------------------------------------------------------------
 # basedpyright / pyright (editor language server)
