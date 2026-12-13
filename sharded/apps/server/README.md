@@ -7,7 +7,7 @@ Django + Django REST framework API, backed by PostgreSQL.
 | Python and dependencies | [uv](https://docs.astral.sh/uv/) (Python 3.14, pinned in `.python-version`) |
 | Web framework | Django 6.1, Django REST framework |
 | API docs | drf-spectacular (OpenAPI 3) |
-| Database | PostgreSQL 18 in Docker (`compose.yaml`), psycopg 3 |
+| Database | PostgreSQL 18 in Docker (`compose.yaml`), psycopg 3, django-pgtrigger (triggers declared on models) |
 | Formatting and linting | ruff |
 | Type checking | mypy (strict) with `django-stubs` and `djangorestframework-stubs` |
 | Import rules | import-linter |
@@ -97,6 +97,8 @@ apps/server/
     admin.py
     migrations/
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
+    models/  services/  admin.py  migrations/
+  registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
     models/  services/  admin.py  migrations/
   tests/                  # unit tests mirror the source tree; feature tests in tests/features/
   compose.yaml            # local Postgres
@@ -231,10 +233,19 @@ start**, with one module per resource, named after it in lowercase singular:
   unless they have a reason not to.
 - Identifiers that may become Kubernetes names (team slugs, application codes) use
   `core.validators.validate_dns_label` on the field **and** a `CheckConstraint`
-  on `DNS_LABEL_PATTERN`, with `max_length=DNS_LABEL_MAX_LENGTH`. When one must
-  never change, add a trigger in a migration that raises `check_violation`
-  with a constraint-style name in its message, so Django reports it as an
-  `IntegrityError` like other constraints.
+  on `DNS_LABEL_PATTERN`, with `max_length` at most `DNS_LABEL_MAX_LENGTH`
+  (application codes use 50, leaving room for an environment suffix).
+- Rules a `CheckConstraint` can't express, because they compare a row before
+  and after a change (a field that must never change, rows that can't be
+  deleted in some state), are triggers declared with
+  [django-pgtrigger](https://django-pgtrigger.readthedocs.io/) in
+  `Meta.triggers`, next to the constraints; `makemigrations` generates them.
+  Use `pgtrigger.Trigger` with a `pgtrigger.Q` condition and a function that
+  raises `check_violation` with the rule's `<app>_<model>_<rule>` name first in
+  the message (see `registry/models/application.py`), so Django reports it as
+  an `IntegrityError` like a constraint. Don't use pgtrigger's `Protect` or
+  `ReadOnly`: they raise a generic error (`InternalError`) that doesn't name
+  the rule.
 - Do not move or rename a manager that has `use_in_migrations = True` (such as
   `EmailRequiredUserManager`): migrations import it by its full path.
 

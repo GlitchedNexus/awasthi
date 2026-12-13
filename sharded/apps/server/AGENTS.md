@@ -54,8 +54,10 @@ rules take the next number, and a removed rule's number is never reused.
   users: deactivate them (`is_active = False`). Never block deactivation:
   apps handle inactive users themselves (README "Users").
 - **R7 Database constraints:** data rules that must always hold go in
-  database constraints, named `<app>_<model>_<rule>`. `blank=False` and
-  validators are not enforced on `save()`.
+  database constraints, named `<app>_<model>_<rule>`; rules that compare a
+  row before and after a change go in `Meta.triggers` (django-pgtrigger, README
+  "Models"), named the same way. `blank=False` and validators are not
+  enforced on `save()`.
 - **R8 Settings:** shared values in `config/settings/base.py`, overrides in
   `dev.py` / `test.py` / `prod.py`. New environment variables are read with the
   `env*()` helpers and added to `.env.example`. Never commit secrets.

@@ -47,10 +47,12 @@ INSTALLED_APPS = [
     # Third party
     "rest_framework",
     "drf_spectacular",
+    "pgtrigger",
     # Local
     "core",
     "users",
     "teams",
+    "registry",
 ]
 
 AUTH_USER_MODEL = "users.User"
