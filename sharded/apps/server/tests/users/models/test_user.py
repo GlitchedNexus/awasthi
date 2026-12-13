@@ -50,7 +50,7 @@ def test_database_rejects_empty_email() -> None:
 
 @pytest.mark.django_db
 def test_database_rejects_null_email() -> None:
-    with pytest.raises(IntegrityError):
+    with pytest.raises(IntegrityError, match='null value in column "email"'):
         User.objects.create(username="raw", email=None)  # type: ignore[misc]  # deliberate
 
 
@@ -65,14 +65,34 @@ def test_create_user_hashes_password() -> None:
     assert user.password != "s3cret!"
 
 
+@pytest.mark.django_db
+def test_create_user_saves_extra_fields() -> None:
+    user = User.objects.create_user(
+        username="ada", email="ada@example.com", password="s3cret!", first_name="Ada"
+    )
+
+    user.refresh_from_db()
+    assert user.first_name == "Ada"
+
+
+@pytest.mark.django_db
+def test_create_superuser_makes_staff_superuser() -> None:
+    user = User.objects.create_superuser(
+        username="admin", email="admin@example.com", password="s3cret!"
+    )
+
+    user.refresh_from_db()
+    assert (user.is_staff, user.is_superuser) == (True, True)
+
+
 @pytest.mark.parametrize("email", [None, ""])
 def test_create_user_requires_email(email: str | None) -> None:
-    with pytest.raises(ValueError, match="email must be set"):
+    with pytest.raises(ValueError, match="^The given email must be set$"):
         User.objects.create_user(username="noemail", email=email, password="x")
 
 
 def test_create_superuser_requires_email() -> None:
-    with pytest.raises(ValueError, match="email must be set"):
+    with pytest.raises(ValueError, match="^The given email must be set$"):
         User.objects.create_superuser(username="admin", email="", password="x")
 
 

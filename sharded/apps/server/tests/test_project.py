@@ -10,6 +10,8 @@ def test_openapi_schema_generates(api_client: APIClient) -> None:
     response = api_client.get(reverse("schema"))
 
     assert response.status_code == 200
+    assert response.data["openapi"].startswith("3.")
+    assert "/api/health/" in response.data["paths"]
 
 
 @pytest.mark.django_db

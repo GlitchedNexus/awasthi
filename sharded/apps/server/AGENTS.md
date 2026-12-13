@@ -10,7 +10,7 @@ Run from `apps/server`:
 
 ```sh
 make format
-make check      # lint + mypy + missing-migration check + tests; must pass
+make check      # lint, mypy, migrations, tests, diff coverage, mutation testing; must pass
 ```
 
 `make check` and `make test` start the Postgres container themselves and leave
@@ -63,9 +63,21 @@ rules take the next number, and a removed rule's number is never reused.
   tests included. Silence checks only per line, with the code and a reason
   (`# type: ignore[misc]  # why`). Don't loosen `pyproject.toml` config to
   make an error go away.
-- **R11 Tests:** mirror the source tree: `<app>/<path>/<module>.py` is tested in
-  `tests/<app>/<path>/test_<module>.py`, never inside the app. Every test
-  directory has an `__init__.py`. Use factories from
+- **R11 Tests:** all tests live under `tests/`, never inside an app, in two
+  kinds (README "Tests"):
+  - *Unit tests* check one module and mirror the source tree:
+    `<app>/<path>/<module>.py` is tested in
+    `tests/<app>/<path>/test_<module>.py`.
+  - *Feature tests* check what a client can do, through the HTTP API only.
+    They live in `tests/features/<feature>/test_<behaviour>.py`, are named
+    after the behaviour, and are laid out as `# Given` / `# When` / `# Then`.
+    They set up state with factories and never call views, serializers or
+    model methods directly. Every endpoint gets feature tests for its main
+    success and failure scenarios. Unit tests are for logic (validation,
+    permissions, querysets): don't repeat a feature test as a unit test.
+    `features` is reserved: no app may use that name.
+
+  Every test directory has an `__init__.py`. Use factories from
   `tests/<app>/factories.py` via `.create()` / `.build()`, and the shared
   fixtures `api_client`, `user`, `auth_client`. Cover failure paths. Keep
   coverage at or above 90%.
@@ -81,7 +93,32 @@ rules take the next number, and a removed rule's number is never reused.
   `models.py` / `views.py` with packages, delete generated `tests.py`, add to
   `INSTALLED_APPS`, URLs under `api/<app>/`, create `tests/<app>/`, and add
   the app to `[tool.importlinter]` in `pyproject.toml` (`root_packages` and
-  every list commented `# apps`).
+  every list commented `# apps`), and to `source_paths` in `[tool.mutmut]`.
+- **R14 Test quality:** a test must be able to fail when the code is wrong
+  (README "Test quality"). Enforced by `make check`:
+  - Every changed line is run by a test (`make coverage-diff`, 100% against
+    `origin/main`).
+  - Every mutant survives no test run (`make mutate`): if mutmut changes the
+    code and every test still passes, add or fix a test.
+  - Tests pass in any order (pytest-randomly) and in parallel.
+  - Test functions contain no `if` / `for` / `while` / `try` / `match` (use
+    `parametrize`), and each checks something (`assert`, `pytest.raises`,
+    `pytest.warns`) (`tests/test_test_quality.py`).
+
+  Checked in review:
+  - Don't test Django, DRF or factory-boy themselves (that a field has a
+    `max_length`, that an undefined method gets 405); test our decisions.
+  - Assert the outcome, exactly: the response body as well as the status,
+    the actual value rather than `is not None`, errors by type and message
+    (`match=`), validation errors by field.
+  - Test a database constraint by writing the bad row straight to the
+    database (bypassing `full_clean()` and serializers) and matching the
+    constraint name in the `IntegrityError`.
+  - Every endpoint has tests for each failure case that applies: not logged
+    in, not allowed, invalid input, not found.
+
+  Exempt a line only with a reason: `# pragma: no cover  # why`,
+  `# pragma: no mutate  # why`.
 
 ## Ask before
 
@@ -90,5 +127,6 @@ rules take the next number, and a removed rule's number is never reused.
   versioning, CORS, deployment, login by email).
 - Moving or renaming `users.models.user.EmailRequiredUserManager`
   (migrations import it by path).
-- Removing a constraint, lowering the coverage threshold, or relaxing ruff,
-  mypy or import-linter settings.
+- Removing a constraint, lowering the coverage, diff-coverage or mutation
+  thresholds, or relaxing ruff, mypy, import-linter or `tests/test_test_quality.py`
+  checks.

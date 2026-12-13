@@ -11,7 +11,8 @@ Django + Django REST framework API, backed by PostgreSQL.
 | Formatting and linting | ruff |
 | Type checking | mypy (strict) with `django-stubs` and `djangorestframework-stubs` |
 | Import rules | import-linter |
-| Tests | pytest, pytest-django, pytest-cov, pytest-xdist, factory-boy |
+| Tests | pytest, pytest-django, pytest-cov, pytest-xdist, pytest-randomly, factory-boy |
+| Test quality | diff-cover (coverage of changed lines), mutmut (mutation testing) |
 
 This file is the reference for how the server is built and the conventions to
 follow. Coding agents: also read [`AGENTS.md`](AGENTS.md), which is the short
@@ -58,7 +59,9 @@ variables override it, including ones passed to make, e.g.
 | `make migrations-check` | Fail if a model change has no migration (starts the database) |
 | `make test` | Run the test suite (starts the database if it isn't running) |
 | `make test-parallel` | Same, across all CPU cores (starts the database too) |
-| `make check` | `lint` + `typecheck` + `migrations-check` + `test`: **what must pass before merging** |
+| `make coverage-diff` | Fail unless every line changed since `origin/main` is run by a test (`DIFF_BASE=...` to compare elsewhere). Uses the last `make test` |
+| `make mutate` | Mutation testing; fail if any mutant survives (see "Test quality") |
+| `make check` | `lint` + `typecheck` + `migrations-check` + `test` + `coverage-diff` + `mutate`: **what must pass before merging** |
 | `make dev` | Dev server with auto-reload (`config.settings.dev`) |
 | `make run` | Server with production settings, no reload; needs `DJANGO_SECRET_KEY`. Not a production server |
 | `make makemigrations` / `make migrate` | Create / apply migrations |
@@ -89,7 +92,7 @@ apps/server/
       user.py
     admin.py
     migrations/
-  tests/                  # mirrors the source tree; see "Tests"
+  tests/                  # unit tests mirror the source tree; feature tests in tests/features/
   compose.yaml            # local Postgres
   pyproject.toml          # dependencies and all tool configuration
   uv.lock                 # exact versions; always committed
@@ -170,6 +173,8 @@ Each Django app is a top-level package in `apps/server`. To add one:
 6. Register it with the import rules in `pyproject.toml`
    (`[tool.importlinter]`): add it to `root_packages` and to every contract
    list commented `# apps`. Until then its imports aren't checked.
+7. Add it to `source_paths` in `[tool.mutmut]` in `pyproject.toml`, so
+   mutation testing covers it.
 
 ### One module per resource
 
@@ -417,7 +422,21 @@ lint output; refer to rules by it (e.g. in reviews: "this breaks IMP1").
 
 ### Tests
 
-Layout: `tests/` mirrors the source tree. A source file
+There are two kinds of test, both under `tests/`:
+
+| Kind | Checks | Lives in | Organised by |
+|---|---|---|---|
+| Unit | One module: a model, serializer, view, admin | `tests/<app>/...` | The source tree |
+| Feature | One behaviour a client relies on, end to end through the API | `tests/features/<feature>/` | Feature |
+
+The two complement each other. Unit tests pin down the details of one piece
+of code (every validation rule, every constraint). Feature tests describe how
+the API behaves from the outside, and keep passing when code moves between
+modules.
+
+#### Unit tests
+
+`tests/<app>/` mirrors the source tree. A source file
 `<app>/<path>/<module>.py` is tested in `tests/<app>/<path>/test_<module>.py`:
 
 | Source | Tests |
@@ -431,6 +450,8 @@ Layout: `tests/` mirrors the source tree. A source file
 tests/
   conftest.py          # fixtures every app can use
   test_project.py      # project-wide checks (schema builds, DB reachable)
+  test_test_quality.py # checks on the tests themselves; see "Test quality"
+  features/            # feature tests; see "Feature tests"
   <app>/
     __init__.py        # every test directory needs one (see below)
     conftest.py        # fixtures only this app needs (optional)
@@ -442,6 +463,53 @@ tests/
     serializers/ ...
     views/ ...
 ```
+
+#### Feature tests
+
+A feature test describes one thing a client can do, or is prevented from
+doing, and checks it through the HTTP API only:
+
+```
+tests/features/
+  __init__.py
+  <feature>/                    # e.g. registration, health
+    __init__.py
+    test_<behaviour>.py
+```
+
+- Group by feature, not by app or module. A feature may span several apps.
+- Name each test after the behaviour, as a sentence:
+  `test_registering_with_an_email_already_taken_in_other_case_is_rejected`.
+- Lay the body out as `# Given` (set up state with factories and fixtures),
+  `# When` (one API request) and `# Then` (assertions):
+
+  ```python
+  def test_monitor_can_check_health_without_logging_in(api_client: APIClient) -> None:
+      # Given an uptime monitor with no credentials (api_client)
+
+      # When it checks the health endpoint
+      response = api_client.get(reverse("health"))
+
+      # Then the service reports it is up
+      assert response.status_code == 200
+      assert response.json() == {"status": "ok"}
+  ```
+
+- Only go through the API: requests with `api_client` / `auth_client`, URLs
+  from `reverse()`. Don't call views, serializers or model methods directly.
+  Factories are fine for the *Given* step. Assert on the response; check the
+  database only for outcomes the API doesn't expose.
+- Every endpoint gets feature tests for its main success scenario and its
+  main failure scenarios (not logged in, not allowed, invalid input). Leave
+  the full set of validation edge cases to unit tests.
+- Tests under `tests/features/` get the `feature` marker automatically (see
+  `tests/conftest.py`): `uv run pytest -m feature` runs only them,
+  `-m "not feature"` only unit tests. `make check` runs both, and coverage
+  counts them together.
+- `features` is a reserved name: no app may be called that, or its unit
+  tests would collide with this directory.
+
+#### Shared conventions
 
 - Every directory under `tests/` has an `__init__.py`. Without them, two
   files with the same name (`tests/users/models/test_user.py` and
@@ -472,7 +540,81 @@ tests/
 - Any warning fails the run, and coverage must stay at or above 90%.
 - New behaviour comes with tests, including the failure paths (a constraint
   rejecting bad data, an endpoint refusing an unauthenticated request, an
-  input serializer rejecting a field it doesn't accept).
+  input serializer rejecting a field it doesn't accept). A new or changed
+  endpoint needs feature tests; add unit tests for the logic behind it
+  (validation, permissions, querysets), not a copy of a feature test.
+
+#### Test quality
+
+Coverage says which code ran, not whether any test would notice if it were
+wrong. These rules keep out tests that pass without proving anything. The
+first four are enforced by `make check`; the rest are for code review.
+
+**1. Every test can fail: mutation testing (`make mutate`).**
+[mutmut](https://mutmut.readthedocs.io/) copies the app code into `mutants/`
+(git-ignored), makes small changes to it ("mutants": `>` becomes `>=`, a
+string changes, a line is dropped) and runs the tests against each. A mutant
+the tests don't notice has *survived*, and `make mutate` fails. Fix it by
+adding or sharpening a test:
+
+```sh
+uv run mutmut results               # list survivors
+uv run mutmut show <mutant name>    # the change the tests missed
+uv run mutmut browse                # interactive view
+```
+
+- Mutmut reruns only mutants whose code or tests changed since the last run.
+- It covers the apps listed in `source_paths` under `[tool.mutmut]`;
+  migrations aren't mutated. It copies `config/`, `manage.py` and `.env` next
+  to the copies, so tests run with the same settings and database.
+- A change that genuinely makes no difference (an *equivalent mutant*) is
+  exempted on its line with a reason: `# pragma: no mutate  # why`.
+
+**2. Every changed line is tested (`make coverage-diff`).** The 90% overall
+threshold lets new code go untested while old code makes up the numbers.
+`diff-cover` checks the lines changed since `origin/main` (override with
+`DIFF_BASE=...`) against the `coverage.xml` written by the last test run, and
+requires all of them to be run. Exempt a line only with a reason:
+`# pragma: no cover  # why`.
+
+**3. Tests pass in any order.** pytest-randomly shuffles the order on every
+run and prints the seed at the top. A test that fails only in some orders
+depends on state left by another; reproduce it with
+`uv run pytest -p randomly --randomly-seed=<seed>`. `make test-parallel`
+catches shared state too.
+
+**4. No logic in tests, and every test checks something.**
+`tests/test_test_quality.py` reads every test function and fails if one
+contains `if`, `for`, `while`, `try` or `match`, or has no `assert`,
+`pytest.raises` or `pytest.warns`. Logic in a test can hide the case that
+fails; write variations as `@pytest.mark.parametrize` cases instead. Helper
+functions outside tests are not checked.
+
+**5. Don't test the framework.** No tests that a field has
+`max_length=254`, that DRF answers an undefined method with 405, or that a
+factory builds an object. Test our decisions: constraints, managers,
+permissions, how serializers validate and what endpoints return.
+
+**6. Assert the outcome, exactly.**
+
+- A successful response is checked by its body too, not just
+  `status_code == 200`.
+- Check the actual value, not `is not None` or truthiness.
+- Errors by type *and* message: `pytest.raises(ValueError, match="...")`.
+- Validation errors by field and message:
+  `response.json() == {"email": ["..."]}`.
+
+**7. Test database constraints against the database.** Write the bad row
+directly (`User.objects.create(...)`, or a factory), bypassing
+`full_clean()`, forms and serializers, and match the constraint's name:
+`pytest.raises(IntegrityError, match="users_user_email_not_empty")`. A test
+that goes through validation only proves validation works, and R7 says that
+isn't enough.
+
+**8. Every endpoint has tests for its failure cases.** For each one that
+applies: not logged in (401/403), not allowed (403), invalid input (400,
+with the field error), not found (404). Public endpoints
+(`AllowAny`) are exempt from the first two.
 
 ---
 
