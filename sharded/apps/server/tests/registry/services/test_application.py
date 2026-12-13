@@ -3,6 +3,7 @@
 import pytest
 from django.core.exceptions import PermissionDenied
 
+from approvals.models import Outcome
 from core.exceptions import ConflictError, ServiceError
 from registry.models import Application, ApplicationStatus, Criticality
 from registry.services import (
@@ -15,6 +16,7 @@ from registry.services import (
     withdraw_application,
 )
 from teams.models import Team, TeamRole
+from tests.approvals.factories import ApprovalDecisionFactory
 from tests.registry.factories import ApplicationFactory
 from tests.teams.factories import TeamFactory, TeamMembershipFactory
 from tests.users.factories import UserFactory
@@ -398,6 +400,21 @@ def test_only_drafts_can_be_deleted(team: Team, maintainer: User) -> None:
 
     with pytest.raises(ConflictError, match=r"^Only draft applications can be deleted\.$"):
         delete_application(application=application, actor=maintainer)
+
+
+def test_reviewed_draft_cannot_be_deleted(team: Team, maintainer: User) -> None:
+    # A rejected application reopened as a draft keeps its review history.
+    application = _application(team, S.DRAFT)
+    ApprovalDecisionFactory.create(
+        application=application, outcome=Outcome.REOPEN, comment="Retry."
+    )
+
+    with pytest.raises(
+        ConflictError, match=r"^Applications that have been reviewed can't be deleted\.$"
+    ):
+        delete_application(application=application, actor=maintainer)
+
+    assert Application.objects.filter(pk=application.pk).exists()
 
 
 def test_member_cannot_delete(team: Team, member: User) -> None:

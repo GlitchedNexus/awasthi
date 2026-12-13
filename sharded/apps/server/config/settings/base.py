@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "users",
     "teams",
     "registry",
+    "approvals",
 ]
 
 AUTH_USER_MODEL = "users.User"
@@ -145,3 +146,9 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
+
+# --- Approvals ----------------------------------------------------------------
+
+# Whether reviewers may decide on applications of a team they belong to.
+# Off everywhere except dev.py, so one person can try the whole flow locally.
+APPROVALS_ALLOW_SELF_REVIEW = False

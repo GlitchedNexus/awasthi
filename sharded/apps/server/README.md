@@ -100,6 +100,8 @@ apps/server/
     models/  services/  admin.py  migrations/
   registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
     models/  services/  admin.py  migrations/
+  approvals/              # ApprovalDecision: reviewers' decisions, the only way to approve
+    models/  services/  admin.py  migrations/
   tests/                  # unit tests mirror the source tree; feature tests in tests/features/
   compose.yaml            # local Postgres
   pyproject.toml          # dependencies and all tool configuration
@@ -285,6 +287,15 @@ start**, with one module per resource, named after it in lowercase singular:
   (`is_active = False`). They can no longer log in, and records that point to
   them stay. Deleting a user with team memberships fails anyway
   (`on_delete=PROTECT`).
+- **Roles are groups**, created by migrations: "Reviewers" (decide on
+  applications, `approvals.decide`) and "Org admins" (manage any team,
+  `teams.manage_any_team`). Add people to them on their user page in the
+  admin, and tick "Staff status" there too: groups grant permissions, but only
+  that flag lets someone log in to the admin. Superusers already have every
+  permission.
+- **Reviewers can't decide on their own team's applications**, superusers
+  included. `APPROVALS_ALLOW_SELF_REVIEW = True` in `dev.py` lifts that locally,
+  so one person can try the whole flow; it is `False` everywhere else.
 - **Deactivating is never refused**, so access can always be removed at once.
   Apps deal with inactive users themselves instead of blocking it: count only
   active users where it matters, and make the resulting state visible and fixable

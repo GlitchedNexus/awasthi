@@ -11,6 +11,7 @@ change can't interleave.
 
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import ProtectedError
 
 from core.exceptions import ConflictError, ServiceError
 from registry.models import Application, ApplicationStatus, Criticality
@@ -135,7 +136,11 @@ def delete_application(*, application: Application, actor: User) -> None:
         _require_manager(team=application.owner_team, actor=actor)
         if application.status != ApplicationStatus.DRAFT:
             raise ConflictError("Only draft applications can be deleted.")
-        application.delete()
+        try:
+            application.delete()
+        except ProtectedError as error:
+            # A reopened draft has review history (approvals' decisions).
+            raise ConflictError("Applications that have been reviewed can't be deleted.") from error
 
 
 def change_status(*, application: Application, status: ApplicationStatus) -> Application:
