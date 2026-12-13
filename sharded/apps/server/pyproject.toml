@@ -13,14 +13,17 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "diff-cover>=12.0.0",
     "django-stubs[compatible-mypy]>=6.1.3",
     "djangorestframework-stubs>=3.18.2",
     "factory-boy>=3.3.3",
     "import-linter>=2.17",
+    "mutmut>=3.10.0",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pytest-django>=4.14.0",
+    "pytest-randomly>=5.1.0",
     "pytest-xdist>=3.9.0",
     "ruff>=0.17.7",
 ]
@@ -88,7 +91,7 @@ docstring-code-format = true
 [tool.mypy]
 python_version = "3.14"
 files = ["."]
-exclude = ['^\.venv/', '/migrations/']
+exclude = ['^\.venv/', '/migrations/', '^mutants/']  # mutants/: mutmut's copies
 strict = true
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 
@@ -114,14 +117,16 @@ django_settings_module = "config.settings.test"
 
 [tool.importlinter]
 root_packages = ["config", "tests", "core", "users"]
+# Lets contracts forbid third-party packages (IMP5).
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 id = "IMP1"
-name = "IMP1 Layered apps: views -> serializers -> models, never upwards"
+name = "IMP1 Layered apps: views -> serializers -> services -> models, never upwards"
 type = "layers"
 containers = ["core", "users"]  # apps
 # Parentheses: an app doesn't have to have every layer.
-layers = ["(views)", "(serializers)", "(models)"]
+layers = ["(views)", "(serializers)", "(services)", "(models)"]
 
 [[tool.importlinter.contracts]]
 id = "IMP2"
@@ -143,6 +148,14 @@ name = "IMP4 No test imports: production code doesn't import tests"
 type = "forbidden"
 source_modules = ["config", "core", "users"]  # apps, plus config
 forbidden_modules = ["tests"]
+
+[[tool.importlinter.contracts]]
+id = "IMP5"
+name = "IMP5 Framework-free services: services and core.exceptions don't import DRF"
+type = "forbidden"
+# The wildcard covers every app's services package, so new apps need no edit.
+source_modules = ["core.exceptions", "*.services"]
+forbidden_modules = ["rest_framework"]
 
 # ---------------------------------------------------------------------------
 # basedpyright / pyright (editor language server)
@@ -176,16 +189,34 @@ addopts = [
   "--reuse-db",
   "--cov",
   "--cov-report=term-missing",
+  # coverage.xml feeds `make coverage-diff`.
+  "--cov-report=xml",
 ]
 xfail_strict = true
 filterwarnings = ["error"]
-markers = ["slow: slow tests (deselect with -m 'not slow')"]
+markers = [
+  "slow: slow tests (deselect with -m 'not slow')",
+  "feature: feature tests under tests/features/ (applied automatically)",
+]
+
+[tool.mutmut]
+# Mutation testing (`make mutate`): mutmut copies the code into mutants/,
+# makes small changes to it and reruns the tests; a change no test notices
+# ("survived") is a gap. See README, "Test quality".
+source_paths = ["core", "users"]  # apps
+do_not_mutate = ["*/migrations/*"]
+also_copy = ["config", "manage.py", ".env"]
+# Coverage is measured by `make test`; the threshold would fail every mutant run.
+pytest_add_cli_args = ["--no-cov", "-p", "no:randomly"]
+# Retest affected mutants when dependencies change, rather than only warning.
+on_dependency_change = "rerun"
 
 [tool.coverage.run]
 branch = true
 source = ["."]
 omit = [
   ".venv/*",
+  "mutants/*",
   "*/migrations/*",
   "tests/*",
   "manage.py",

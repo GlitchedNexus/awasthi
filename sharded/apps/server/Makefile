@@ -1,5 +1,5 @@
 .PHONY: install format lint typecheck test test-parallel check \
-	migrations-check dev run migrate makemigrations schema \
+	coverage-diff mutate migrations-check dev run migrate makemigrations schema \
 	db-up db-down db-logs db-shell db-reset
 
 HOST ?= 127.0.0.1
@@ -11,6 +11,9 @@ PORT ?= 8000
 #   make db-up POSTGRES_PORT=5433
 
 MANAGE := uv run python manage.py
+
+# Branch that coverage-diff compares against.
+DIFF_BASE ?= origin/main
 
 # --- Setup -----------------------------------------------------------------
 
@@ -45,8 +48,22 @@ test-parallel: db-up
 migrations-check: db-up
 	$(MANAGE) makemigrations --check --dry-run
 
+# Every line changed since DIFF_BASE must be run by a test. Reads the
+# coverage.xml written by the last test run, so run `make test` first.
+coverage-diff:
+	uv run diff-cover coverage.xml --compare-branch=$(DIFF_BASE) --fail-under=100
+
+# Mutation testing: change the app code in small ways and check that a test
+# fails for every change. Reruns only what changed since the last run.
+mutate: db-up
+	uv run mutmut run
+	uv run mutmut export-cicd-stats
+	uv run python -c 'import json, sys; s = json.load(open("mutants/mutmut-cicd-stats.json")); \
+		missed = s["total"] - s["skipped"] - s["killed"] - s["timeout"]; \
+		sys.exit(f"{missed} mutant(s) not caught by any test; see: uv run mutmut results" if missed else 0)'
+
 # Everything CI runs. Starts the database if it isn't running.
-check: lint typecheck migrations-check test
+check: lint typecheck migrations-check test coverage-diff mutate
 
 # --- Server ----------------------------------------------------------------
 
