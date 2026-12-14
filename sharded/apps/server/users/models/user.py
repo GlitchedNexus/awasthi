@@ -5,6 +5,8 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 
+from core.history import track_history
+
 
 class EmailRequiredUserManager(UserManager["User"]):
     """``UserManager`` that refuses to create a user without an email.
@@ -31,6 +33,8 @@ class EmailRequiredUserManager(UserManager["User"]):
         return self.alias(email_lower=Lower("email")).get(email_lower=email.lower())
 
 
+# Password hashes never go into the history; last_login changes on every login.
+@track_history(exclude=["password", "last_login"])
 class User(AbstractUser):
     """Project user model.
 

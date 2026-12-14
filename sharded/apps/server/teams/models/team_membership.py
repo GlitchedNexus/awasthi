@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
+from core.history import track_history
 from core.models import TimeStampedModel
 from teams.models.team import Team
 
@@ -22,6 +23,7 @@ class TeamMembershipQuerySet(models.QuerySet["TeamMembership"]):
 TeamMembershipManager = models.Manager.from_queryset(TeamMembershipQuerySet)
 
 
+@track_history()
 class TeamMembership(TimeStampedModel):
     """A user's place in a team.
 

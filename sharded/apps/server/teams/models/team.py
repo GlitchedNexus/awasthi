@@ -3,6 +3,7 @@ from typing import ClassVar
 from django.db import models
 from django.db.models import Exists, OuterRef, Q
 
+from core.history import track_history
 from core.models import TimeStampedModel
 from core.validators import DNS_LABEL_MAX_LENGTH, DNS_LABEL_PATTERN, validate_dns_label
 from users.models import User
@@ -25,6 +26,7 @@ class TeamQuerySet(models.QuerySet["Team"]):
 TeamManager = models.Manager.from_queryset(TeamQuerySet)
 
 
+@track_history()
 class Team(TimeStampedModel):
     """A group of people that owns applications.
 

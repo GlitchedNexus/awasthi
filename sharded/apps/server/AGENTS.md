@@ -105,6 +105,7 @@ rules take the next number, and a removed rule's number is never reused.
   `INSTALLED_APPS`, URLs under `api/<app>/`, create `tests/<app>/`, and add
   the app to `[tool.importlinter]` in `pyproject.toml` (`root_packages` and
   every list commented `# apps`), and to `source_paths` in `[tool.mutmut]`.
+  Decide which models get history (R16).
 - **R14 Test quality:** a test must be able to fail when the code is wrong
   (README "Test quality"). Enforced by `make check`:
   - Every changed line is run by a test (`make coverage-diff`, 100% against
@@ -142,6 +143,12 @@ rules take the next number, and a removed rule's number is never reused.
   DRF exception (IMP5). Serializer `create()` / `update()` and viewset
   actions call services; logic about a single model stays on its model or
   manager. Unit-test services in `tests/<app>/services/test_<resource>.py`.
+- **R16 History:** models holding business data are decorated with
+  `@track_history()` (`core/history.py`, README "History"). Never record
+  secrets: list password hashes, tokens and keys in `exclude=`. Track tables
+  we don't own (Django's, libraries', automatic many-to-many links) through a
+  proxy model in our app. Don't disable, edit or delete history; event tables
+  are append-only.
 
 ## Ask before
 

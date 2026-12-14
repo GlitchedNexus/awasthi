@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Exists, OuterRef, Q
 
+from core.history import track_history
 from core.models import TimeStampedModel
 from core.validators import DNS_LABEL_PATTERN, validate_dns_label
 from teams.models import Team, TeamMembership
@@ -91,6 +92,7 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
 ApplicationManager = models.Manager.from_queryset(ApplicationQuerySet)
 
 
+@track_history()
 class Application(TimeStampedModel):
     """A registered application, owned by a team.
 
