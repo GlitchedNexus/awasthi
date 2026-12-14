@@ -11,3 +11,7 @@ REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"] = [
     "rest_framework.renderers.JSONRenderer",
     "rest_framework.renderers.BrowsableAPIRenderer",
 ]
+
+# Lets you approve your own team's applications while developing alone.
+# Never enable outside development: reviews must come from another team.
+APPROVALS_ALLOW_SELF_REVIEW = True

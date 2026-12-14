@@ -50,10 +50,14 @@ rules take the next number, and a removed rule's number is never reused.
   `settings.AUTH_USER_MODEL` in foreign keys. Create users with
   `User.objects.create_user()`. Look up by email with
   `User.objects.get_by_email()`, not `email__iexact`. Any serializer that
-  writes `email` must check case-insensitive uniqueness itself.
+  writes `email` must check case-insensitive uniqueness itself. Don't delete
+  users: deactivate them (`is_active = False`). Never block deactivation:
+  apps handle inactive users themselves (README "Users").
 - **R7 Database constraints:** data rules that must always hold go in
-  database constraints, named `<app>_<model>_<rule>`. `blank=False` and
-  validators are not enforced on `save()`.
+  database constraints, named `<app>_<model>_<rule>`; rules that compare a
+  row before and after a change go in `Meta.triggers` (django-pgtrigger, README
+  "Models"), named the same way. `blank=False` and validators are not
+  enforced on `save()`.
 - **R8 Settings:** shared values in `config/settings/base.py`, overrides in
   `dev.py` / `test.py` / `prod.py`. New environment variables are read with the
   `env*()` helpers and added to `.env.example`. Never commit secrets.
@@ -67,10 +71,10 @@ rules take the next number, and a removed rule's number is never reused.
   make an error go away.
 - **R11 Tests:** all tests live under `tests/`, never inside an app, in two
   kinds (README "Tests"):
-  - *Unit tests* check one module and mirror the source tree:
+  - _Unit tests_ check one module and mirror the source tree:
     `<app>/<path>/<module>.py` is tested in
     `tests/<app>/<path>/test_<module>.py`.
-  - *Feature tests* check what a client can do, through the HTTP API only.
+  - _Feature tests_ check what a client can do, through the HTTP API only.
     They live in `tests/features/<feature>/test_<behaviour>.py`, are named
     after the behaviour, and are laid out as `# Given` / `# When` / `# Then`.
     They set up state with factories and never call views, serializers,
@@ -83,6 +87,7 @@ rules take the next number, and a removed rule's number is never reused.
   `tests/<app>/factories.py` via `.create()` / `.build()`, and the shared
   fixtures `api_client`, `user`, `auth_client`. Cover failure paths. Keep
   coverage at or above 90%.
+
 - **R12 Imports:** `make lint` enforces numbered import contracts (README
   "Import rules"); refer to them by ID:
   - IMP1 Layered apps: views -> serializers -> services -> models, never
@@ -94,11 +99,13 @@ rules take the next number, and a removed rule's number is never reused.
     never import `rest_framework`.
 
   Fix violations by moving code, not by editing contracts.
+
 - **R13 New app:** follow the checklist in README "Apps": replace generated
   `models.py` / `views.py` with packages, delete generated `tests.py`, add to
   `INSTALLED_APPS`, URLs under `api/<app>/`, create `tests/<app>/`, and add
   the app to `[tool.importlinter]` in `pyproject.toml` (`root_packages` and
   every list commented `# apps`), and to `source_paths` in `[tool.mutmut]`.
+  Decide which models get history (R16).
 - **R14 Test quality:** a test must be able to fail when the code is wrong
   (README "Test quality"). Enforced by `make check`:
   - Every changed line is run by a test (`make coverage-diff`, 100% against
@@ -124,6 +131,7 @@ rules take the next number, and a removed rule's number is never reused.
 
   Exempt a line only with a reason: `# pragma: no cover  # why`,
   `# pragma: no mutate  # why`.
+
 - **R15 Services:** business logic goes in `<app>/services/<resource>.py`
   (README "Services"): rules spanning several models or apps, multi-step
   writes, side effects (email, external calls). Services are typed functions
@@ -135,6 +143,12 @@ rules take the next number, and a removed rule's number is never reused.
   DRF exception (IMP5). Serializer `create()` / `update()` and viewset
   actions call services; logic about a single model stays on its model or
   manager. Unit-test services in `tests/<app>/services/test_<resource>.py`.
+- **R16 History:** models holding business data are decorated with
+  `@track_history()` (`core/history.py`, README "History"). Never record
+  secrets: list password hashes, tokens and keys in `exclude=`. Track tables
+  we don't own (Django's, libraries', automatic many-to-many links) through a
+  proxy model in our app. Don't disable, edit or delete history; event tables
+  are append-only.
 
 ## Ask before
 

@@ -47,9 +47,15 @@ INSTALLED_APPS = [
     # Third party
     "rest_framework",
     "drf_spectacular",
+    "pgtrigger",
+    "pghistory",
+    "pghistory.admin",
     # Local
     "core",
     "users",
+    "teams",
+    "registry",
+    "approvals",
 ]
 
 AUTH_USER_MODEL = "users.User"
@@ -60,6 +66,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Records who made each change, and through which URL (core.history).
+    "pghistory.middleware.HistoryMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -142,3 +150,9 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
+
+# --- Approvals ----------------------------------------------------------------
+
+# Whether reviewers may decide on applications of a team they belong to.
+# Off everywhere except dev.py, so one person can try the whole flow locally.
+APPROVALS_ALLOW_SELF_REVIEW = False

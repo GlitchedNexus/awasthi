@@ -7,7 +7,7 @@ Django + Django REST framework API, backed by PostgreSQL.
 | Python and dependencies | [uv](https://docs.astral.sh/uv/) (Python 3.14, pinned in `.python-version`) |
 | Web framework | Django 6.1, Django REST framework |
 | API docs | drf-spectacular (OpenAPI 3) |
-| Database | PostgreSQL 18 in Docker (`compose.yaml`), psycopg 3 |
+| Database | PostgreSQL 18 in Docker (`compose.yaml`), psycopg 3, django-pgtrigger (triggers declared on models), django-pghistory (change history) |
 | Formatting and linting | ruff |
 | Type checking | mypy (strict) with `django-stubs` and `djangorestframework-stubs` |
 | Import rules | import-linter |
@@ -81,9 +81,12 @@ apps/server/
       dev.py  test.py  prod.py
     urls.py               # root URLconf
     asgi.py  wsgi.py
-  core/                   # cross-cutting code: health check, service errors
+  core/                   # cross-cutting code: health check, service errors, shared bases
     exceptions.py         # ServiceError and subclasses, raised by services
     exception_handler.py  # turns them into API responses
+    models/               # abstract bases only (TimeStampedModel); no tables
+    validators.py         # shared validators (validate_dns_label)
+    history.py            # track_history: change history for a model
     views/
       __init__.py         # re-exports every view
       health.py
@@ -92,8 +95,15 @@ apps/server/
     models/
       __init__.py         # re-exports every model
       user.py
+      auth_history.py     # proxies that record history of Django's auth tables (roles, permissions)
     admin.py
     migrations/
+  teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
+    models/  services/  admin.py  migrations/
+  registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
+    models/  services/  admin.py  migrations/
+  approvals/              # ApprovalDecision: reviewers' decisions, the only way to approve
+    models/  services/  admin.py  migrations/
   tests/                  # unit tests mirror the source tree; feature tests in tests/features/
   compose.yaml            # local Postgres
   pyproject.toml          # dependencies and all tool configuration
@@ -178,6 +188,8 @@ Each Django app is a top-level package in `apps/server`. To add one:
    list commented `# apps`. Until then its imports aren't checked.
 7. Add it to `source_paths` in `[tool.mutmut]` in `pyproject.toml`, so
    mutation testing covers it.
+8. Decide which of its models get `@track_history()`, and which fields they
+   must not record (see "History").
 
 ### One module per resource
 
@@ -223,8 +235,62 @@ start**, with one module per resource, named after it in lowercase singular:
 - Annotate custom managers on the model so mypy knows their methods:
   `objects: ClassVar[MyManager] = MyManager()`.
 - Every model with a meaningful identity defines `__str__`.
+- Models extend `core.models.TimeStampedModel` (`created_at`, `updated_at`)
+  unless they have a reason not to.
+- Identifiers that may become Kubernetes names (team slugs, application codes) use
+  `core.validators.validate_dns_label` on the field **and** a `CheckConstraint`
+  on `DNS_LABEL_PATTERN`, with `max_length` at most `DNS_LABEL_MAX_LENGTH`
+  (application codes use 50, leaving room for an environment suffix).
+- Rules a `CheckConstraint` can't express, because they compare a row before
+  and after a change (a field that must never change, rows that can't be
+  deleted in some state), are triggers declared with
+  [django-pgtrigger](https://django-pgtrigger.readthedocs.io/) in
+  `Meta.triggers`, next to the constraints; `makemigrations` generates them.
+  Use `pgtrigger.Trigger` with a `pgtrigger.Q` condition and a function that
+  raises `check_violation` with the rule's `<app>_<model>_<rule>` name first in
+  the message (see `registry/models/application.py`), so Django reports it as
+  an `IntegrityError` like a constraint. Don't use pgtrigger's `Protect` or
+  `ReadOnly`: they raise a generic error (`InternalError`) that doesn't name
+  the rule.
 - Do not move or rename a manager that has `use_in_migrations = True` (such as
   `EmailRequiredUserManager`): migrations import it by its full path.
+
+### History
+
+Changes to business data are recorded with
+[django-pghistory](https://django-pghistory.readthedocs.io/): decorate the
+model with `@track_history()` (`core/history.py`) and run `make
+makemigrations`. Database triggers then copy the row into an event table next
+to the model (`<Model>Event`, e.g. `teams.TeamEvent`) on every insert, every
+update that changes a recorded field, and every delete.
+
+- **Nothing skips it**: services, the admin, bulk `update()`s and the shell are
+  all recorded, and a deleted row keeps its history.
+- **Who and where**: `pghistory.middleware.HistoryMiddleware` attaches the
+  logged-in user's id and the URL to every change made in a request. Scripts
+  and the shell can set their own: `with pghistory.context(user=..., reason=...):`.
+  DRF logs users in after middleware runs, so API requests will need their own
+  context once API authentication is decided.
+- **History can't be changed or deleted**: each event table has
+  `<app>_<model>event_no_update` / `_no_delete` triggers.
+- **Tracked**: `Team`, `TeamMembership`, `Application`, `User` (without
+  `password` and `last_login`), and Django's auth tables: who is in which
+  group, who has which permission directly, groups themselves, and what each
+  group grants. `ApprovalDecision` isn't: decisions can't change, so the table
+  is its own history. Nor are sessions (they hold login data), the admin log,
+  or permissions and content types (generated from code).
+- **Tables we don't own** (Django's or a library's, including the automatic
+  link tables of many-to-many fields) are tracked through a proxy model in one
+  of our apps: another class for the same table, which gets the triggers and
+  keeps the migration in our app. See `users/models/auth_history.py`; give
+  proxies `default_permissions = ()` so they add nothing to grant.
+- `updated_at` is never recorded: each event has its own time
+  (`pgh_created_at`), and saves that change nothing record nothing.
+- **Never record secrets**: pass `exclude=[...]` for fields such as password
+  hashes or tokens.
+- **Browse it** in the admin under "Pghistory → Events": filter by model,
+  object or user.
+- Event tables grow without limit; pruning isn't set up yet.
 
 ### Migrations
 
@@ -258,6 +324,25 @@ start**, with one module per resource, named after it in lowercase singular:
   gets a database error.
 - Create users with `create_user()`, never `User.objects.create()` or by
   setting `user.password`: only the manager hashes the password.
+- **Don't delete users; deactivate them**: untick "Active" in the admin
+  (`is_active = False`). They can no longer log in, and records that point to
+  them stay. Deleting a user with team memberships fails anyway
+  (`on_delete=PROTECT`).
+- **Roles are groups**, created by migrations: "Reviewers" (decide on
+  applications, `approvals.decide`) and "Org admins" (manage any team,
+  `teams.manage_any_team`). Add people to them on their user page in the
+  admin, and tick "Staff status" there too: groups grant
+  permissions, but only that flag lets someone log in to the admin. Superusers
+  already have every permission.
+- Who gets or loses a role or permission, and what each group grants, is
+  recorded (see "History").
+- **Reviewers can't decide on their own team's applications**, superusers
+  included. `APPROVALS_ALLOW_SELF_REVIEW = True` in `dev.py` lifts that locally,
+  so one person can try the whole flow; it is `False` everywhere else.
+- **Deactivating is never refused**, so access can always be removed at once.
+  Apps deal with inactive users themselves instead of blocking it: count only
+  active users where it matters, and make the resulting state visible and fixable
+  (for example, `Team.objects.without_active_maintainer()`).
 
 ### API (Django REST framework)
 
