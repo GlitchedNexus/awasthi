@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light dark;
+  --zai-color-background: light-dark(#f8fafc, #111827);
+  --zai-color-surface: light-dark(#fff, #192336);
+  --zai-color-surface-raised: light-dark(#edf2f8, #24314a);
+  --zai-color-text: light-dark(#172033, #eef2f8);
+  --zai-color-text-muted: light-dark(#475569, #b8c5d9);
+  --zai-color-border: light-dark(#768398, #7c8da7);
+  --zai-color-action: light-dark(#2348a4, #a7bbff);
+  --zai-color-action-hover: light-dark(#1d3b87, #c2d0ff);
+  --zai-color-on-action: light-dark(#fff, #101c3f);
+  --zai-color-danger: light-dark(#a32136, #ff9bad);
+  --zai-color-danger-hover: light-dark(#831b2b, #ffb2c0);
+  --zai-color-on-danger: light-dark(#fff, #3b0d15);
+  --zai-color-focus: light-dark(#365bc6, #a7bbff);
+  --zai-color-overlay: light-dark(rgb(15 23 42 / 55%), rgb(0 0 0 / 65%));
+  --zai-shadow-overlay: 0 12px 32px light-dark(rgb(15 23 42 / 18%), rgb(0 0 0 / 45%));
+  --zai-font-body: system-ui, sans-serif;
+  --zai-text-sm: 0.875rem;
+  --zai-text-md: 1rem;
+  --zai-text-lg: 1.125rem;
+  --zai-line-height: 1.5;
+  --zai-space: 0.25rem;
+  --zai-radius-control: 0.5rem;
+  --zai-radius-panel: 0.75rem;
+  --zai-z-overlay: 40;
+  --zai-z-popover: 50;
+}
+
+[data-zai-theme="light"] {
+  color-scheme: light;
+}
+
+[data-zai-theme="dark"] {
+  color-scheme: dark;
+}

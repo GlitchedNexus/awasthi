@@ -1,0 +1,19 @@
+.zai-tabs-list {
+  @apply inline-flex max-w-full flex-wrap gap-1 rounded-zai-control bg-zai-surface-raised p-1;
+}
+
+.zai-tabs-list[data-orientation="vertical"] {
+  @apply flex-col items-stretch;
+}
+
+.zai-tabs-tab {
+  @apply cursor-pointer rounded-zai-control border border-solid border-transparent bg-transparent px-3 py-1.5 font-[inherit] text-zai-text-muted;
+}
+
+.zai-tabs-tab[data-active] {
+  @apply border-zai-border bg-zai-surface text-zai-text;
+}
+
+.zai-tabs-panel {
+  @apply mt-3;
+}

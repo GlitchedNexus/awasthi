@@ -1,0 +1,20 @@
+.zai-dialog-description {
+  @apply m-0 text-zai-text-muted;
+}
+
+.zai-dialog-backdrop {
+  @apply fixed inset-0 bg-zai-overlay;
+  z-index: var(--zai-z-overlay);
+}
+
+.zai-dialog {
+  @apply fixed top-1/2 left-1/2 box-border grid -translate-1/2 overflow-auto overscroll-contain rounded-zai-panel border border-solid border-zai-border bg-zai-surface p-6 shadow-zai-overlay;
+  z-index: var(--zai-z-overlay);
+  gap: calc(var(--zai-space) * 3);
+  inline-size: min(28rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+}
+
+.zai-dialog-title {
+  @apply m-0 text-zai-lg font-semibold;
+}

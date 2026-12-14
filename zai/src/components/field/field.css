@@ -1,0 +1,16 @@
+.zai-field {
+  @apply grid;
+  gap: calc(var(--zai-space) * 1.5);
+}
+
+.zai-field-label {
+  @apply font-medium;
+}
+
+.zai-field-description {
+  @apply m-0 text-zai-text-muted;
+}
+
+.zai-field-error {
+  @apply m-0 text-zai-danger;
+}

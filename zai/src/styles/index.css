@@ -1,0 +1,46 @@
+@import "./tokens.css";
+@import "./tailwind.css";
+@import "../components/button/button.css" layer(zai);
+@import "../components/checkbox/checkbox.css" layer(zai);
+@import "../components/dialog/dialog.css" layer(zai);
+@import "../components/field/field.css" layer(zai);
+@import "../components/input/input.css" layer(zai);
+@import "../components/select/select.css" layer(zai);
+@import "../components/tabs/tabs.css" layer(zai);
+@reference "tailwindcss";
+
+@theme inline {
+  --spacing: var(--zai-space);
+}
+
+@layer zai {
+  :where(
+    .zai-button,
+    .zai-checkbox,
+    .zai-field,
+    .zai-input,
+    .zai-select-trigger,
+    .zai-select-popup,
+    .zai-dialog,
+    .zai-tabs-list,
+    .zai-tabs-panel
+  ) {
+    @apply font-zai text-zai-sm text-zai-text;
+    line-height: var(--zai-line-height);
+  }
+
+  :where(.zai-button, .zai-checkbox, .zai-input, .zai-select-trigger, .zai-tabs-tab):focus-visible {
+    outline: 2px solid var(--zai-color-focus);
+    outline-offset: 2px;
+  }
+
+  :where(
+    .zai-button,
+    .zai-checkbox,
+    .zai-input,
+    .zai-select-trigger,
+    .zai-tabs-tab
+  )[data-disabled] {
+    @apply cursor-not-allowed opacity-55;
+  }
+}

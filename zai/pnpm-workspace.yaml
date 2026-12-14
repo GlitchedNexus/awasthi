@@ -1,0 +1,5 @@
+overrides:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+allowBuilds:
+  "@parcel/watcher@2.6.0": true
+  "esbuild@0.28.2": true

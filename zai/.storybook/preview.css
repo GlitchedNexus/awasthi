@@ -1,0 +1,13 @@
+@import "../src/styles/index.css";
+
+.sb-show-main {
+  background: var(--zai-color-background);
+  color: var(--zai-color-text);
+  font-family: var(--zai-font-body);
+}
+
+.zai-story-preview {
+  display: grid;
+  gap: calc(var(--zai-space) * 4);
+  max-inline-size: 22rem;
+}
