@@ -14,10 +14,21 @@ import {
   RadioGroup,
   Switch,
   Textarea,
+  ConfirmDialog,
+  MenuContent,
+  MenuItem,
+  MenuRoot,
+  MenuTrigger,
+  Pagination,
+  BarChart,
+  StatTile,
+  TreeList,
   type ButtonProps,
+  type ChartSeries,
   type DataTableColumn,
   type CommandMenuItem,
 } from "zai";
+import { CheckIcon } from "lucide-react";
 import "zai/fonts.css";
 import "zai/styles.css";
 import { createRoot } from "react-dom/client";
@@ -29,7 +40,15 @@ const columns: DataTableColumn<string>[] = [
 const commands: CommandMenuItem[] = [
   { id: "continue", label: "Continue", onSelect: () => root?.focus() },
 ];
+const series: ChartSeries<{ week: string; count: number }>[] = [
+  { id: "count", label: "Deployments", value: (row) => row.count, color: 2 },
+];
 const root = document.getElementById("root");
+
+type Section = { id: string; name: string; children?: Section[] };
+const sections: Section[] = [
+  { id: "settings", name: "Settings", children: [{ id: "billing", name: "Billing" }] },
+];
 
 function Report() {
   const { add } = useToastManager();
@@ -65,6 +84,38 @@ if (root) {
         <Report />
       </ToastProvider>
       <Button {...button} />
+      <Badge tone="success" icon={CheckIcon}>
+        Approved
+      </Badge>
+      <MenuRoot>
+        <MenuTrigger render={<Button variant="secondary" />}>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem tone="danger">Suspend</MenuItem>
+        </MenuContent>
+      </MenuRoot>
+      <ConfirmDialog
+        trigger={<Button variant="danger">Reject</Button>}
+        title="Reject Atlas?"
+        confirmLabel="Reject application"
+        onConfirm={() => Promise.resolve()}
+      />
+      <Pagination page={1} pageCount={3} onPageChange={() => {}} />
+      <StatTile label="Deployments" value={1284} delta={{ value: 0.12, label: "vs last week" }} />
+      <BarChart
+        title="Deployments"
+        data={[{ week: "Week 1", count: 4 }]}
+        category={(row) => row.week}
+        series={series}
+      />
+      <TreeList
+        aria-label="Sections"
+        items={sections}
+        getItemId={(section) => section.id}
+        getItemLabel={(section) => section.name}
+        getChildren={(section) => section.children}
+        selectionMode="single"
+        onSelectionChange={(ids: string[]) => ids}
+      />
     </main>,
   );
 }

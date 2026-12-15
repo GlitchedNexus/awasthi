@@ -49,3 +49,104 @@ export { Progress, type ProgressProps } from "./components/progress/progress";
 export { Tooltip, TooltipProvider, type TooltipProps } from "./components/tooltip/tooltip";
 export { ToastProvider, useToastManager, type ToastProviderProps } from "./components/toast/toast";
 export { CopyButton, type CopyButtonProps } from "./components/copy-button/copy-button";
+export {
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRoot,
+  MenuSeparator,
+  MenuTrigger,
+  type MenuContentProps,
+  type MenuItemProps,
+} from "./components/menu/menu";
+export {
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverRoot,
+  PopoverTitle,
+  PopoverTrigger,
+  type PopoverContentProps,
+} from "./components/popover/popover";
+export { Alert, type AlertProps, type AlertTone } from "./components/alert/alert";
+export {
+  BreadcrumbItem,
+  Breadcrumbs,
+  type BreadcrumbItemProps,
+  type BreadcrumbsProps,
+} from "./components/breadcrumbs/breadcrumbs";
+export {
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogRoot,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  ConfirmDialog,
+  type ConfirmDialogProps,
+} from "./components/alert-dialog/alert-dialog";
+export { Skeleton, type SkeletonProps } from "./components/skeleton/skeleton";
+export {
+  Pagination,
+  type PaginationLabels,
+  type PaginationProps,
+} from "./components/pagination/pagination";
+export {
+  ComboboxContent,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxRoot,
+  useComboboxFilter,
+  type ComboboxContentProps,
+  type ComboboxInputProps,
+} from "./components/combobox/combobox";
+export { Icon, type IconProps, type LucideIcon } from "./components/icon/icon";
+export {
+  Timeline,
+  TimelineItem,
+  type TimelineItemProps,
+  type TimelineProps,
+} from "./components/timeline/timeline";
+export {
+  DiffView,
+  type DiffChange,
+  type DiffViewLabels,
+  type DiffViewProps,
+} from "./components/diff-view/diff-view";
+export {
+  ChartFrame,
+  ChartLegend,
+  type ChartFrameProps,
+  type ChartLegendItem,
+  type ChartLegendProps,
+  type ChartLabels,
+} from "./components/chart/chart";
+export type { ChartColor, ChartReference, ChartSeries } from "./components/chart/chart-core";
+export { BarChart, type BarChartProps } from "./components/bar-chart/bar-chart";
+export {
+  LineChart,
+  type LineChartProps,
+  type LineChartX,
+} from "./components/line-chart/line-chart";
+export { Sparkline, type SparklineProps } from "./components/sparkline/sparkline";
+export { StatTile, type StatTileProps, type StatTileDelta } from "./components/stat-tile/stat-tile";
+export { Meter, type MeterProps } from "./components/meter/meter";
+export {
+  SegmentedBar,
+  type SegmentedBarProps,
+  type SegmentedBarPart,
+} from "./components/segmented-bar/segmented-bar";
+export { Heatmap, type HeatmapProps } from "./components/heatmap/heatmap";
+export { TreeList, type TreeListProps } from "./components/tree/tree-list";
+export { TreeTable, type TreeTableColumn, type TreeTableProps } from "./components/tree/tree-table";
+export type { TreeAccessors, TreeLabels, TreeMove, TreeOptions } from "./components/tree/tree-core";
+export {
+  GanttChart,
+  type GanttChartProps,
+  type GanttColumn,
+  type GanttLabels,
+  type GanttZoom,
+} from "./components/gantt-chart/gantt-chart";

@@ -52,14 +52,14 @@
   @apply m-0 text-zai-text-muted;
 }
 .zai-toast-close {
-  @apply grid size-8 shrink-0 cursor-pointer place-items-center border-0 bg-transparent p-0 text-zai-text;
+  @apply grid size-8 shrink-0 cursor-pointer place-items-center border-0 bg-transparent p-0 text-zai-md text-zai-text;
 }
 .zai-toast-close:hover {
   background: var(--zai-color-surface-raised);
 }
 :is(.zai-toast-viewport, .zai-toast, .zai-toast-close):focus-visible {
-  outline: 2px solid var(--zai-color-focus);
-  outline-offset: 2px;
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
 }
 @media (prefers-reduced-motion: no-preference) {
   .zai-toast {

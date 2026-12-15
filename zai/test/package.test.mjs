@@ -22,7 +22,30 @@ import {
   NavigationShell,
   SelectRoot,
   TabsRoot,
+  Alert,
+  BreadcrumbItem,
+  Breadcrumbs,
+  ComboboxRoot,
+  ConfirmDialog,
+  MenuRoot,
+  Pagination,
+  PopoverRoot,
+  Skeleton,
+  Icon,
+  Timeline,
+  TimelineItem,
+  DiffView,
+  BarChart,
+  LineChart,
+  Heatmap,
+  StatTile,
+  Meter,
+  SegmentedBar,
+  TreeList,
+  TreeTable,
+  GanttChart,
 } from "zai";
+import { CheckIcon } from "lucide-react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 
@@ -75,11 +98,39 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-empty-state",
     "zai-command-menu",
     "zai-table",
+    "zai-menu",
+    "zai-popover",
+    "zai-alert",
+    "zai-breadcrumb",
+    "zai-confirm-form",
+    "zai-skeleton",
+    "zai-pagination",
+    "zai-combobox",
+    "zai-icon",
+    "zai-timeline",
+    "zai-diff",
+    "zai-chart",
+    "zai-chart-tooltip",
+    "zai-sparkline",
+    "zai-stat",
+    "zai-meter",
+    "zai-segmented",
+    "zai-heatmap",
+    "zai-tree",
+    "zai-tree-table",
+    "zai-gantt",
   ]) {
     assert.ok(css.includes(`.${selector}`));
   }
   assert.match(css, /--zai-color-divider:/);
   assert.match(css, /--zai-color-action:/);
+  assert.match(css, /--zai-color-warning:/);
+  assert.match(css, /--zai-focus-ring:/);
+  assert.match(css, /--zai-icon-stroke:/);
+  assert.match(css, /--zai-blue-650:#[0-9a-f]{6}/);
+  assert.match(css, /--zai-chart-on-6:/);
+  assert.match(css, /--zai-chart-scale-7:/);
+  assert.match(css, /--zai-chart-8:light-dark\(var\(--zai-jade-500\),var\(--zai-jade-450\)\)/);
   assert.match(css, /--zai-text-display:/);
   assert.match(css, /\.zai-display\b/);
   assert.match(css, /\.zai-metadata\b/);
@@ -154,4 +205,187 @@ await test("feedback components render on the server without clipboard or portal
   assert.match(html, /65%/);
   assert.match(html, /data-copy-state="idle"/);
   assert.match(html, /aria-describedby=/);
+});
+
+await test("navigation and status components render on the server", () => {
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(
+        Breadcrumbs,
+        null,
+        createElement(BreadcrumbItem, { href: "/registry" }, "Registry"),
+        createElement(BreadcrumbItem, { current: true }, "Ledger"),
+      ),
+      createElement(Badge, { tone: "warning", icon: CheckIcon }, "Changes requested"),
+      createElement(Icon, { icon: CheckIcon, label: "Verified" }),
+      createElement(Alert, { tone: "warning", title: "Changes requested" }),
+      createElement(Skeleton, { lines: 2 }),
+      createElement(Pagination, { page: 2, pageCount: 9, onPageChange: () => {} }),
+      createElement(MenuRoot, null),
+      createElement(PopoverRoot, null),
+      createElement(ComboboxRoot, null),
+      createElement(ConfirmDialog, {
+        title: "Reject?",
+        confirmLabel: "Reject",
+        onConfirm: () => {},
+      }),
+    ),
+  );
+  assert.match(html, /<nav aria-label="Breadcrumb"/);
+  assert.match(html, /aria-current="page"[^>]*>Ledger/);
+  assert.match(html, /data-tone="warning"[^>]*><svg[^>]*aria-hidden="true"/);
+  assert.match(
+    html,
+    /<svg[^>]*role="img"[^>]*aria-label="Verified"|<svg[^>]*aria-label="Verified"[^>]*role="img"/,
+  );
+  assert.match(html, /role="status"/);
+  assert.match(
+    html,
+    /aria-label="Page 2"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Page 2"/,
+  );
+  assert.match(html, /Page 2 of 9/);
+});
+
+await test("history components render on the server with fixed locale and time zone", () => {
+  const html = renderToString(
+    createElement(
+      Timeline,
+      { "aria-label": "Review history", locale: "en-GB", timeZone: "UTC" },
+      createElement(
+        TimelineItem,
+        { title: "Approved", actor: "Priya Raman", time: "2026-12-03T14:05:00Z", tone: "success" },
+        createElement(DiffView, {
+          changes: [
+            { field: "criticality", label: "Criticality", before: "Medium", after: "High" },
+          ],
+        }),
+      ),
+    ),
+  );
+  assert.match(html, /<ol aria-label="Review history" class="zai-timeline"/);
+  assert.match(
+    html,
+    /<time[^>]*dateTime="2026-12-03T14:05:00.000Z"[^>]*>3 Dec 2026, 14:05<\/time>/,
+  );
+  assert.match(html, /<del>Medium<\/del>/);
+  assert.match(html, /<ins>High<\/ins>/);
+});
+
+await test("charts and figures render on the server at a fallback width", () => {
+  const days = [1, 2, 3].map((day) => ({ day: new Date(Date.UTC(2026, 8, day)), value: day * 10 }));
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(BarChart, {
+        title: "Deployments",
+        data: [{ week: "Week 1", count: 4 }],
+        category: (row) => row.week,
+        series: [{ id: "count", label: "Deployments", value: (row) => row.count }],
+      }),
+      createElement(LineChart, {
+        title: "Latency",
+        data: days,
+        x: (row) => row.day,
+        series: [{ id: "value", label: "Latency", value: (row) => row.value }],
+        locale: "en",
+        timeZone: "UTC",
+      }),
+      createElement(Heatmap, {
+        title: "Activity",
+        data: [{ day: "Mon", hour: "09", value: 3 }],
+        x: (cell) => cell.hour,
+        y: (cell) => cell.day,
+        value: (cell) => cell.value,
+      }),
+      createElement(StatTile, { label: "Workspaces", value: 12_940, locale: "en" }),
+      createElement(Meter, { label: "Storage used", value: 86, warningAt: 80, locale: "en" }),
+      createElement(SegmentedBar, {
+        label: "Storage by type",
+        parts: [{ id: "images", label: "Images", value: 3 }],
+      }),
+    ),
+  );
+  assert.match(html, /<figure class="zai-chart zai-bar-chart"/);
+  assert.match(html, /aria-roledescription="chart"[^>]*aria-label="Deployments"/);
+  assert.match(html, /viewBox="0 0 640 240"/);
+  assert.match(html, /Sep 2/);
+  assert.match(html, /role="meter"/);
+  assert.match(html, /Near limit/);
+  assert.match(html, /12.9K/);
+  assert.match(html, /aria-label="Storage by type"/);
+});
+
+await test("trees render their open rows on the server with one tab stop", () => {
+  const folders = [
+    { id: "docs", name: "Documents", children: [{ id: "cv", name: "CV.pdf" }] },
+    { id: "photos", name: "Photos", children: [{ id: "beach", name: "Beach.jpg" }] },
+  ];
+  const accessors = {
+    items: folders,
+    getItemId: (node) => node.id,
+    getItemLabel: (node) => node.name,
+    getChildren: (node) => node.children,
+    defaultExpandedIds: ["docs"],
+  };
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(TreeList, { "aria-label": "Files", ...accessors }),
+      createElement(TreeTable, {
+        caption: "Files",
+        columns: [{ id: "name", header: "Name", cell: (node) => node.name }],
+        ...accessors,
+      }),
+    ),
+  );
+  assert.match(html, /role="tree" aria-label="Files"/);
+  assert.match(html, /role="treegrid"/);
+  assert.match(html, /aria-level="2"[^>]*>.*CV\.pdf/);
+  assert.doesNotMatch(html, /Beach\.jpg/);
+  assert.equal(html.match(/tabindex="0"/g)?.length, 2);
+});
+
+await test("the Gantt chart renders the same schedule on the server with a fixed today", () => {
+  const day = (text) => new Date(`${text}T00:00:00Z`);
+  const tasks = [
+    {
+      id: "design",
+      name: "Design",
+      children: [
+        { id: "draft", name: "Draft", start: day("2026-01-05"), end: day("2026-01-09") },
+        {
+          id: "review",
+          name: "Review",
+          start: day("2026-01-12"),
+          milestone: true,
+          after: ["draft"],
+        },
+      ],
+    },
+  ];
+  const html = renderToString(
+    createElement(GanttChart, {
+      title: "Plan",
+      items: tasks,
+      getItemId: (task) => task.id,
+      getItemLabel: (task) => task.name,
+      getChildren: (task) => task.children,
+      start: (task) => task.start ?? null,
+      end: (task) => task.end ?? null,
+      milestone: (task) => task.milestone === true,
+      dependencies: (task) => task.after,
+      locale: "en",
+      timeZone: "UTC",
+      today: day("2026-01-07"),
+    }),
+  );
+  assert.match(html, /role="treegrid" aria-label="Plan"/);
+  assert.match(html, /Jan 9, 2026/);
+  assert.match(html, /Duration 5 days/);
+  assert.match(html, /data-dependency="draft&gt;review"/);
+  assert.match(html, />Today</);
 });

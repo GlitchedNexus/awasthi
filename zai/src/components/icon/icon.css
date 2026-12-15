@@ -1,0 +1,11 @@
+.zai-icon {
+  flex-shrink: 0;
+  inline-size: 1em;
+  block-size: 1em;
+  /* The stroke does not scale with the icon, so lines stay equally thin at every size. */
+  stroke-width: var(--zai-icon-stroke);
+}
+
+.zai-icon[data-directional]:dir(rtl) {
+  transform: scaleX(-1);
+}

@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vite-plus/test";
-import { Button, PageHeader } from "../../index";
+import { BreadcrumbItem, Breadcrumbs, Button, PageHeader } from "../../index";
 
 test("breadcrumbs and page actions follow reading order around the page title", async () => {
   const user = userEvent.setup();
@@ -9,7 +9,12 @@ test("breadcrumbs and page actions follow reading order around the page title", 
   render(
     <PageHeader
       title="Projects"
-      breadcrumbs={<a href="/workspace">Workspace</a>}
+      breadcrumbs={
+        <Breadcrumbs>
+          <BreadcrumbItem href="/workspace">Workspace</BreadcrumbItem>
+          <BreadcrumbItem current>Projects</BreadcrumbItem>
+        </Breadcrumbs>
+      }
       description="All active projects"
       actions={<Button onClick={create}>New project</Button>}
     />,

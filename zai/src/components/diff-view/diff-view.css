@@ -1,0 +1,73 @@
+.zai-diff {
+  @apply font-zai text-zai-sm font-zai-regular text-zai-text;
+  line-height: var(--zai-line-height);
+  container-type: inline-size;
+}
+
+.zai-diff-empty {
+  @apply m-0 text-zai-text-muted;
+}
+
+.zai-diff-list {
+  @apply m-0 grid border-0 border-t border-solid border-zai-divider;
+}
+
+.zai-diff-row {
+  @apply grid items-baseline gap-x-3 gap-y-1 border-0 border-b border-solid border-zai-divider py-2;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.zai-diff-field {
+  @apply col-span-full text-zai-xs font-zai-medium text-zai-text-muted;
+}
+
+.zai-diff-value {
+  @apply m-0 flex min-w-0 items-baseline gap-2;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.zai-diff-side {
+  @apply sr-only;
+}
+
+.zai-diff-arrow {
+  @apply self-center text-zai-text-muted;
+}
+
+.zai-diff-value del,
+.zai-diff-value ins {
+  @apply px-1;
+  box-decoration-break: clone;
+}
+
+.zai-diff-value del {
+  @apply text-zai-text-muted;
+  background: var(--zai-color-danger-surface);
+  text-decoration-color: var(--zai-color-danger);
+}
+
+.zai-diff-value ins {
+  background: var(--zai-color-success-surface);
+  text-decoration: none;
+}
+
+/* Missing values read as plain muted text. */
+.zai-diff-unset {
+  @apply text-zai-text-muted italic;
+}
+
+@container (min-width: 32rem) {
+  .zai-diff-row {
+    grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .zai-diff-field {
+    @apply col-span-1 text-zai-sm;
+  }
+}
+
+@media (forced-colors: active) {
+  .zai-diff-value ins {
+    text-decoration: underline;
+  }
+}

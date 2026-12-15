@@ -1,0 +1,34 @@
+.zai-popover-positioner {
+  z-index: var(--zai-z-popover);
+}
+
+.zai-popover {
+  @apply box-border grid gap-2 overflow-auto overscroll-contain rounded-zai-panel border border-solid border-zai-border bg-zai-surface p-4 font-zai text-zai-sm font-zai-regular text-zai-text shadow-zai-overlay;
+  line-height: var(--zai-line-height);
+  inline-size: max-content;
+  max-inline-size: min(22rem, var(--available-width));
+  max-block-size: var(--available-height);
+  overflow-wrap: anywhere;
+}
+
+.zai-popover:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}
+
+.zai-popover-title {
+  @apply m-0 text-zai-md font-zai-medium;
+}
+
+.zai-popover-description {
+  @apply m-0 text-zai-text-muted;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zai-popover {
+    transition: opacity var(--zai-duration);
+  }
+  .zai-popover:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}

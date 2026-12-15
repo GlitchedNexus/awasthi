@@ -1,6 +1,8 @@
+@import "./palette.css";
 @import "./tokens.css";
 @import "./tailwind.css";
 @import "./typography.css" layer(zai);
+@import "../components/icon/icon.css" layer(zai);
 @import "../components/button/button.css" layer(zai);
 @import "../components/checkbox/checkbox.css" layer(zai);
 @import "../components/dialog/dialog.css" layer(zai);
@@ -23,6 +25,24 @@
 @import "../components/tooltip/tooltip.css" layer(zai);
 @import "../components/toast/toast.css" layer(zai);
 @import "../components/copy-button/copy-button.css" layer(zai);
+@import "../components/menu/menu.css" layer(zai);
+@import "../components/popover/popover.css" layer(zai);
+@import "../components/alert/alert.css" layer(zai);
+@import "../components/breadcrumbs/breadcrumbs.css" layer(zai);
+@import "../components/alert-dialog/alert-dialog.css" layer(zai);
+@import "../components/skeleton/skeleton.css" layer(zai);
+@import "../components/pagination/pagination.css" layer(zai);
+@import "../components/combobox/combobox.css" layer(zai);
+@import "../components/timeline/timeline.css" layer(zai);
+@import "../components/diff-view/diff-view.css" layer(zai);
+@import "../components/chart/chart.css" layer(zai);
+@import "../components/sparkline/sparkline.css" layer(zai);
+@import "../components/stat-tile/stat-tile.css" layer(zai);
+@import "../components/meter/meter.css" layer(zai);
+@import "../components/segmented-bar/segmented-bar.css" layer(zai);
+@import "../components/heatmap/heatmap.css" layer(zai);
+@import "../components/tree/tree.css" layer(zai);
+@import "../components/gantt-chart/gantt-chart.css" layer(zai);
 @reference "tailwindcss";
 
 @theme inline {
@@ -61,8 +81,8 @@
   }
 
   :where(.zai-button, .zai-checkbox, .zai-radio, .zai-switch, .zai-tabs-tab):focus-visible {
-    outline: 2px solid var(--zai-color-focus);
-    outline-offset: 2px;
+    outline: var(--zai-focus-ring);
+    outline-offset: var(--zai-focus-offset);
   }
 
   :is(.zai-input, .zai-select-trigger) {

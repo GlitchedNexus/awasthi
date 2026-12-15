@@ -33,16 +33,21 @@
   "scripts": {
     "build": "vp pack && tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify",
     "check": "vp check",
+    "palette": "node scripts/generate-palette.mjs",
+    "check:colors": "node scripts/generate-palette.mjs --check && node scripts/check-colors.mjs",
     "test": "vp test run",
     "test:package": "node --test test/package.test.mjs && tsc -p test/consumer/tsconfig.json && vp build test/consumer --config vite.config.ts",
-    "verify": "pnpm check && pnpm test && pnpm build && pnpm test:package && pnpm build:storybook",
+    "verify": "pnpm check && pnpm check:colors && pnpm test && pnpm build && pnpm test:package && pnpm build:storybook",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",
     "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1"
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
+    "lucide-react": "^1.91.0"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "11.0.5",
@@ -53,6 +58,8 @@
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "^16.3.1",
     "@testing-library/user-event": "^14.6.1",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

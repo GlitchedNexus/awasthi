@@ -1,0 +1,67 @@
+.zai-segmented {
+  @apply grid min-w-0 gap-2 font-zai text-zai-sm text-zai-text;
+  line-height: var(--zai-line-height);
+}
+.zai-segmented-bar {
+  @apply relative flex min-w-0;
+  gap: 2px;
+  block-size: 0.5rem;
+}
+.zai-segmented[data-size="tall"] .zai-segmented-bar {
+  block-size: 1.75rem;
+}
+.zai-segmented-bar:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}
+.zai-segmented-part {
+  @apply flex min-w-0 items-center overflow-visible px-1.5 text-zai-xs font-zai-medium;
+  flex-basis: 0;
+  background: var(--zai-segment-fill);
+  color: var(--zai-segment-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.zai-segmented-part[data-texture] {
+  background:
+    repeating-linear-gradient(
+      var(--zai-segment-angle),
+      color-mix(in oklab, var(--zai-segment-fill), var(--zai-color-text) 45%) 0 1.5px,
+      transparent 1.5px var(--zai-segment-spacing)
+    ),
+    var(--zai-segment-fill);
+}
+/* Printed values sit on a solid chip so the hatching does not cross them. */
+.zai-segmented-part[data-texture] span {
+  @apply px-1;
+  background: var(--zai-segment-fill);
+}
+.zai-segmented-part[data-active] {
+  filter: brightness(1.08);
+}
+@media (forced-colors: active) {
+  .zai-segmented-part {
+    forced-color-adjust: none;
+    background: repeating-linear-gradient(
+      var(--zai-segment-angle),
+      CanvasText 0 1.5px,
+      Canvas 1.5px var(--zai-segment-spacing)
+    );
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+  }
+  .zai-segmented-part span {
+    background: Canvas;
+  }
+}
+@media print {
+  .zai-segmented-part {
+    background:
+      repeating-linear-gradient(
+        var(--zai-segment-angle),
+        color-mix(in oklab, var(--zai-segment-fill), black 45%) 0 1.5px,
+        transparent 1.5px var(--zai-segment-spacing)
+      ),
+      var(--zai-segment-fill);
+  }
+}

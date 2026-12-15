@@ -29,6 +29,9 @@ const palette = [
   "text-muted",
   "text",
   "surface",
+  "info",
+  "success",
+  "warning",
   "danger",
 ];
 function DesignGuide() {

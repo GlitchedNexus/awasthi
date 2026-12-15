@@ -3,6 +3,7 @@ import { withClassName } from "../../class-name";
 
 export type PageHeaderProps = Omit<ComponentProps<"header">, "children" | "title"> & {
   title: ReactNode;
+  /** Pass a `Breadcrumbs` element, which provides its own navigation landmark. */
   breadcrumbs?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -18,11 +19,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <header {...props} className={withClassName("zai-page-header", className)}>
-      {breadcrumbs != null && (
-        <nav aria-label="Breadcrumb" className="zai-page-breadcrumbs">
-          {breadcrumbs}
-        </nav>
-      )}
+      {breadcrumbs != null && <div className="zai-page-breadcrumbs">{breadcrumbs}</div>}
       <div className="zai-page-heading">
         <h1 className="zai-display">{title}</h1>
         {description != null && <div className="zai-description">{description}</div>}
