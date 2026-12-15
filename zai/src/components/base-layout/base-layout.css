@@ -1,5 +1,5 @@
 .zai-layout {
-  --zai-sidebar-width: 16rem;
+  --zai-sidebar-width: 24rem;
   @apply flex flex-col bg-zai-background font-zai text-zai-text;
   block-size: 100dvh;
 }
