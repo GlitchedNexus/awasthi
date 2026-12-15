@@ -23,6 +23,7 @@
   --zai-color-danger-surface: color-mix(in srgb, var(--zai-color-danger) 9%, transparent);
   --zai-focus-ring: 2px solid var(--zai-color-focus);
   --zai-focus-offset: 2px;
+  --zai-icon-stroke: 1px;
   --zai-color-berry: #ff1666;
   --zai-color-ultramarine: #184aff;
   --zai-color-jade: #00dfb1;

@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "../../icons";
+import {
+  ArchiveIcon,
+  CheckIcon,
+  ClockIcon,
+  PauseIcon,
+  PencilLineIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
+import { Icon, type LucideIcon } from "../icon/icon";
 import { Badge, type BadgeProps } from "../badge/badge";
 
 export type ApprovalStatusValue =
@@ -13,15 +22,15 @@ export type ApprovalStatusValue =
 
 const statuses: Record<
   ApprovalStatusValue,
-  { label: string; tone: NonNullable<BadgeProps["tone"]>; icon: IconName }
+  { label: string; tone: NonNullable<BadgeProps["tone"]>; icon: LucideIcon }
 > = {
-  draft: { label: "Draft", tone: "neutral", icon: "draft" },
-  submitted: { label: "Submitted", tone: "info", icon: "clock" },
-  changes_requested: { label: "Changes requested", tone: "warning", icon: "warning" },
-  approved: { label: "Approved", tone: "success", icon: "check" },
-  rejected: { label: "Rejected", tone: "danger", icon: "x" },
-  suspended: { label: "Suspended", tone: "warning", icon: "pause" },
-  decommissioned: { label: "Decommissioned", tone: "neutral", icon: "archive" },
+  draft: { label: "Draft", tone: "neutral", icon: PencilLineIcon },
+  submitted: { label: "Submitted", tone: "info", icon: ClockIcon },
+  changes_requested: { label: "Changes requested", tone: "warning", icon: TriangleAlertIcon },
+  approved: { label: "Approved", tone: "success", icon: CheckIcon },
+  rejected: { label: "Rejected", tone: "danger", icon: XIcon },
+  suspended: { label: "Suspended", tone: "warning", icon: PauseIcon },
+  decommissioned: { label: "Decommissioned", tone: "neutral", icon: ArchiveIcon },
 };
 
 export type ApprovalStatusProps = Omit<BadgeProps, "tone" | "children"> & {
@@ -40,7 +49,7 @@ export function ApprovalStatus({ status, children, className, ...props }: Approv
       className={className ? `zai-approval-status ${className}` : "zai-approval-status"}
       data-status={status}
     >
-      <Icon name={icon} />
+      <Icon icon={icon} />
       {children ?? label}
     </Badge>
   );

@@ -1,7 +1,7 @@
 @import "./tokens.css";
 @import "./tailwind.css";
 @import "./typography.css" layer(zai);
-@import "./icons.css" layer(zai);
+@import "../components/icon/icon.css" layer(zai);
 @import "../components/button/button.css" layer(zai);
 @import "../components/checkbox/checkbox.css" layer(zai);
 @import "../components/dialog/dialog.css" layer(zai);

@@ -15,13 +15,8 @@
 .zai-shell-toggle {
   @apply grid size-9 shrink-0 place-items-center p-0;
 }
-.zai-shell-toggle span {
-  inline-size: 1.375rem;
-  block-size: 2px;
-  background: currentColor;
-  box-shadow:
-    0 -6px currentColor,
-    0 6px currentColor;
+.zai-shell-toggle .zai-icon {
+  font-size: 1.5rem;
 }
 .zai-shell-toggle:hover,
 .zai-shell-nav button:hover {

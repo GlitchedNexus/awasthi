@@ -32,7 +32,9 @@ import {
   Pagination,
   PopoverRoot,
   Skeleton,
+  Icon,
 } from "zai";
+import { CheckIcon } from "lucide-react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 
@@ -102,6 +104,7 @@ await test("the CSS export includes compiled component styles and central tokens
   assert.match(css, /--zai-color-action:/);
   assert.match(css, /--zai-color-warning:/);
   assert.match(css, /--zai-focus-ring:/);
+  assert.match(css, /--zai-icon-stroke:/);
   assert.match(css, /--zai-text-display:/);
   assert.match(css, /\.zai-display\b/);
   assert.match(css, /\.zai-metadata\b/);
@@ -190,6 +193,7 @@ await test("navigation and status components render on the server", () => {
         createElement(BreadcrumbItem, { current: true }, "Ledger"),
       ),
       createElement(ApprovalStatus, { status: "changes_requested" }),
+      createElement(Icon, { icon: CheckIcon, label: "Verified" }),
       createElement(Alert, { tone: "warning", title: "Changes requested" }),
       createElement(Skeleton, { lines: 2 }),
       createElement(Pagination, { page: 2, pageCount: 9, onPageChange: () => {} }),
@@ -206,6 +210,10 @@ await test("navigation and status components render on the server", () => {
   assert.match(html, /<nav aria-label="Breadcrumb"/);
   assert.match(html, /aria-current="page"[^>]*>Ledger/);
   assert.match(html, /data-status="changes_requested"/);
+  assert.match(
+    html,
+    /<svg[^>]*role="img"[^>]*aria-label="Verified"|<svg[^>]*aria-label="Verified"[^>]*role="img"/,
+  );
   assert.match(html, /role="status"/);
   assert.match(
     html,

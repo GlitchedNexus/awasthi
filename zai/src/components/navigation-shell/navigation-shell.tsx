@@ -1,6 +1,8 @@
 import { Fragment, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { MenuIcon } from "lucide-react";
 import { BaseLayout } from "../base-layout/base-layout";
+import { Icon } from "../icon/icon";
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from "../tabs/tabs";
 
 export type NavigationTab = { id: string; label: string; pageLayout: ReactNode };
@@ -84,7 +86,7 @@ export function NavigationShell({
                 aria-controls={sidebarId}
                 onClick={() => setOpen(!open)}
               >
-                <span aria-hidden="true" />
+                <Icon icon={MenuIcon} />
               </button>
               <div className="zai-shell-logo">{logo}</div>
             </div>

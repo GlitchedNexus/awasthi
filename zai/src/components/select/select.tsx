@@ -1,6 +1,8 @@
 import { Select } from "@base-ui/react/select";
 import type { ComponentProps } from "react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { withClassName } from "../../class-name";
+import { Icon } from "../icon/icon";
 
 export const SelectRoot = Select.Root;
 
@@ -12,7 +14,9 @@ export function SelectTrigger({ className, placeholder, ...props }: SelectTrigge
   return (
     <Select.Trigger {...props} className={withClassName("zai-select-trigger", className)}>
       <Select.Value className="zai-select-value" placeholder={placeholder} />
-      <Select.Icon className="zai-select-icon">{null}</Select.Icon>
+      <Select.Icon className="zai-select-icon">
+        <Icon icon={ChevronDownIcon} />
+      </Select.Icon>
     </Select.Trigger>
   );
 }
@@ -46,7 +50,9 @@ export function SelectContent({
 export function SelectItem({ children, className, ...props }: ComponentProps<typeof Select.Item>) {
   return (
     <Select.Item {...props} className={withClassName("zai-select-item", className)}>
-      <Select.ItemIndicator className="zai-select-indicator">{null}</Select.ItemIndicator>
+      <Select.ItemIndicator className="zai-select-indicator">
+        <Icon icon={CheckIcon} />
+      </Select.ItemIndicator>
       <Select.ItemText>{children}</Select.ItemText>
     </Select.Item>
   );

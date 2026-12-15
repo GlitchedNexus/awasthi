@@ -1,7 +1,8 @@
 import { Combobox } from "@base-ui/react/combobox";
 import type { ComponentProps, ReactNode } from "react";
 import { withClassName } from "../../class-name";
-import { Icon } from "../../icons";
+import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import { Icon } from "../icon/icon";
 
 export const ComboboxRoot = Combobox.Root;
 export const ComboboxGroup = Combobox.Group;
@@ -32,10 +33,10 @@ export function ComboboxInput({
       />
       <span className="zai-combobox-buttons">
         <Combobox.Clear className="zai-combobox-button" aria-label={clearLabel}>
-          <Icon name="x" />
+          <Icon icon={XIcon} />
         </Combobox.Clear>
         <Combobox.Trigger className="zai-combobox-button" aria-label={triggerLabel}>
-          <Icon name="chevron-down" />
+          <Icon icon={ChevronDownIcon} />
         </Combobox.Trigger>
       </span>
     </Combobox.InputGroup>
@@ -86,7 +87,9 @@ export function ComboboxItem({
 }: ComponentProps<typeof Combobox.Item>) {
   return (
     <Combobox.Item {...props} className={withClassName("zai-select-item", className)}>
-      <Combobox.ItemIndicator className="zai-select-indicator">{null}</Combobox.ItemIndicator>
+      <Combobox.ItemIndicator className="zai-select-indicator">
+        <Icon icon={CheckIcon} />
+      </Combobox.ItemIndicator>
       {children}
     </Combobox.Item>
   );

@@ -1,6 +1,8 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
 import { withClassName } from "../../class-name";
 import { Checkbox } from "../checkbox/checkbox";
+import { Icon } from "../icon/icon";
 
 export type DataTableColumn<Row> = {
   id: string;
@@ -93,9 +95,15 @@ export function DataTable<Row>({
                       onClick={() => sortBy(column.id)}
                     >
                       {column.header}
-                      <span aria-hidden="true">
-                        {direction === "ascending" ? "↑" : direction === "descending" ? "↓" : "↕"}
-                      </span>
+                      <Icon
+                        icon={
+                          direction === "ascending"
+                            ? ArrowUpIcon
+                            : direction === "descending"
+                              ? ArrowDownIcon
+                              : ArrowUpDownIcon
+                        }
+                      />
                     </button>
                   ) : (
                     column.header

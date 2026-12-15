@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { CheckIcon, CircleAlertIcon, CopyIcon } from "lucide-react";
 import { Button, type ButtonProps } from "../button/button";
+import { Icon } from "../icon/icon";
 
 export type CopyButtonProps = Omit<ButtonProps, "children" | "type"> & {
   text: string;
@@ -47,22 +49,10 @@ export function CopyButton({ text, label = "Copy", onClick, ...props }: CopyButt
           if (!event.defaultPrevented && state !== "pending") void copy();
         }}
       >
-        <svg
-          aria-hidden="true"
+        <Icon
           className="zai-copy-icon"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        >
-          {state === "copied" ? (
-            <path d="m2 8 4 4 8-9" />
-          ) : state === "failed" ? (
-            <path d="M8 2v8m0 2v2" />
-          ) : (
-            <path d="M5.75 5.75h8.5v8.5h-8.5zM10 4V1.75H1.75V10H4" />
-          )}
-        </svg>
+          icon={state === "copied" ? CheckIcon : state === "failed" ? CircleAlertIcon : CopyIcon}
+        />
         {feedback || label}
       </Button>
       <output className="zai-copy-status">{feedback}</output>

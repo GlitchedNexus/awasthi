@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { withClassName } from "../../class-name";
-import { Icon } from "../../icons";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { Icon } from "../icon/icon";
 import { Button } from "../button/button";
 
 export type PaginationLabels = {
@@ -71,7 +72,7 @@ export function Pagination({
         focusableWhenDisabled
         onClick={() => onPageChange(page - 1)}
       >
-        <Icon name="chevron-start" />
+        <Icon icon={ChevronLeftIcon} directional />
         {previous}
       </Button>
       {pageCount != null && (
@@ -111,7 +112,7 @@ export function Pagination({
         onClick={() => onPageChange(page + 1)}
       >
         {next}
-        <Icon name="chevron-end" />
+        <Icon icon={ChevronRightIcon} directional />
       </Button>
     </nav>
   );

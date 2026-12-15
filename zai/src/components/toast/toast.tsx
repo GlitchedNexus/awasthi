@@ -1,5 +1,7 @@
 import { Toast } from "@base-ui/react/toast";
+import { XIcon } from "lucide-react";
 import { Button } from "../button/button";
+import { Icon } from "../icon/icon";
 
 export type ToastProviderProps = Toast.Provider.Props;
 export const useToastManager = Toast.useToastManager;
@@ -37,9 +39,7 @@ function Notifications() {
               />
             )}
             <Toast.Close className="zai-toast-close" aria-label="Dismiss notification">
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="m3 3 10 10M13 3 3 13" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
+              <Icon icon={XIcon} />
             </Toast.Close>
           </Toast.Root>
         ))}

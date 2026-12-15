@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { withClassName } from "../../class-name";
-import { Icon, type IconName } from "../../icons";
+import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
+import { Icon, type LucideIcon } from "../icon/icon";
 
 export type AlertTone = "neutral" | "info" | "success" | "warning" | "danger";
 
@@ -11,12 +12,12 @@ export type AlertProps = Omit<ComponentProps<"div">, "title"> & {
   action?: ReactNode;
 };
 
-const icons: Record<AlertTone, IconName> = {
-  neutral: "info",
-  info: "info",
-  success: "check",
-  warning: "warning",
-  danger: "error",
+const icons: Record<AlertTone, LucideIcon> = {
+  neutral: InfoIcon,
+  info: InfoIcon,
+  success: CircleCheckIcon,
+  warning: TriangleAlertIcon,
+  danger: CircleAlertIcon,
 };
 
 /**
@@ -39,7 +40,7 @@ export function Alert({
       className={withClassName("zai-alert", className)}
       data-tone={tone}
     >
-      <Icon name={icons[tone]} className="zai-alert-icon" />
+      <Icon icon={icons[tone]} className="zai-alert-icon" />
       <div className="zai-alert-content">
         {title != null && <p className="zai-alert-title">{title}</p>}
         {children != null && <div className="zai-alert-description">{children}</div>}
