@@ -293,3 +293,40 @@ export function Deployments({ weeks }: { weeks: Week[] }) {
 - **Meter** shows a measurement within a range. `warningAt` and `criticalAt` change the fill and add an icon and a word, which screen readers also hear.
 - **SegmentedBar** splits one whole into parts. The thin bar prints its numbers in the legend; the tall bar prints each share inside its part where it fits.
 - Pass `texture` to hatch fills for print or for readers who need more than color. Hatching also turns on in forced-colors mode. Pass `refreshing` to dim a chart while new data loads, so the layout holds still.
+
+## Trees
+
+`TreeList` shows nested items in one column, such as a file browser or a section list. `TreeTable` shows them in a table with columns. Both read your data through accessors, so the items keep their own shape, and both leave moving or fetching data to the app.
+
+```tsx
+import { TreeTable, type TreeMove, type TreeTableColumn } from "zai";
+
+type Node = { id: string; name: string; owner: string; children?: Node[] };
+
+const columns: TreeTableColumn<Node>[] = [
+  { id: "name", header: "Name", cell: (node) => node.name },
+  { id: "owner", header: "Owner", cell: (node) => node.owner },
+];
+
+export function Folders({ nodes, onMove }: { nodes: Node[]; onMove: (move: TreeMove) => void }) {
+  return (
+    <TreeTable
+      caption="Folders"
+      columns={columns}
+      items={nodes}
+      getItemId={(node) => node.id}
+      getItemLabel={(node) => node.name}
+      getChildren={(node) => node.children}
+      selectionMode="multiple"
+      onMove={onMove}
+    />
+  );
+}
+```
+
+- **Names.** Give `TreeList` an `aria-label` and `TreeTable` a `caption`. `getItemLabel` returns the plain text used for type-ahead and announcements.
+- **Keyboard.** The tree is one tab stop. Up and Down move between rows, Right opens a branch or enters it, Left closes it or goes to the parent, Home and End jump to the ends, `*` opens every branch beside the focused one, and typing jumps to a matching name. Enter calls `onItemAction`; Space selects.
+- **Selection.** `selectionMode="single"` marks one row as selected. `"multiple"` adds a checkbox to each row: checking a branch checks everything loaded inside it, and a branch with only some of its contents checked shows a dash. Control it with `selectedIds` and `onSelectionChange`, and open branches with `expandedIds` and `onExpandedChange`.
+- **Loading on open.** Return `true` from `hasChildren` for a branch whose children haven't been fetched. When it opens, the tree calls `onLoadChildren(item)` and shows a loading row until the promise settles. The app adds the children to its data. A failed load shows an error row that retries on Enter or click. `labels` changes this text.
+- **Reordering.** Pass `onMove` to show a drag grip on each row. Drop on the top or bottom quarter of a row to place an item before or after it, or on the middle to put it inside; a closed branch opens if you hover over it. Keyboard users press Alt with Up or Down to move among siblings, Alt+Right to move into the item above, and Alt+Left to move out of the parent. Each move is announced. An item can never move into its own contents, and `canMove(item, target)` refuses others.
+- **TreeTable** also takes `rowHeight` for one-line rows, `stickyColumns` to keep leading columns in view while scrolling sideways, and `onActiveRowChange`, which reports the row under focus or the pointer.

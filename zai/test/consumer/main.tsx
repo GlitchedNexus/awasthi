@@ -22,6 +22,7 @@ import {
   Pagination,
   BarChart,
   StatTile,
+  TreeList,
   type ButtonProps,
   type ChartSeries,
   type DataTableColumn,
@@ -43,6 +44,11 @@ const series: ChartSeries<{ week: string; count: number }>[] = [
   { id: "count", label: "Deployments", value: (row) => row.count, color: 2 },
 ];
 const root = document.getElementById("root");
+
+type Section = { id: string; name: string; children?: Section[] };
+const sections: Section[] = [
+  { id: "settings", name: "Settings", children: [{ id: "billing", name: "Billing" }] },
+];
 
 function Report() {
   const { add } = useToastManager();
@@ -100,6 +106,15 @@ if (root) {
         data={[{ week: "Week 1", count: 4 }]}
         category={(row) => row.week}
         series={series}
+      />
+      <TreeList
+        aria-label="Sections"
+        items={sections}
+        getItemId={(section) => section.id}
+        getItemLabel={(section) => section.name}
+        getChildren={(section) => section.children}
+        selectionMode="single"
+        onSelectionChange={(ids: string[]) => ids}
       />
     </main>,
   );

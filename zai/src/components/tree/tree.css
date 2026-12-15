@@ -1,0 +1,181 @@
+.zai-tree-root {
+  @apply min-w-0 font-zai text-zai-sm font-zai-regular text-zai-text;
+  line-height: var(--zai-line-height);
+}
+.zai-tree {
+  @apply grid min-w-0;
+}
+.zai-tree-item {
+  @apply relative flex min-w-0 cursor-default items-center gap-1 pe-2;
+  min-block-size: 2rem;
+  padding-inline-start: calc((var(--zai-tree-level, 1) - 1) * 1.25rem + 0.25rem);
+}
+.zai-tree-item:hover {
+  background: color-mix(in srgb, var(--zai-color-surface-raised) 60%, transparent);
+}
+.zai-tree-item:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: -2px;
+}
+/* Selection shows as a fill and a leading rule, never color alone. */
+.zai-tree-item[aria-selected="true"] {
+  @apply font-zai-medium;
+  background: var(--zai-color-surface-raised);
+  box-shadow: inset 2px 0 0 var(--zai-color-text);
+}
+.zai-tree-item[aria-selected="true"]:dir(rtl) {
+  box-shadow: inset -2px 0 0 var(--zai-color-text);
+}
+.zai-tree-label {
+  @apply min-w-0 flex-1;
+  overflow-wrap: anywhere;
+}
+.zai-tree-toggle {
+  @apply grid size-5 shrink-0 place-items-center text-zai-text-muted;
+}
+.zai-tree-toggle:not(:empty) {
+  cursor: pointer;
+}
+.zai-tree-toggle[data-expanded] {
+  rotate: 90deg;
+}
+.zai-tree-toggle[data-expanded]:dir(rtl) {
+  rotate: -90deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zai-tree-toggle {
+    transition: rotate var(--zai-duration);
+  }
+  .zai-tree-spinner {
+    animation: zai-tree-spin 1s linear infinite;
+  }
+}
+@keyframes zai-tree-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.zai-tree-check {
+  @apply size-4;
+}
+.zai-tree-status {
+  @apply text-zai-text-muted;
+}
+.zai-tree-status[data-status="error"] {
+  @apply cursor-pointer;
+  color: var(--zai-color-danger);
+}
+.zai-tree-retry {
+  @apply font-zai-medium text-zai-text underline underline-offset-2;
+}
+
+/* Reordering */
+.zai-tree-grip {
+  @apply grid size-5 shrink-0 cursor-grab place-items-center text-zai-text-muted opacity-0;
+  touch-action: none;
+}
+:is(.zai-tree-item, .zai-tree-row):is(:hover, :focus-visible, :focus-within) .zai-tree-grip,
+[data-dragging] .zai-tree-grip {
+  opacity: 1;
+}
+@media (hover: none) {
+  .zai-tree-grip {
+    opacity: 1;
+  }
+}
+[data-drag-active],
+[data-drag-active] * {
+  cursor: grabbing;
+  user-select: none;
+}
+[data-dragging="true"] {
+  opacity: 0.5;
+}
+[data-drop]::after {
+  @apply pointer-events-none absolute inset-x-0;
+  content: "";
+}
+[data-drop="before"]::after {
+  top: -1px;
+  border-top: 2px solid var(--zai-color-text);
+}
+[data-drop="after"]::after {
+  bottom: -1px;
+  border-bottom: 2px solid var(--zai-color-text);
+}
+[data-drop="inside"]::after {
+  inset-block: 0;
+  outline: 2px dashed var(--zai-color-text);
+  outline-offset: -2px;
+}
+.zai-tree-announcement {
+  @apply sr-only;
+}
+@media (forced-colors: active) {
+  .zai-tree-item[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* Tree table */
+.zai-tree-table-root {
+  @apply min-w-0;
+}
+.zai-tree-table-scroll {
+  @apply relative min-w-0 overflow-auto;
+}
+.zai-tree-table-frame {
+  @apply relative;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+.zai-tree-table thead th {
+  @apply sticky top-0 bg-zai-surface;
+  z-index: 2;
+}
+.zai-tree-table .zai-tree-sticky {
+  @apply sticky bg-zai-surface;
+  z-index: 1;
+}
+.zai-tree-table thead .zai-tree-sticky {
+  z-index: 3;
+}
+.zai-tree-row {
+  @apply relative cursor-default;
+}
+.zai-tree-row:hover > td {
+  background-color: color-mix(in srgb, var(--zai-color-surface-raised) 60%, transparent);
+}
+.zai-tree-row:hover > td.zai-tree-sticky {
+  background-color: color-mix(
+    in srgb,
+    var(--zai-color-surface-raised) 60%,
+    var(--zai-color-surface)
+  );
+}
+.zai-tree-row:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: -2px;
+}
+.zai-tree-row[aria-selected="true"] > td {
+  background-color: var(--zai-color-surface-raised);
+}
+.zai-tree-row[aria-selected="true"] > td:first-child {
+  box-shadow: inset 2px 0 0 var(--zai-color-text);
+}
+.zai-tree-cell {
+  @apply flex min-w-0 items-center gap-1;
+  padding-inline-start: calc((var(--zai-tree-level, 1) - 1) * 1.25rem);
+}
+.zai-tree-table .zai-tree-label {
+  overflow-wrap: anywhere;
+}
+/* Fixed-height rows keep one line and cut long text short. */
+[data-fixed-rows] .zai-tree-row > td {
+  @apply py-0 whitespace-nowrap;
+}
+[data-fixed-rows] .zai-tree-table .zai-tree-label {
+  @apply overflow-hidden text-ellipsis whitespace-nowrap;
+}

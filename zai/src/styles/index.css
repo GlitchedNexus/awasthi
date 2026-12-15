@@ -41,6 +41,7 @@
 @import "../components/meter/meter.css" layer(zai);
 @import "../components/segmented-bar/segmented-bar.css" layer(zai);
 @import "../components/heatmap/heatmap.css" layer(zai);
+@import "../components/tree/tree.css" layer(zai);
 @reference "tailwindcss";
 
 @theme inline {

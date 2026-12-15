@@ -41,6 +41,8 @@ import {
   StatTile,
   Meter,
   SegmentedBar,
+  TreeList,
+  TreeTable,
 } from "zai";
 import { CheckIcon } from "lucide-react";
 import { createElement } from "react";
@@ -113,6 +115,8 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-meter",
     "zai-segmented",
     "zai-heatmap",
+    "zai-tree",
+    "zai-tree-table",
   ]) {
     assert.ok(css.includes(`.${selector}`));
   }
@@ -310,4 +314,35 @@ await test("charts and figures render on the server at a fallback width", () => 
   assert.match(html, /Near limit/);
   assert.match(html, /12.9K/);
   assert.match(html, /aria-label="Storage by type"/);
+});
+
+await test("trees render their open rows on the server with one tab stop", () => {
+  const folders = [
+    { id: "docs", name: "Documents", children: [{ id: "cv", name: "CV.pdf" }] },
+    { id: "photos", name: "Photos", children: [{ id: "beach", name: "Beach.jpg" }] },
+  ];
+  const accessors = {
+    items: folders,
+    getItemId: (node) => node.id,
+    getItemLabel: (node) => node.name,
+    getChildren: (node) => node.children,
+    defaultExpandedIds: ["docs"],
+  };
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(TreeList, { "aria-label": "Files", ...accessors }),
+      createElement(TreeTable, {
+        caption: "Files",
+        columns: [{ id: "name", header: "Name", cell: (node) => node.name }],
+        ...accessors,
+      }),
+    ),
+  );
+  assert.match(html, /role="tree" aria-label="Files"/);
+  assert.match(html, /role="treegrid"/);
+  assert.match(html, /aria-level="2"[^>]*>.*CV\.pdf/);
+  assert.doesNotMatch(html, /Beach\.jpg/);
+  assert.equal(html.match(/tabindex="0"/g)?.length, 2);
 });
