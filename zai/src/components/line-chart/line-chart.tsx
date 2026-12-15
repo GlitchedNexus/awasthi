@@ -21,6 +21,7 @@ import {
 import {
   axisFormatter,
   chartColor,
+  dateFormats,
   nearestIndex,
   numberFormatter,
   resolveSeries,
@@ -29,11 +30,12 @@ import {
   valueOf,
   type ChartReference,
   type ChartSeries,
+  type ChartX,
   type ResolvedSeries,
 } from "../chart/chart-core";
 import { DataTable } from "../data-table/data-table";
 
-export type LineChartX = Date | number | string;
+export type LineChartX = ChartX;
 
 export type LineChartProps<Datum> = {
   title: string;
@@ -81,44 +83,6 @@ type Point<Datum> = {
   rows: TooltipRow[];
 };
 
-const DAY = 86_400_000;
-
-function xFormats(values: readonly LineChartX[], locale?: string, timeZone?: string) {
-  const dates = values.filter((value): value is Date => value instanceof Date);
-  const times = dates.map(Number);
-  const span = times.length ? Math.max(...times) - Math.min(...times) : 0;
-  // Show a time of day only when the dates carry one, in the zone the labels use.
-  const clock = new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone,
-  });
-  const hasTime = dates.some((date) => clock.format(date) !== "00:00");
-  const short = new Intl.DateTimeFormat(
-    locale,
-    span > 300 * DAY
-      ? { month: "short", year: "numeric", timeZone }
-      : hasTime && span <= 2 * DAY
-        ? { hour: "numeric", minute: "2-digit", timeZone }
-        : { month: "short", day: "numeric", timeZone },
-  );
-  const long = new Intl.DateTimeFormat(
-    locale,
-    hasTime
-      ? { dateStyle: "medium", timeStyle: "short", timeZone }
-      : { dateStyle: "medium", timeZone },
-  );
-  const number = numberFormatter(locale);
-  const text = (formatter: Intl.DateTimeFormat) => (value: LineChartX) =>
-    value instanceof Date
-      ? formatter.format(value)
-      : typeof value === "number"
-        ? number(value)
-        : value;
-  return { short: text(short), long: text(long) };
-}
-
 export function LineChart<Datum>({
   title,
   description,
@@ -150,7 +114,7 @@ export function LineChart<Datum>({
   const cursor = useChartCursor(data.length);
   const format = formatValue ?? numberFormatter(locale);
   const xs = data.map(xOf);
-  const formats = xFormats(xs, locale, timeZone);
+  const formats = dateFormats(xs, locale, timeZone);
   const shortX = formatX ?? formats.short;
   const longX = formatXDetail ?? formatX ?? formats.long;
   const stacked = area === "stacked";

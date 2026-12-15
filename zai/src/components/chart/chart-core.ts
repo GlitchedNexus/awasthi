@@ -128,3 +128,48 @@ export function nearestIndex(positions: readonly number[], target: number) {
   });
   return best;
 }
+
+export const DAY = 86_400_000;
+
+/** A value on a chart's x axis. */
+export type ChartX = Date | number | string;
+
+/**
+ * Short labels for axes and long labels for details. Dates show a time of day only when they
+ * carry one in `timeZone`; numbers and strings pass through.
+ */
+export function dateFormats(values: readonly ChartX[], locale?: string, timeZone?: string) {
+  const dates = values.filter((value): value is Date => value instanceof Date);
+  const times = dates.map(Number);
+  const span = times.length ? Math.max(...times) - Math.min(...times) : 0;
+  // Show a time of day only when the dates carry one, in the zone the labels use.
+  const clock = new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  });
+  const hasTime = dates.some((date) => clock.format(date) !== "00:00");
+  const short = new Intl.DateTimeFormat(
+    locale,
+    span > 300 * DAY
+      ? { month: "short", year: "numeric", timeZone }
+      : hasTime && span <= 2 * DAY
+        ? { hour: "numeric", minute: "2-digit", timeZone }
+        : { month: "short", day: "numeric", timeZone },
+  );
+  const long = new Intl.DateTimeFormat(
+    locale,
+    hasTime
+      ? { dateStyle: "medium", timeStyle: "short", timeZone }
+      : { dateStyle: "medium", timeZone },
+  );
+  const number = numberFormatter(locale);
+  const text = (formatter: Intl.DateTimeFormat) => (value: ChartX) =>
+    value instanceof Date
+      ? formatter.format(value)
+      : typeof value === "number"
+        ? number(value)
+        : value;
+  return { short: text(short), long: text(long), hasTime };
+}
