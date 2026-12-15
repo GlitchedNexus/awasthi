@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light dark;
+  --zai-color-background: light-dark(#fff, #101010);
+  --zai-color-surface: light-dark(#fff, #1b1b1b);
+  --zai-color-surface-raised: light-dark(#f1f1f1, #303030);
+  --zai-color-text: light-dark(#171717, #f5f5f2);
+  --zai-color-text-muted: light-dark(#535350, #bbbbb6);
+  --zai-color-divider: light-dark(#dedede, #353535);
+  --zai-color-success: light-dark(#106743, #7ce0b5);
+  --zai-color-info: light-dark(#244ac2, #a5bdff);
+  --zai-color-border: light-dark(#777773, #898985);
+  --zai-color-action: light-dark(#171717, #f5f5f2);
+  --zai-color-action-hover: light-dark(#383838, #d5d5d1);
+  --zai-color-on-action: light-dark(#fff, #121212);
+  --zai-color-danger: light-dark(#a32136, #ff9bad);
+  --zai-color-danger-hover: light-dark(#831b2b, #ffb2c0);
+  --zai-color-on-danger: light-dark(#fff, #3b0d15);
+  --zai-color-focus: light-dark(#171717, #f5f5f2);
+  --zai-color-berry: #ff1666;
+  --zai-color-ultramarine: #184aff;
+  --zai-color-jade: #00dfb1;
+  --zai-color-ink: #050817;
+  --zai-color-paper: #fff;
+  --zai-color-overlay: light-dark(rgb(0 0 0 / 55%), rgb(0 0 0 / 65%));
+  --zai-shadow-overlay: 0 8px 32px light-dark(#0002, #0008);
+  --zai-font-body: "Geist Variable", system-ui, sans-serif;
+  --zai-font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --zai-weight-light: 300;
+  --zai-weight-regular: 400;
+  --zai-weight-medium: 500;
+  --zai-text-xs: 0.75rem;
+  --zai-duration: 120ms;
+  --zai-text-sm: 0.875rem;
+  --zai-text-md: 1rem;
+  --zai-text-lg: 1.125rem;
+  --zai-text-display: clamp(2rem, 4vw, 2.5rem);
+  --zai-tracking-display: -0.04em;
+  --zai-leading-display: 0.98;
+  --zai-line-height: 1.5;
+  --zai-space: 0.25rem;
+  --zai-radius-control: 0;
+  --zai-radius-panel: 0;
+  --zai-z-overlay: 40;
+  --zai-z-popover: 50;
+}
+
+[data-zai-theme="light"] {
+  color-scheme: light;
+}
+
+[data-zai-theme="dark"] {
+  color-scheme: dark;
+}

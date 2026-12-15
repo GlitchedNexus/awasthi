@@ -1,0 +1,73 @@
+{
+  "name": "zai",
+  "version": "0.1.0",
+  "private": true,
+  "files": [
+    "dist",
+    "src/styles/css.d.ts",
+    "src/styles/fonts.css",
+    "src/styles/tailwind.css"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./fonts.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./src/styles/fonts.css"
+    },
+    "./styles.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/styles.css"
+    },
+    "./tailwind.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./src/styles/tailwind.css"
+    }
+  },
+  "scripts": {
+    "build": "vp pack && tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify",
+    "check": "vp check",
+    "test": "vp test run",
+    "test:package": "node --test test/package.test.mjs && tsc -p test/consumer/tsconfig.json && vp build test/consumer --config vite.config.ts",
+    "verify": "pnpm check && pnpm test && pnpm build && pnpm test:package && pnpm build:storybook",
+    "storybook": "storybook dev -p 6006",
+    "build:storybook": "storybook build"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.0.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.5",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/react-vite": "11.0.5",
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "^16.3.1",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^29.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "storybook": "11.0.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plus": "1.10.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "packageManager": "pnpm@12.4.1"
+}

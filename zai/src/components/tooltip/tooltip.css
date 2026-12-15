@@ -1,0 +1,17 @@
+.zai-tooltip-positioner {
+  z-index: var(--zai-z-popover);
+}
+.zai-tooltip {
+  @apply box-border rounded-zai-panel bg-zai-action px-3 py-2 font-zai text-zai-xs font-zai-regular text-zai-on-action shadow-zai-overlay;
+  max-inline-size: min(18rem, var(--available-width));
+  line-height: var(--zai-line-height);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zai-tooltip:not([data-instant]) {
+    transition: opacity var(--zai-duration);
+  }
+  .zai-tooltip:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}

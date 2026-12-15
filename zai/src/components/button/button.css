@@ -1,0 +1,42 @@
+.zai-button {
+  @apply box-border inline-flex cursor-pointer items-center justify-center rounded-zai-control border border-solid border-transparent gap-2 px-5 font-zai-medium;
+  min-block-size: calc(var(--zai-space) * 10);
+}
+
+.zai-button[data-size="sm"] {
+  @apply px-3;
+  min-block-size: calc(var(--zai-space) * 8);
+}
+
+.zai-button[data-size="lg"] {
+  @apply px-4 text-zai-md;
+  min-block-size: calc(var(--zai-space) * 12);
+}
+
+.zai-button[data-variant="primary"] {
+  @apply bg-zai-action text-zai-on-action;
+}
+
+.zai-button[data-variant="primary"]:hover:not([data-disabled]) {
+  @apply bg-zai-action-hover;
+}
+
+.zai-button[data-variant="secondary"] {
+  @apply bg-zai-surface-raised text-zai-text;
+}
+
+.zai-button[data-variant="secondary"]:hover:not([data-disabled]) {
+  @apply border-zai-border;
+}
+
+.zai-button[data-variant="danger"] {
+  @apply bg-zai-danger text-zai-on-danger;
+}
+
+.zai-button[data-variant="danger"]:hover:not([data-disabled]) {
+  @apply bg-zai-danger-hover;
+}
+
+.zai-button:active:not([data-disabled]) {
+  translate: 0 1px;
+}

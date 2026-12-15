@@ -1,0 +1,3 @@
+.zai-input::placeholder {
+  @apply text-zai-text-muted opacity-100;
+}

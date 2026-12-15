@@ -1,0 +1,14 @@
+.zai-empty-state {
+  @apply grid justify-items-center gap-1 px-4 py-8 text-center font-zai text-zai-sm text-zai-text;
+  line-height: var(--zai-line-height);
+  overflow-wrap: anywhere;
+}
+.zai-empty-state h2 {
+  @apply m-0 text-zai-lg font-zai-medium tracking-tight;
+}
+.zai-empty-state .zai-description {
+  max-inline-size: 48ch;
+}
+.zai-empty-actions {
+  @apply mt-2 flex flex-wrap justify-center gap-2;
+}

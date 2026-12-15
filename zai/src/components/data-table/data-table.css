@@ -1,0 +1,43 @@
+.zai-table-scroll {
+  @apply min-w-0 overflow-x-auto;
+}
+.zai-table {
+  @apply w-full border-collapse text-start font-zai font-zai-regular text-zai-sm text-zai-text;
+  line-height: var(--zai-line-height);
+}
+.zai-table-caption {
+  @apply sr-only;
+}
+.zai-table :is(th, td) {
+  @apply border-0 border-b border-solid border-zai-divider px-3 py-2 text-start;
+}
+.zai-table th {
+  @apply whitespace-nowrap text-zai-xs font-zai-medium text-zai-text-muted uppercase;
+}
+.zai-table th[aria-sort] {
+  color: var(--zai-color-text);
+}
+.zai-table-sort {
+  @apply inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-current uppercase;
+  font: inherit;
+  min-block-size: calc(6 * var(--zai-space));
+}
+.zai-table-sort:hover {
+  color: var(--zai-color-text);
+}
+.zai-table-sort:focus-visible {
+  outline: 2px solid var(--zai-color-focus);
+  outline-offset: 2px;
+}
+.zai-table .zai-table-check {
+  @apply w-px pe-0;
+}
+.zai-table .zai-metadata {
+  @apply whitespace-nowrap text-zai-text-muted;
+}
+.zai-table tbody tr[data-selected] {
+  background: var(--zai-color-surface-raised);
+}
+.zai-table .zai-table-empty {
+  @apply text-center text-zai-text-muted;
+}

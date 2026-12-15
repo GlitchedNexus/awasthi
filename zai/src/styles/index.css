@@ -1,0 +1,124 @@
+@import "./tokens.css";
+@import "./tailwind.css";
+@import "./typography.css" layer(zai);
+@import "../components/button/button.css" layer(zai);
+@import "../components/checkbox/checkbox.css" layer(zai);
+@import "../components/dialog/dialog.css" layer(zai);
+@import "../components/field/field.css" layer(zai);
+@import "../components/input/input.css" layer(zai);
+@import "../components/textarea/textarea.css" layer(zai);
+@import "../components/switch/switch.css" layer(zai);
+@import "../components/radio-group/radio-group.css" layer(zai);
+@import "../components/select/select.css" layer(zai);
+@import "../components/tabs/tabs.css" layer(zai);
+@import "../components/loader/loader.css" layer(zai);
+@import "../components/base-layout/base-layout.css" layer(zai);
+@import "../components/navigation-shell/navigation-shell.css" layer(zai);
+@import "../components/badge/badge.css" layer(zai);
+@import "../components/page-header/page-header.css" layer(zai);
+@import "../components/empty-state/empty-state.css" layer(zai);
+@import "../components/data-table/data-table.css" layer(zai);
+@import "../components/command-menu/command-menu.css" layer(zai);
+@import "../components/progress/progress.css" layer(zai);
+@import "../components/tooltip/tooltip.css" layer(zai);
+@import "../components/toast/toast.css" layer(zai);
+@import "../components/copy-button/copy-button.css" layer(zai);
+@reference "tailwindcss";
+
+@theme inline {
+  --spacing: var(--zai-space);
+}
+
+@layer zai {
+  :where(
+    .zai-button,
+    .zai-checkbox,
+    .zai-field,
+    .zai-radio-group,
+    .zai-input,
+    .zai-select-trigger,
+    .zai-select-popup,
+    .zai-dialog,
+    .zai-tabs-list,
+    .zai-tabs-panel
+  ) {
+    @apply font-zai text-zai-sm text-zai-text;
+    line-height: var(--zai-line-height);
+  }
+
+  :where(.zai-input, .zai-select-trigger, .zai-select-popup) {
+    @apply font-zai-regular;
+  }
+
+  :is(.zai-checkbox, .zai-radio) {
+    @apply relative size-5;
+  }
+
+  /* Keep the pointer target larger than the visible control. */
+  :is(.zai-checkbox, .zai-radio)::after {
+    @apply absolute top-1/2 left-1/2 size-6 -translate-1/2;
+    content: "";
+  }
+
+  :where(.zai-button, .zai-checkbox, .zai-radio, .zai-switch, .zai-tabs-tab):focus-visible {
+    outline: 2px solid var(--zai-color-focus);
+    outline-offset: 2px;
+  }
+
+  :is(.zai-input, .zai-select-trigger) {
+    @apply box-border w-full rounded-zai-control border-0 border-b border-solid border-zai-border bg-transparent px-0;
+    min-block-size: calc(var(--zai-space) * 10);
+  }
+
+  :where(.zai-input, .zai-select-trigger, .zai-checkbox, .zai-radio, .zai-switch):hover:not(
+      [data-disabled]
+    ) {
+    border-color: var(--zai-color-text);
+  }
+
+  :is(.zai-input, .zai-select-trigger):is(:focus, [data-popup-open]) {
+    outline: none;
+    border-color: var(--zai-color-focus);
+    box-shadow: inset 0 -1px var(--zai-color-focus);
+  }
+
+  :is(.zai-input, .zai-select-trigger, .zai-checkbox, .zai-radio, .zai-switch):is(
+    [aria-invalid="true"],
+    [data-invalid]
+  ) {
+    border-color: var(--zai-color-danger);
+  }
+
+  @media (forced-colors: active) {
+    :is(.zai-input, .zai-select-trigger):is(:focus, [data-popup-open]) {
+      border-bottom: 3px solid Highlight;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(
+      .zai-input,
+      .zai-select-trigger,
+      .zai-checkbox,
+      .zai-radio,
+      .zai-switch,
+      .zai-button,
+      .zai-tabs-tab
+    ) {
+      transition-property: background-color, color, border-color;
+      transition-duration: var(--zai-duration);
+    }
+  }
+
+  :where(
+    .zai-button,
+    .zai-checkbox,
+    .zai-radio,
+    .zai-switch,
+    .zai-input,
+    .zai-select-trigger,
+    .zai-tabs-tab
+  )[data-disabled] {
+    @apply cursor-not-allowed opacity-55;
+  }
+}

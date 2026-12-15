@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test } from "vite-plus/test";
+import { DataTable, EmptyState, type DataTableColumn } from "../../index";
+
+const projects = ["Signal", "Atlas", "Willow"];
+const columns: DataTableColumn<string>[] = [
+  { id: "project", header: "Project", cell: (name) => name, compare: (a, b) => a.localeCompare(b) },
+];
+function Projects({ rows = projects }: { rows?: string[] }) {
+  const [ids, setIds] = useState<string[]>(["Hidden"]);
+  return (
+    <>
+      <DataTable
+        caption="Projects"
+        rows={rows}
+        columns={columns}
+        getRowId={(name) => name}
+        selection={{
+          selectedIds: ids,
+          onChange: setIds,
+          getRowLabel: (name) => name,
+          isDisabled: (name) => name === "Willow",
+        }}
+        empty={<EmptyState title="No projects" />}
+      />
+      <output aria-label="Selected">{ids.join(", ")}</output>
+    </>
+  );
+}
+
+test("sorting cycles in both directions and restores row order without moving the selection", async () => {
+  const user = userEvent.setup();
+  render(<Projects />);
+  const table = within(screen.getByRole("table", { name: "Projects" }));
+  const header = table.getByRole("columnheader", { name: "Project" });
+  const names = () =>
+    table
+      .getAllByRole("cell")
+      .map((cell) => cell.textContent)
+      .filter(Boolean);
+  await user.click(table.getByRole("checkbox", { name: "Select Signal" }));
+  await user.click(table.getByRole("button", { name: "Project" }));
+  expect(header).toHaveAttribute("aria-sort", "ascending");
+  expect(names()).toEqual(["Atlas", "Signal", "Willow"]);
+  expect(table.getByRole("checkbox", { name: "Select Signal" })).toBeChecked();
+  await user.keyboard("{Enter}");
+  expect(header).toHaveAttribute("aria-sort", "descending");
+  expect(names()).toEqual(["Willow", "Signal", "Atlas"]);
+  await user.keyboard("[Space]");
+  expect(header).not.toHaveAttribute("aria-sort");
+  expect(names()).toEqual(["Signal", "Atlas", "Willow"]);
+});
+
+test("select all only changes enabled rows in the current data", async () => {
+  const user = userEvent.setup();
+  render(<Projects />);
+  const all = screen.getByRole("checkbox", { name: "Select all rows" });
+  await user.click(screen.getByRole("checkbox", { name: "Select Atlas" }));
+  expect(all).toBePartiallyChecked();
+  await user.click(all);
+  expect(all).toBeChecked();
+  expect(screen.getByRole("checkbox", { name: "Select Willow" })).not.toBeChecked();
+  expect(screen.getByRole("checkbox", { name: "Select Signal" })).toBeChecked();
+  await user.keyboard("[Space]");
+  expect(all).not.toBeChecked();
+  expect(screen.getByRole("status", { name: "Selected" })).toHaveTextContent(/^Hidden$/);
+});
+
+test("empty results keep a named table, disable bulk selection and show the supplied message", () => {
+  render(<Projects rows={[]} />);
+  expect(screen.getByRole("checkbox", { name: "Select all rows" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  expect(screen.getByRole("heading", { name: "No projects" })).toBeVisible();
+});

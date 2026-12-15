@@ -1,0 +1,31 @@
+.zai-command-menu {
+  @apply gap-2 p-4;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: min(32rem, calc(100% - 2rem));
+}
+.zai-command-header {
+  @apply flex items-center justify-between gap-3;
+}
+.zai-command-menu .zai-input {
+  @apply min-w-0 px-2;
+}
+.zai-command-empty {
+  @apply text-zai-text-muted;
+}
+.zai-command-empty:empty {
+  position: absolute;
+}
+.zai-command-list {
+  @apply overflow-auto overscroll-contain;
+  max-block-size: min(18rem, 45dvh);
+}
+.zai-command-item {
+  @apply cursor-pointer px-3 py-2 font-zai-regular;
+  overflow-wrap: anywhere;
+}
+.zai-command-item[data-highlighted] {
+  @apply bg-zai-action text-zai-on-action;
+}
+.zai-command-item[data-disabled] {
+  @apply cursor-not-allowed text-zai-text-muted;
+}

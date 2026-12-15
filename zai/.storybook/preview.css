@@ -1,0 +1,120 @@
+@import "../src/styles/fonts.css";
+@import "../src/styles/index.css";
+
+.sb-show-main {
+  background: var(--zai-color-background);
+  color: var(--zai-color-text);
+  font-family: var(--zai-font-body);
+  font-weight: var(--zai-weight-light);
+}
+
+.zai-story-preview {
+  display: grid;
+  gap: calc(var(--zai-space) * 4);
+  max-inline-size: 22rem;
+}
+
+.zai-guide {
+  --gutter: clamp(1rem, 2vw, 2rem);
+  font-size: var(--zai-text-md);
+  line-height: var(--zai-line-height);
+  color: var(--zai-color-text);
+}
+.zai-guide header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem var(--gutter);
+  border-bottom: 1px solid var(--zai-color-divider);
+}
+.zai-guide h1 {
+  font-size: 2rem;
+  text-transform: uppercase;
+  line-height: 0.75;
+  margin: 0;
+  font-weight: var(--zai-weight-medium);
+  letter-spacing: var(--zai-tracking-display);
+}
+.zai-guide section {
+  margin: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--zai-color-divider);
+}
+.zai-guide h2,
+.zai-guide header span,
+.zai-guide .palette {
+  font: var(--zai-weight-medium) var(--zai-text-xs)/1.4 var(--zai-font-body);
+  margin: 0;
+  text-transform: uppercase;
+}
+.zai-guide h2::before {
+  content: "(";
+}
+.zai-guide h2::after {
+  content: ")";
+}
+.zai-guide .palette {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  font: var(--zai-weight-regular) var(--zai-text-xs)/1.4 var(--zai-font-mono);
+  text-transform: none;
+}
+.zai-guide .palette div div {
+  height: clamp(3rem, 6vw, 6rem);
+  margin-bottom: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+}
+.zai-guide .specimens,
+.zai-guide .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.zai-guide strong {
+  display: block;
+  max-width: 12ch;
+}
+.zai-guide p {
+  margin: 12px 0 0;
+}
+.zai-guide .controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  padding-block: 16px;
+  gap: 16px;
+}
+.zai-guide .actions {
+  margin-top: 16px;
+  justify-content: start;
+  gap: 8px;
+}
+@media (max-width: 78rem) {
+  .zai-guide .palette {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 16px;
+  }
+}
+@media (max-width: 46rem) {
+  .zai-guide section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .zai-guide .palette {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.shell-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(3 * var(--zai-space));
+  padding: calc(4 * var(--zai-space));
+}
+.shell-example :is(h1, p) {
+  margin: 0;
+}
