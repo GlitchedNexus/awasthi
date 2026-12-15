@@ -143,3 +143,10 @@ export { Heatmap, type HeatmapProps } from "./components/heatmap/heatmap";
 export { TreeList, type TreeListProps } from "./components/tree/tree-list";
 export { TreeTable, type TreeTableColumn, type TreeTableProps } from "./components/tree/tree-table";
 export type { TreeAccessors, TreeLabels, TreeMove, TreeOptions } from "./components/tree/tree-core";
+export {
+  GanttChart,
+  type GanttChartProps,
+  type GanttColumn,
+  type GanttLabels,
+  type GanttZoom,
+} from "./components/gantt-chart/gantt-chart";

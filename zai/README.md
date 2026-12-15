@@ -330,3 +330,46 @@ export function Folders({ nodes, onMove }: { nodes: Node[]; onMove: (move: TreeM
 - **Loading on open.** Return `true` from `hasChildren` for a branch whose children haven't been fetched. When it opens, the tree calls `onLoadChildren(item)` and shows a loading row until the promise settles. The app adds the children to its data. A failed load shows an error row that retries on Enter or click. `labels` changes this text.
 - **Reordering.** Pass `onMove` to show a drag grip on each row. Drop on the top or bottom quarter of a row to place an item before or after it, or on the middle to put it inside; a closed branch opens if you hover over it. Keyboard users press Alt with Up or Down to move among siblings, Alt+Right to move into the item above, and Alt+Left to move out of the parent. Each move is announced. An item can never move into its own contents, and `canMove(item, target)` refuses others.
 - **TreeTable** also takes `rowHeight` for one-line rows, `stickyColumns` to keep leading columns in view while scrolling sideways, and `onActiveRowChange`, which reports the row under focus or the pointer.
+
+## Gantt chart
+
+`GanttChart` shows a schedule: the same nested, collapsible rows as `TreeTable` on the left, with each task's bar on a timeline to the right. It is read-only.
+
+```tsx
+import { GanttChart } from "zai";
+
+type Task = {
+  id: string;
+  name: string;
+  start?: Date;
+  end?: Date;
+  done?: number;
+  after?: string[];
+  children?: Task[];
+};
+
+export function Plan({ tasks, today }: { tasks: Task[]; today: Date }) {
+  return (
+    <GanttChart
+      title="Website relaunch"
+      items={tasks}
+      getItemId={(task) => task.id}
+      getItemLabel={(task) => task.name}
+      getChildren={(task) => task.children}
+      start={(task) => task.start}
+      end={(task) => task.end}
+      progress={(task) => task.done}
+      dependencies={(task) => task.after}
+      today={today}
+      zoom="week"
+    />
+  );
+}
+```
+
+- **Rows.** Name, start and end columns stay in place while the timeline scrolls sideways, and the header stays in place while the rows scroll under `maxHeight`. Every group starts open. The rows take the tree keyboard: arrows move and open or close groups, and Enter calls `onItemAction`. Screen readers read each task's dates, duration, progress and dependencies from its row.
+- **Dates.** `start` and `end` return dates. A group may return null to span its tasks. Dates without a time of day count as whole days, so a task from Monday to Friday fills five days. Set `locale` and `timeZone`, and pass `today` rather than letting the chart read the clock, so server and browser render the same chart.
+- **Marks.** A task is a bar whose finished share, from `progress`, is filled in. A group is a thin dark bar across its tasks. `milestone` draws a diamond on the start date. `dependencies` lists the ids that must finish first, drawn as arrows while both rows are shown. `color` picks a chart color, which `legend` explains.
+- **Zoom.** `zoom` is `"day"`, `"week"`, `"month"` or `"quarter"`. Day zoom shades weekends.
+- **Details.** Hovering or focusing a row shows its dates, duration, progress and dependencies in a tooltip, and focus scrolls the bar into view.
+- **Surface.** Sticky columns and the header paint `--zai-tree-surface`, which defaults to the page background. Set it to the color behind the chart when it sits on a card. The same applies to `TreeTable`.

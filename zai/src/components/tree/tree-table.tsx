@@ -24,10 +24,15 @@ export type TreeTableProps<Item> = TreeOptions<Item> & {
   rowHeight?: number;
   /** Keeps this many leading columns in place while the table scrolls sideways. */
   stickyColumns?: number;
-  /** Content laid over the table body, such as chart marks. */
+  /** Content laid over the rows, under sticky columns and the header, such as chart marks. */
   overlay?: ReactNode;
-  /** Called with the row under the pointer, or else the focused row, or null. */
-  onActiveRowChange?: (id: string | null) => void;
+  /** Content laid under the rows, such as shading. Row backgrounds paint over it. */
+  underlay?: ReactNode;
+  /**
+   * Called when focus or the pointer moves to a row, or leaves the table with null. `source`
+   * says which, so pointer and focus can be tracked apart.
+   */
+  onActiveRowChange?: (id: string | null, source: "focus" | "pointer") => void;
   scrollRef?: Ref<HTMLDivElement>;
   className?: string;
 };
@@ -39,6 +44,7 @@ export function TreeTable<Item>({
   rowHeight,
   stickyColumns = 0,
   overlay,
+  underlay,
   onActiveRowChange,
   scrollRef,
   className,
@@ -63,6 +69,11 @@ export function TreeTable<Item>({
     ]
       .filter(Boolean)
       .join(" ") || undefined;
+  // With a width on every column the table keeps exactly those widths, so offsets stay exact.
+  const widths = columns.map((column) => column.width);
+  const tableStyle: CSSProperties | undefined = widths.every(Boolean)
+    ? { tableLayout: "fixed", inlineSize: `calc(${widths.join(" + ")})` }
+    : undefined;
   const rowStyle = (level: number) =>
     ({ "--zai-tree-level": level, blockSize: rowHeight }) as CSSProperties;
 
@@ -70,6 +81,7 @@ export function TreeTable<Item>({
     <div className={withClassName("zai-tree-table-root", className)}>
       <div className="zai-tree-table-scroll" ref={scrollRef} data-zai-tree-scroll>
         <div className="zai-tree-table-frame" data-fixed-rows={rowHeight ? true : undefined}>
+          {underlay}
           <table
             // The WAI-ARIA treegrid pattern builds on a native table, keeping its header semantics.
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
@@ -77,10 +89,12 @@ export function TreeTable<Item>({
             aria-label={caption}
             aria-multiselectable={selectionMode === "multiple" || undefined}
             className="zai-table zai-tree-table"
+            style={tableStyle}
             data-drag-active={tree.dragging || undefined}
-            onPointerLeave={() => onActiveRowChange?.(null)}
+            onPointerLeave={() => onActiveRowChange?.(null, "pointer")}
             onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) onActiveRowChange?.(null);
+              if (!event.currentTarget.contains(event.relatedTarget))
+                onActiveRowChange?.(null, "focus");
             }}
           >
             <thead>
@@ -107,9 +121,9 @@ export function TreeTable<Item>({
                     onKeyDown={tree.onKeyDown}
                     onFocus={() => {
                       tree.rowProps(row).onFocus();
-                      onActiveRowChange?.(row.id);
+                      onActiveRowChange?.(row.id, "focus");
                     }}
-                    onPointerEnter={() => onActiveRowChange?.(row.id)}
+                    onPointerEnter={() => onActiveRowChange?.(row.id, "pointer")}
                     aria-setsize={row.setsize}
                     aria-posinset={row.posinset}
                     aria-expanded={row.expandable ? row.expanded : undefined}

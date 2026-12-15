@@ -66,7 +66,7 @@ test("moving a row by keyboard reorders the table and reports the active row", a
   const onActiveRowChange = vi.fn();
   render(<Files onActiveRowChange={onActiveRowChange} />);
   await user.tab();
-  expect(onActiveRowChange).toHaveBeenLastCalledWith("documents");
+  expect(onActiveRowChange).toHaveBeenLastCalledWith("documents", "focus");
   await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
   const names = screen
     .getAllByRole("row")
@@ -75,5 +75,5 @@ test("moving a row by keyboard reorders the table and reports the active row", a
   expect(names).toEqual(["Photos", "Documents", "Archive", "README.md"]);
   expect(screen.getByText("Moved Documents to the top level, 2 of 4")).toBeInTheDocument();
   await user.tab();
-  expect(onActiveRowChange).toHaveBeenLastCalledWith(null);
+  expect(onActiveRowChange).toHaveBeenLastCalledWith(null, "focus");
 });

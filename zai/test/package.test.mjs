@@ -43,6 +43,7 @@ import {
   SegmentedBar,
   TreeList,
   TreeTable,
+  GanttChart,
 } from "zai";
 import { CheckIcon } from "lucide-react";
 import { createElement } from "react";
@@ -117,6 +118,7 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-heatmap",
     "zai-tree",
     "zai-tree-table",
+    "zai-gantt",
   ]) {
     assert.ok(css.includes(`.${selector}`));
   }
@@ -345,4 +347,45 @@ await test("trees render their open rows on the server with one tab stop", () =>
   assert.match(html, /aria-level="2"[^>]*>.*CV\.pdf/);
   assert.doesNotMatch(html, /Beach\.jpg/);
   assert.equal(html.match(/tabindex="0"/g)?.length, 2);
+});
+
+await test("the Gantt chart renders the same schedule on the server with a fixed today", () => {
+  const day = (text) => new Date(`${text}T00:00:00Z`);
+  const tasks = [
+    {
+      id: "design",
+      name: "Design",
+      children: [
+        { id: "draft", name: "Draft", start: day("2026-01-05"), end: day("2026-01-09") },
+        {
+          id: "review",
+          name: "Review",
+          start: day("2026-01-12"),
+          milestone: true,
+          after: ["draft"],
+        },
+      ],
+    },
+  ];
+  const html = renderToString(
+    createElement(GanttChart, {
+      title: "Plan",
+      items: tasks,
+      getItemId: (task) => task.id,
+      getItemLabel: (task) => task.name,
+      getChildren: (task) => task.children,
+      start: (task) => task.start ?? null,
+      end: (task) => task.end ?? null,
+      milestone: (task) => task.milestone === true,
+      dependencies: (task) => task.after,
+      locale: "en",
+      timeZone: "UTC",
+      today: day("2026-01-07"),
+    }),
+  );
+  assert.match(html, /role="treegrid" aria-label="Plan"/);
+  assert.match(html, /Jan 9, 2026/);
+  assert.match(html, /Duration 5 days/);
+  assert.match(html, /data-dependency="draft&gt;review"/);
+  assert.match(html, />Today</);
 });

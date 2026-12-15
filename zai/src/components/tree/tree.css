@@ -122,6 +122,9 @@
 /* Tree table */
 .zai-tree-table-root {
   @apply min-w-0;
+  /* Sticky header and columns paint this, to cover rows scrolling beneath. Set it to the
+     color behind the table, such as the surface of a card. */
+  --zai-tree-surface: var(--zai-color-background);
 }
 .zai-tree-table-scroll {
   @apply relative min-w-0 overflow-auto;
@@ -132,11 +135,13 @@
   min-inline-size: 100%;
 }
 .zai-tree-table thead th {
-  @apply sticky top-0 bg-zai-surface;
+  @apply sticky top-0;
+  background: var(--zai-tree-surface);
   z-index: 2;
 }
 .zai-tree-table .zai-tree-sticky {
-  @apply sticky bg-zai-surface;
+  @apply sticky;
+  background: var(--zai-tree-surface);
   z-index: 1;
 }
 .zai-tree-table thead .zai-tree-sticky {
@@ -152,7 +157,7 @@
   background-color: color-mix(
     in srgb,
     var(--zai-color-surface-raised) 60%,
-    var(--zai-color-surface)
+    var(--zai-tree-surface)
   );
 }
 .zai-tree-row:focus-visible {
