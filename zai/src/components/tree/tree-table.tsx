@@ -10,6 +10,7 @@ export type TreeTableColumn<Item> = {
   cell: (item: Item) => ReactNode;
   /** A fixed width such as "12rem". Sticky columns need one. */
   width?: string;
+  /** Applies to the column's header and body cells. */
   className?: string;
   /** Show the cell in the small monospaced metadata style. */
   metadata?: boolean;
@@ -74,6 +75,11 @@ export function TreeTable<Item>({
   const tableStyle: CSSProperties | undefined = widths.every(Boolean)
     ? { tableLayout: "fixed", inlineSize: `calc(${widths.join(" + ")})` }
     : undefined;
+  // Header cells take the column's class too, but not the metadata text style.
+  const headerClass = (index: number, column: TreeTableColumn<Item>) =>
+    [index < stickyColumns ? "zai-tree-sticky" : undefined, column.className]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const rowStyle = (level: number) =>
     ({ "--zai-tree-level": level, blockSize: rowHeight }) as CSSProperties;
 
@@ -103,7 +109,7 @@ export function TreeTable<Item>({
                   <th
                     key={column.id}
                     scope="col"
-                    className={cellClass(index)}
+                    className={headerClass(index, column)}
                     style={{ ...sticky(index), inlineSize: column.width }}
                   >
                     {column.header}

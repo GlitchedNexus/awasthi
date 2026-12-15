@@ -406,8 +406,8 @@ export function GanttChart<Item>({
   const header = (
     <>
       <div className="zai-gantt-scale" aria-hidden="true" style={{ inlineSize: width }}>
-        {tiers.map((tier) => (
-          <div key={tier.unit} className="zai-gantt-tier">
+        {tiers.map((tier, position) => (
+          <div key={tier.unit} className="zai-gantt-tier" data-tier={position ? "bottom" : "top"}>
             {tier.segments.map((segment) => (
               <span
                 key={Number(segment.date)}

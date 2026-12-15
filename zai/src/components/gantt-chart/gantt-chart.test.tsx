@@ -105,3 +105,11 @@ test("Enter runs the item action", async () => {
   await user.keyboard("{End}{Enter}");
   expect(opened).toEqual(["launch"]);
 });
+
+test("the timeline header drops the table's cell padding, so its dates sit over the bars", () => {
+  const { container } = render(<Plan />);
+  // Layout is checked in a browser; here the header must carry the class that removes padding.
+  const header = container.querySelector(".zai-gantt-scale")!.closest("th");
+  expect(header).toHaveClass("zai-gantt-timeline");
+  expect(container.querySelector('[data-tier="bottom"]')).toHaveTextContent("Jan 5");
+});

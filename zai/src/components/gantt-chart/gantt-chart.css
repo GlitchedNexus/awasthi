@@ -41,10 +41,10 @@
   overflow: clip;
   border-inline-start: 1px solid var(--zai-color-divider);
 }
-.zai-gantt-tier:first-child .zai-gantt-segment {
+.zai-gantt-tier[data-tier="top"] .zai-gantt-segment {
   @apply text-zai-text;
 }
-.zai-gantt-tier:last-child .zai-gantt-segment {
+.zai-gantt-tier[data-tier="bottom"] .zai-gantt-segment {
   @apply font-zai-regular;
   font-variant-numeric: tabular-nums;
 }

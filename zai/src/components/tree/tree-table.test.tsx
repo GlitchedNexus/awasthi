@@ -77,3 +77,28 @@ test("moving a row by keyboard reorders the table and reports the active row", a
   await user.tab();
   expect(onActiveRowChange).toHaveBeenLastCalledWith(null, "focus");
 });
+
+test("a column's class reaches its header cell as well as its body cells", () => {
+  render(
+    <TreeTable
+      caption="Files"
+      columns={[
+        { id: "name", header: "Name", cell: (node: FileNode) => node.name },
+        {
+          id: "size",
+          header: "Size",
+          cell: () => "1 KB",
+          className: "size-column",
+          metadata: true,
+        },
+      ]}
+      items={files}
+      {...fileAccessors}
+    />,
+  );
+  const header = screen.getByRole("columnheader", { name: "Size" });
+  expect(header).toHaveClass("size-column");
+  // The metadata text style is for values, not headers.
+  expect(header).not.toHaveClass("zai-metadata");
+  expect(within(row("Documents")).getAllByRole("gridcell")[1]).toHaveClass("size-column");
+});
