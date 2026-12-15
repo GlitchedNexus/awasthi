@@ -1,0 +1,46 @@
+.zai-skeleton {
+  @apply box-border block bg-zai-surface-raised;
+  border-radius: var(--zai-radius-control);
+}
+
+.zai-skeleton[data-variant="text"] {
+  /* Match the visual height of a line of text, centred in the line box. */
+  block-size: 0.75em;
+  margin-block: calc((var(--zai-line-height) * 1em - 0.75em) / 2);
+}
+
+.zai-skeleton[data-variant="block"] {
+  block-size: calc(var(--zai-space) * 10);
+}
+
+.zai-skeleton[data-variant="circle"] {
+  @apply rounded-full;
+  inline-size: calc(var(--zai-space) * 8);
+  aspect-ratio: 1;
+}
+
+.zai-skeleton-lines {
+  @apply grid;
+}
+
+.zai-skeleton-lines > .zai-skeleton:last-child:not(:first-child) {
+  inline-size: 60%;
+}
+
+@media (forced-colors: active) {
+  .zai-skeleton {
+    border: 1px solid GrayText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zai-skeleton {
+    animation: zai-skeleton-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes zai-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

@@ -16,11 +16,3 @@
 .zai-page-breadcrumbs {
   @apply basis-full text-zai-sm text-zai-text-muted;
 }
-.zai-page-breadcrumbs a {
-  color: inherit;
-  text-underline-offset: 0.2em;
-}
-.zai-page-breadcrumbs a:focus-visible {
-  outline: var(--zai-focus-ring);
-  outline-offset: var(--zai-focus-offset);
-}

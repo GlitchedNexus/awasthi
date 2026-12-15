@@ -1,0 +1,36 @@
+.zai-pagination {
+  @apply flex flex-wrap items-center gap-2 font-zai text-zai-sm text-zai-text;
+  line-height: var(--zai-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.zai-pagination-pages {
+  @apply m-0 flex list-none flex-wrap items-center gap-1 p-0;
+}
+
+.zai-pagination .zai-pagination-page {
+  @apply px-0;
+  min-inline-size: calc(var(--zai-space) * 8);
+}
+
+.zai-pagination-gap {
+  @apply px-1 text-zai-text-muted;
+}
+
+.zai-pagination-status {
+  @apply m-0 px-1 text-zai-text-muted;
+}
+
+/* With page numbers visible the status is announced but not shown, except on narrow screens. */
+.zai-pagination-status[data-has-pages="true"] {
+  @apply sr-only;
+}
+
+@media (max-width: 30rem) {
+  .zai-pagination-pages {
+    display: none;
+  }
+  .zai-pagination-status[data-has-pages="true"] {
+    @apply not-sr-only;
+  }
+}

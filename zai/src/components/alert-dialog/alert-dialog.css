@@ -1,0 +1,15 @@
+.zai-confirm-form {
+  @apply grid gap-4;
+}
+
+.zai-confirm-phrase {
+  @apply font-zai-mono font-zai-medium text-zai-text;
+}
+
+.zai-confirm-actions {
+  @apply flex flex-wrap justify-end gap-2;
+}
+
+.zai-confirm-dialog .zai-dialog-title {
+  overflow-wrap: anywhere;
+}

@@ -14,6 +14,14 @@ import {
   RadioGroup,
   Switch,
   Textarea,
+  ApprovalStatus,
+  ConfirmDialog,
+  MenuContent,
+  MenuItem,
+  MenuRoot,
+  MenuTrigger,
+  Pagination,
+  type ApprovalStatusValue,
   type ButtonProps,
   type DataTableColumn,
   type CommandMenuItem,
@@ -29,6 +37,7 @@ const columns: DataTableColumn<string>[] = [
 const commands: CommandMenuItem[] = [
   { id: "continue", label: "Continue", onSelect: () => root?.focus() },
 ];
+const status: ApprovalStatusValue = "approved";
 const root = document.getElementById("root");
 
 function Report() {
@@ -65,6 +74,20 @@ if (root) {
         <Report />
       </ToastProvider>
       <Button {...button} />
+      <ApprovalStatus status={status} />
+      <MenuRoot>
+        <MenuTrigger render={<Button variant="secondary" />}>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem tone="danger">Suspend</MenuItem>
+        </MenuContent>
+      </MenuRoot>
+      <ConfirmDialog
+        trigger={<Button variant="danger">Reject</Button>}
+        title="Reject Atlas?"
+        confirmLabel="Reject application"
+        onConfirm={() => Promise.resolve()}
+      />
+      <Pagination page={1} pageCount={3} onPageChange={() => {}} />
     </main>,
   );
 }

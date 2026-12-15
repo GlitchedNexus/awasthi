@@ -49,3 +49,62 @@ export { Progress, type ProgressProps } from "./components/progress/progress";
 export { Tooltip, TooltipProvider, type TooltipProps } from "./components/tooltip/tooltip";
 export { ToastProvider, useToastManager, type ToastProviderProps } from "./components/toast/toast";
 export { CopyButton, type CopyButtonProps } from "./components/copy-button/copy-button";
+export {
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuRoot,
+  MenuSeparator,
+  MenuTrigger,
+  type MenuContentProps,
+  type MenuItemProps,
+} from "./components/menu/menu";
+export {
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverRoot,
+  PopoverTitle,
+  PopoverTrigger,
+  type PopoverContentProps,
+} from "./components/popover/popover";
+export { Alert, type AlertProps, type AlertTone } from "./components/alert/alert";
+export {
+  ApprovalStatus,
+  type ApprovalStatusProps,
+  type ApprovalStatusValue,
+} from "./components/approval-status/approval-status";
+export {
+  BreadcrumbItem,
+  Breadcrumbs,
+  type BreadcrumbItemProps,
+  type BreadcrumbsProps,
+} from "./components/breadcrumbs/breadcrumbs";
+export {
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogRoot,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  ConfirmDialog,
+  type ConfirmDialogProps,
+} from "./components/alert-dialog/alert-dialog";
+export { Skeleton, type SkeletonProps } from "./components/skeleton/skeleton";
+export {
+  Pagination,
+  type PaginationLabels,
+  type PaginationProps,
+} from "./components/pagination/pagination";
+export {
+  ComboboxContent,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxRoot,
+  useComboboxFilter,
+  type ComboboxContentProps,
+  type ComboboxInputProps,
+} from "./components/combobox/combobox";

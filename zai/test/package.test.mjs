@@ -22,6 +22,16 @@ import {
   NavigationShell,
   SelectRoot,
   TabsRoot,
+  Alert,
+  ApprovalStatus,
+  BreadcrumbItem,
+  Breadcrumbs,
+  ComboboxRoot,
+  ConfirmDialog,
+  MenuRoot,
+  Pagination,
+  PopoverRoot,
+  Skeleton,
 } from "zai";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
@@ -75,11 +85,23 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-empty-state",
     "zai-command-menu",
     "zai-table",
+    "zai-menu",
+    "zai-popover",
+    "zai-alert",
+    "zai-approval-status",
+    "zai-breadcrumb",
+    "zai-confirm-form",
+    "zai-skeleton",
+    "zai-pagination",
+    "zai-combobox",
+    "zai-icon",
   ]) {
     assert.ok(css.includes(`.${selector}`));
   }
   assert.match(css, /--zai-color-divider:/);
   assert.match(css, /--zai-color-action:/);
+  assert.match(css, /--zai-color-warning:/);
+  assert.match(css, /--zai-focus-ring:/);
   assert.match(css, /--zai-text-display:/);
   assert.match(css, /\.zai-display\b/);
   assert.match(css, /\.zai-metadata\b/);
@@ -154,4 +176,40 @@ await test("feedback components render on the server without clipboard or portal
   assert.match(html, /65%/);
   assert.match(html, /data-copy-state="idle"/);
   assert.match(html, /aria-describedby=/);
+});
+
+await test("navigation and status components render on the server", () => {
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(
+        Breadcrumbs,
+        null,
+        createElement(BreadcrumbItem, { href: "/registry" }, "Registry"),
+        createElement(BreadcrumbItem, { current: true }, "Ledger"),
+      ),
+      createElement(ApprovalStatus, { status: "changes_requested" }),
+      createElement(Alert, { tone: "warning", title: "Changes requested" }),
+      createElement(Skeleton, { lines: 2 }),
+      createElement(Pagination, { page: 2, pageCount: 9, onPageChange: () => {} }),
+      createElement(MenuRoot, null),
+      createElement(PopoverRoot, null),
+      createElement(ComboboxRoot, null),
+      createElement(ConfirmDialog, {
+        title: "Reject?",
+        confirmLabel: "Reject",
+        onConfirm: () => {},
+      }),
+    ),
+  );
+  assert.match(html, /<nav aria-label="Breadcrumb"/);
+  assert.match(html, /aria-current="page"[^>]*>Ledger/);
+  assert.match(html, /data-status="changes_requested"/);
+  assert.match(html, /role="status"/);
+  assert.match(
+    html,
+    /aria-label="Page 2"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Page 2"/,
+  );
+  assert.match(html, /Page 2 of 9/);
 });

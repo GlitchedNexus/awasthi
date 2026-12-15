@@ -1,0 +1,48 @@
+.zai-alert {
+  @apply box-border flex flex-wrap items-start gap-x-3 gap-y-2 border-0 border-s-2 border-solid border-current bg-zai-surface-raised px-4 py-3 font-zai text-zai-sm text-zai-text;
+  line-height: var(--zai-line-height);
+  overflow-wrap: anywhere;
+}
+
+.zai-alert[data-tone="info"] {
+  color: var(--zai-color-info);
+  background: var(--zai-color-info-surface);
+}
+.zai-alert[data-tone="success"] {
+  color: var(--zai-color-success);
+  background: var(--zai-color-success-surface);
+}
+.zai-alert[data-tone="warning"] {
+  color: var(--zai-color-warning);
+  background: var(--zai-color-warning-surface);
+}
+.zai-alert[data-tone="danger"] {
+  color: var(--zai-color-danger);
+  background: var(--zai-color-danger-surface);
+}
+
+.zai-alert-icon {
+  @apply text-zai-md;
+  margin-block-start: calc((var(--zai-line-height) * 1em - 1em) / 2 + 0.0625rem);
+}
+
+.zai-alert-content {
+  @apply grid min-w-0 flex-1 gap-1 text-zai-text;
+  flex-basis: 12rem;
+}
+
+.zai-alert-title {
+  @apply m-0 font-zai-medium;
+}
+
+.zai-alert-description {
+  @apply text-zai-text-muted;
+}
+
+.zai-alert-description > :is(p, ul, ol) {
+  margin: 0;
+}
+
+.zai-alert-action {
+  @apply flex shrink-0 items-center gap-2 self-center text-zai-text;
+}
