@@ -109,3 +109,15 @@ export {
   type ComboboxInputProps,
 } from "./components/combobox/combobox";
 export { Icon, type IconProps, type LucideIcon } from "./components/icon/icon";
+export {
+  Timeline,
+  TimelineItem,
+  type TimelineItemProps,
+  type TimelineProps,
+} from "./components/timeline/timeline";
+export {
+  DiffView,
+  type DiffChange,
+  type DiffViewLabels,
+  type DiffViewProps,
+} from "./components/diff-view/diff-view";

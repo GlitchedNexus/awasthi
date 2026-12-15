@@ -1,0 +1,86 @@
+.zai-timeline {
+  @apply m-0 grid list-none p-0 font-zai text-zai-sm text-zai-text;
+  --zai-timeline-marker: calc(var(--zai-space) * 8);
+  line-height: var(--zai-line-height);
+}
+
+.zai-timeline-item {
+  @apply relative grid gap-x-3;
+  grid-template-columns: var(--zai-timeline-marker) minmax(0, 1fr);
+  padding-block-end: calc(var(--zai-space) * 6);
+}
+
+/* The rail that joins each marker to the next one. */
+.zai-timeline-item:not(:last-child)::before {
+  @apply absolute bottom-0 border-0 border-s border-solid border-zai-divider;
+  inset-block-start: var(--zai-timeline-marker);
+  inset-inline-start: calc(var(--zai-timeline-marker) / 2 - 0.5px);
+  content: "";
+}
+
+.zai-timeline-item:last-child {
+  padding-block-end: 0;
+}
+
+.zai-timeline-marker {
+  @apply box-border grid place-items-center rounded-zai-control border border-solid border-current bg-zai-surface text-zai-md text-zai-text-muted;
+  inline-size: var(--zai-timeline-marker);
+  block-size: var(--zai-timeline-marker);
+}
+
+.zai-timeline-item[data-tone="info"] .zai-timeline-marker {
+  color: var(--zai-color-info);
+  background: var(--zai-color-info-surface);
+}
+.zai-timeline-item[data-tone="success"] .zai-timeline-marker {
+  color: var(--zai-color-success);
+  background: var(--zai-color-success-surface);
+}
+.zai-timeline-item[data-tone="warning"] .zai-timeline-marker {
+  color: var(--zai-color-warning);
+  background: var(--zai-color-warning-surface);
+}
+.zai-timeline-item[data-tone="danger"] .zai-timeline-marker {
+  color: var(--zai-color-danger);
+  background: var(--zai-color-danger-surface);
+}
+
+.zai-timeline-dot {
+  @apply block size-1.5 bg-current;
+}
+
+.zai-timeline-header {
+  @apply flex flex-wrap items-baseline gap-x-2 self-center;
+  min-block-size: var(--zai-timeline-marker);
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+
+.zai-timeline-title {
+  @apply font-zai-medium;
+}
+
+.zai-timeline-actor {
+  @apply text-zai-text-muted;
+}
+
+.zai-timeline-time {
+  @apply font-zai-mono text-zai-xs text-zai-text-muted;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.zai-timeline-body {
+  @apply col-start-2 mt-1 grid gap-2 font-zai-light;
+  overflow-wrap: anywhere;
+}
+
+.zai-timeline-body > :is(p, blockquote) {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  .zai-timeline-marker {
+    border-color: CanvasText;
+  }
+}

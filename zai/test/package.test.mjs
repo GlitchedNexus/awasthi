@@ -33,6 +33,9 @@ import {
   PopoverRoot,
   Skeleton,
   Icon,
+  Timeline,
+  TimelineItem,
+  DiffView,
 } from "zai";
 import { CheckIcon } from "lucide-react";
 import { createElement } from "react";
@@ -97,6 +100,8 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-pagination",
     "zai-combobox",
     "zai-icon",
+    "zai-timeline",
+    "zai-diff",
   ]) {
     assert.ok(css.includes(`.${selector}`));
   }
@@ -220,4 +225,29 @@ await test("navigation and status components render on the server", () => {
     /aria-label="Page 2"[^>]*aria-current="page"|aria-current="page"[^>]*aria-label="Page 2"/,
   );
   assert.match(html, /Page 2 of 9/);
+});
+
+await test("history components render on the server with fixed locale and time zone", () => {
+  const html = renderToString(
+    createElement(
+      Timeline,
+      { "aria-label": "Review history", locale: "en-GB", timeZone: "UTC" },
+      createElement(
+        TimelineItem,
+        { title: "Approved", actor: "Priya Raman", time: "2026-12-03T14:05:00Z", tone: "success" },
+        createElement(DiffView, {
+          changes: [
+            { field: "criticality", label: "Criticality", before: "Medium", after: "High" },
+          ],
+        }),
+      ),
+    ),
+  );
+  assert.match(html, /<ol aria-label="Review history" class="zai-timeline"/);
+  assert.match(
+    html,
+    /<time[^>]*dateTime="2026-12-03T14:05:00.000Z"[^>]*>3 Dec 2026, 14:05<\/time>/,
+  );
+  assert.match(html, /<del>Medium<\/del>/);
+  assert.match(html, /<ins>High<\/ins>/);
 });

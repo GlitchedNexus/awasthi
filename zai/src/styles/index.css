@@ -33,6 +33,8 @@
 @import "../components/skeleton/skeleton.css" layer(zai);
 @import "../components/pagination/pagination.css" layer(zai);
 @import "../components/combobox/combobox.css" layer(zai);
+@import "../components/timeline/timeline.css" layer(zai);
+@import "../components/diff-view/diff-view.css" layer(zai);
 @reference "tailwindcss";
 
 @theme inline {
