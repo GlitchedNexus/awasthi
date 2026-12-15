@@ -22,7 +22,7 @@ function Theme({ children, theme }: { children: ReactNode; theme: unknown }) {
 const preview: Preview = {
   tags: ["autodocs"],
   parameters: {
-    options: { storySort: { order: ["Foundations", "Components"] } },
+    options: { storySort: { order: ["Foundations", "components"] } },
     a11y: { test: "error" },
   },
   globalTypes: {
