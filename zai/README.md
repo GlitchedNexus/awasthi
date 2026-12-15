@@ -257,3 +257,39 @@ export function Reports() {
   );
 }
 ```
+
+## Charts and figures
+
+Open **Components → Chart → Dashboard Layout** in Storybook to see the charts together. Every chart is built on its own SVG with d3 scales and uses the chart colors from `tokens.css`.
+
+```tsx
+import { BarChart, LineChart, StatTile } from "zai";
+
+type Week = { week: string; production: number; staging: number };
+
+export function Deployments({ weeks }: { weeks: Week[] }) {
+  return (
+    <BarChart
+      title="Deployments by environment"
+      data={weeks}
+      category={(row) => row.week}
+      categoryLabel="Week"
+      series={[
+        { id: "production", label: "Production", value: (row) => row.production },
+        { id: "staging", label: "Staging", value: (row) => row.staging },
+      ]}
+      stacked
+    />
+  );
+}
+```
+
+- **BarChart, LineChart and Heatmap** render inside a `ChartFrame`: a figure with a heading, a legend for two or more series, and a table view toggle that shows the same data as a sortable `DataTable`. The plot takes one tab stop. Arrow keys move between points, Home and End jump to the ends, and a live region reads each point's values. Hover shows the same values in a tooltip.
+- **Series colors** follow `--zai-chart-1` to `--zai-chart-8` in array order, an order that keeps neighbors distinguishable for color-blind readers. Pin `color` on each series when filters can remove some, so the rest keep their colors. A ninth series is an error: fold the rest into one series with `color: "other"`.
+- **BarChart** draws columns by default, or bars with `orientation="horizontal"`, side by side or `stacked`. `showValues` prints each bar's value, or each stack's total. `references` adds dashed target or limit lines with their name and number.
+- **LineChart** takes dates, numbers or strings on its x axis. Null values leave a gap. `area` washes the area under each line, and `area="stacked"` stacks the series. Set `locale` and `timeZone` for stable server rendering.
+- **Heatmap** shades a grid in seven steps of one hue, or with `scale="diverging"` from red through gray to blue around a `midpoint`.
+- **StatTile** shows a label, a value that turns compact from 10,000, an optional signed `delta` colored by whether its direction is good, and an optional `Sparkline` trend. Use `size="hero"` for the one figure a view leads with.
+- **Meter** shows a measurement within a range. `warningAt` and `criticalAt` change the fill and add an icon and a word, which screen readers also hear.
+- **SegmentedBar** splits one whole into parts. The thin bar prints its numbers in the legend; the tall bar prints each share inside its part where it fits.
+- Pass `texture` to hatch fills for print or for readers who need more than color. Hatching also turns on in forced-colors mode. Pass `refreshing` to dim a chart while new data loads, so the layout holds still.

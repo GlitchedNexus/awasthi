@@ -37,11 +37,21 @@
   --zai-chart-2: light-dark(var(--zai-orange-500), var(--zai-orange-450));
   --zai-chart-3: light-dark(var(--zai-berry-600), var(--zai-berry-600));
   --zai-chart-4: light-dark(var(--zai-green-500), var(--zai-green-450));
-  --zai-chart-5: light-dark(var(--zai-violet-650), var(--zai-violet-550));
+  --zai-chart-5: light-dark(var(--zai-violet-650), var(--zai-violet-600));
   --zai-chart-6: light-dark(var(--zai-yellow-400), var(--zai-yellow-450));
   --zai-chart-7: light-dark(var(--zai-red-600), var(--zai-red-600));
   --zai-chart-8: light-dark(var(--zai-jade-500), var(--zai-jade-450));
-  --zai-chart-other: light-dark(var(--zai-gray-400), var(--zai-gray-500));
+  --zai-chart-other: light-dark(var(--zai-gray-400), var(--zai-gray-400));
+  /* Text printed inside a series fill: white or near-black, whichever reads better. */
+  --zai-chart-on-1: light-dark(var(--zai-gray-0), var(--zai-gray-0));
+  --zai-chart-on-2: light-dark(var(--zai-gray-950), var(--zai-gray-950));
+  --zai-chart-on-3: light-dark(var(--zai-gray-0), var(--zai-gray-0));
+  --zai-chart-on-4: light-dark(var(--zai-gray-950), var(--zai-gray-950));
+  --zai-chart-on-5: light-dark(var(--zai-gray-0), var(--zai-gray-0));
+  --zai-chart-on-6: light-dark(var(--zai-gray-950), var(--zai-gray-950));
+  --zai-chart-on-7: light-dark(var(--zai-gray-0), var(--zai-gray-0));
+  --zai-chart-on-8: light-dark(var(--zai-gray-950), var(--zai-gray-950));
+  --zai-chart-on-other: light-dark(var(--zai-gray-950), var(--zai-gray-950));
   /* Magnitude, low to high: one hue. In dark mode the low end sits near the surface. */
   --zai-chart-scale-1: light-dark(var(--zai-blue-100), var(--zai-blue-900));
   --zai-chart-scale-2: light-dark(var(--zai-blue-200), var(--zai-blue-800));

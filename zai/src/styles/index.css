@@ -35,6 +35,12 @@
 @import "../components/combobox/combobox.css" layer(zai);
 @import "../components/timeline/timeline.css" layer(zai);
 @import "../components/diff-view/diff-view.css" layer(zai);
+@import "../components/chart/chart.css" layer(zai);
+@import "../components/sparkline/sparkline.css" layer(zai);
+@import "../components/stat-tile/stat-tile.css" layer(zai);
+@import "../components/meter/meter.css" layer(zai);
+@import "../components/segmented-bar/segmented-bar.css" layer(zai);
+@import "../components/heatmap/heatmap.css" layer(zai);
 @reference "tailwindcss";
 
 @theme inline {

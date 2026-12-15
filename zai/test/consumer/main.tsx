@@ -20,7 +20,10 @@ import {
   MenuRoot,
   MenuTrigger,
   Pagination,
+  BarChart,
+  StatTile,
   type ButtonProps,
+  type ChartSeries,
   type DataTableColumn,
   type CommandMenuItem,
 } from "zai";
@@ -35,6 +38,9 @@ const columns: DataTableColumn<string>[] = [
 ];
 const commands: CommandMenuItem[] = [
   { id: "continue", label: "Continue", onSelect: () => root?.focus() },
+];
+const series: ChartSeries<{ week: string; count: number }>[] = [
+  { id: "count", label: "Deployments", value: (row) => row.count, color: 2 },
 ];
 const root = document.getElementById("root");
 
@@ -88,6 +94,13 @@ if (root) {
         onConfirm={() => Promise.resolve()}
       />
       <Pagination page={1} pageCount={3} onPageChange={() => {}} />
+      <StatTile label="Deployments" value={1284} delta={{ value: 0.12, label: "vs last week" }} />
+      <BarChart
+        title="Deployments"
+        data={[{ week: "Week 1", count: 4 }]}
+        category={(row) => row.week}
+        series={series}
+      />
     </main>,
   );
 }

@@ -116,3 +116,27 @@ export {
   type DiffViewLabels,
   type DiffViewProps,
 } from "./components/diff-view/diff-view";
+export {
+  ChartFrame,
+  ChartLegend,
+  type ChartFrameProps,
+  type ChartLegendItem,
+  type ChartLegendProps,
+  type ChartLabels,
+} from "./components/chart/chart";
+export type { ChartColor, ChartReference, ChartSeries } from "./components/chart/chart-core";
+export { BarChart, type BarChartProps } from "./components/bar-chart/bar-chart";
+export {
+  LineChart,
+  type LineChartProps,
+  type LineChartX,
+} from "./components/line-chart/line-chart";
+export { Sparkline, type SparklineProps } from "./components/sparkline/sparkline";
+export { StatTile, type StatTileProps, type StatTileDelta } from "./components/stat-tile/stat-tile";
+export { Meter, type MeterProps } from "./components/meter/meter";
+export {
+  SegmentedBar,
+  type SegmentedBarProps,
+  type SegmentedBarPart,
+} from "./components/segmented-bar/segmented-bar";
+export { Heatmap, type HeatmapProps } from "./components/heatmap/heatmap";

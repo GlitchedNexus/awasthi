@@ -1,0 +1,51 @@
+.zai-meter {
+  --zai-meter-fill: var(--zai-chart-1);
+  @apply grid min-w-0 items-center gap-x-3 gap-y-2 font-zai text-zai-sm font-zai-medium text-zai-text;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  line-height: var(--zai-line-height);
+}
+.zai-meter[data-status="warning"] {
+  --zai-meter-fill: var(--zai-chart-warning);
+}
+.zai-meter[data-status="critical"] {
+  --zai-meter-fill: var(--zai-chart-critical);
+}
+.zai-meter-label {
+  overflow-wrap: anywhere;
+}
+.zai-meter-reading {
+  @apply inline-flex items-center gap-3;
+}
+.zai-meter-status {
+  @apply inline-flex items-center gap-1 text-zai-xs;
+}
+.zai-meter[data-status="warning"] .zai-meter-status {
+  color: var(--zai-color-warning);
+}
+.zai-meter[data-status="critical"] .zai-meter-status {
+  color: var(--zai-color-danger);
+}
+.zai-meter-track {
+  @apply col-span-full h-2 overflow-hidden;
+  background: color-mix(in oklab, var(--zai-meter-fill) 20%, var(--zai-color-surface));
+}
+.zai-meter-indicator {
+  @apply h-full;
+  background: var(--zai-meter-fill);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zai-meter-indicator {
+    transition: width var(--zai-duration) ease-out;
+  }
+}
+@media (forced-colors: active) {
+  .zai-meter-track {
+    forced-color-adjust: none;
+    background: Canvas;
+    outline: 1px solid CanvasText;
+  }
+  .zai-meter-indicator {
+    background: Highlight;
+  }
+}

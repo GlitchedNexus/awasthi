@@ -90,6 +90,10 @@ for (const mode of ["light", "dark"]) {
     }
   }
 
+  for (const slot of ["1", "2", "3", "4", "5", "6", "7", "8", "other"]) {
+    ratio(mode, `chart-on-${slot}`, `chart-${slot}`, 4.5, "Text inside a series fill");
+  }
+
   // Chart series.
   const series = Array.from({ length: 8 }, (_, index) => t[`chart-${index + 1}`]);
   const label = (index) => `chart-${index + 1}`;

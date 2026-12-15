@@ -35,6 +35,12 @@ import {
   Timeline,
   TimelineItem,
   DiffView,
+  BarChart,
+  LineChart,
+  Heatmap,
+  StatTile,
+  Meter,
+  SegmentedBar,
 } from "zai";
 import { CheckIcon } from "lucide-react";
 import { createElement } from "react";
@@ -100,6 +106,13 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-icon",
     "zai-timeline",
     "zai-diff",
+    "zai-chart",
+    "zai-chart-tooltip",
+    "zai-sparkline",
+    "zai-stat",
+    "zai-meter",
+    "zai-segmented",
+    "zai-heatmap",
   ]) {
     assert.ok(css.includes(`.${selector}`));
   }
@@ -109,6 +122,8 @@ await test("the CSS export includes compiled component styles and central tokens
   assert.match(css, /--zai-focus-ring:/);
   assert.match(css, /--zai-icon-stroke:/);
   assert.match(css, /--zai-blue-650:#[0-9a-f]{6}/);
+  assert.match(css, /--zai-chart-on-6:/);
+  assert.match(css, /--zai-chart-scale-7:/);
   assert.match(css, /--zai-chart-8:light-dark\(var\(--zai-jade-500\),var\(--zai-jade-450\)\)/);
   assert.match(css, /--zai-text-display:/);
   assert.match(css, /\.zai-display\b/);
@@ -250,4 +265,49 @@ await test("history components render on the server with fixed locale and time z
   );
   assert.match(html, /<del>Medium<\/del>/);
   assert.match(html, /<ins>High<\/ins>/);
+});
+
+await test("charts and figures render on the server at a fallback width", () => {
+  const days = [1, 2, 3].map((day) => ({ day: new Date(Date.UTC(2026, 8, day)), value: day * 10 }));
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(BarChart, {
+        title: "Deployments",
+        data: [{ week: "Week 1", count: 4 }],
+        category: (row) => row.week,
+        series: [{ id: "count", label: "Deployments", value: (row) => row.count }],
+      }),
+      createElement(LineChart, {
+        title: "Latency",
+        data: days,
+        x: (row) => row.day,
+        series: [{ id: "value", label: "Latency", value: (row) => row.value }],
+        locale: "en",
+        timeZone: "UTC",
+      }),
+      createElement(Heatmap, {
+        title: "Activity",
+        data: [{ day: "Mon", hour: "09", value: 3 }],
+        x: (cell) => cell.hour,
+        y: (cell) => cell.day,
+        value: (cell) => cell.value,
+      }),
+      createElement(StatTile, { label: "Workspaces", value: 12_940, locale: "en" }),
+      createElement(Meter, { label: "Storage used", value: 86, warningAt: 80, locale: "en" }),
+      createElement(SegmentedBar, {
+        label: "Storage by type",
+        parts: [{ id: "images", label: "Images", value: 3 }],
+      }),
+    ),
+  );
+  assert.match(html, /<figure class="zai-chart zai-bar-chart"/);
+  assert.match(html, /aria-roledescription="chart"[^>]*aria-label="Deployments"/);
+  assert.match(html, /viewBox="0 0 640 240"/);
+  assert.match(html, /Sep 2/);
+  assert.match(html, /role="meter"/);
+  assert.match(html, /Near limit/);
+  assert.match(html, /12.9K/);
+  assert.match(html, /aria-label="Storage by type"/);
 });
