@@ -1,5 +1,5 @@
 .zai-badge {
-  @apply inline-flex items-center bg-zai-surface-raised px-2 font-zai-mono font-zai-regular text-zai-xs text-zai-text;
+  @apply inline-flex items-center gap-1.5 bg-zai-surface-raised px-2 font-zai-mono font-zai-regular text-zai-xs text-zai-text;
   line-height: calc(var(--zai-space) * 5);
   white-space: nowrap;
 }

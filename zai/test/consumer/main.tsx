@@ -14,18 +14,17 @@ import {
   RadioGroup,
   Switch,
   Textarea,
-  ApprovalStatus,
   ConfirmDialog,
   MenuContent,
   MenuItem,
   MenuRoot,
   MenuTrigger,
   Pagination,
-  type ApprovalStatusValue,
   type ButtonProps,
   type DataTableColumn,
   type CommandMenuItem,
 } from "zai";
+import { CheckIcon } from "lucide-react";
 import "zai/fonts.css";
 import "zai/styles.css";
 import { createRoot } from "react-dom/client";
@@ -37,7 +36,6 @@ const columns: DataTableColumn<string>[] = [
 const commands: CommandMenuItem[] = [
   { id: "continue", label: "Continue", onSelect: () => root?.focus() },
 ];
-const status: ApprovalStatusValue = "approved";
 const root = document.getElementById("root");
 
 function Report() {
@@ -74,7 +72,9 @@ if (root) {
         <Report />
       </ToastProvider>
       <Button {...button} />
-      <ApprovalStatus status={status} />
+      <Badge tone="success" icon={CheckIcon}>
+        Approved
+      </Badge>
       <MenuRoot>
         <MenuTrigger render={<Button variant="secondary" />}>Actions</MenuTrigger>
         <MenuContent>

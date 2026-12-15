@@ -27,7 +27,6 @@
 @import "../components/menu/menu.css" layer(zai);
 @import "../components/popover/popover.css" layer(zai);
 @import "../components/alert/alert.css" layer(zai);
-@import "../components/approval-status/approval-status.css" layer(zai);
 @import "../components/breadcrumbs/breadcrumbs.css" layer(zai);
 @import "../components/alert-dialog/alert-dialog.css" layer(zai);
 @import "../components/skeleton/skeleton.css" layer(zai);

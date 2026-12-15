@@ -23,7 +23,6 @@ import {
   SelectRoot,
   TabsRoot,
   Alert,
-  ApprovalStatus,
   BreadcrumbItem,
   Breadcrumbs,
   ComboboxRoot,
@@ -93,7 +92,6 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-menu",
     "zai-popover",
     "zai-alert",
-    "zai-approval-status",
     "zai-breadcrumb",
     "zai-confirm-form",
     "zai-skeleton",
@@ -197,7 +195,7 @@ await test("navigation and status components render on the server", () => {
         createElement(BreadcrumbItem, { href: "/registry" }, "Registry"),
         createElement(BreadcrumbItem, { current: true }, "Ledger"),
       ),
-      createElement(ApprovalStatus, { status: "changes_requested" }),
+      createElement(Badge, { tone: "warning", icon: CheckIcon }, "Changes requested"),
       createElement(Icon, { icon: CheckIcon, label: "Verified" }),
       createElement(Alert, { tone: "warning", title: "Changes requested" }),
       createElement(Skeleton, { lines: 2 }),
@@ -214,7 +212,7 @@ await test("navigation and status components render on the server", () => {
   );
   assert.match(html, /<nav aria-label="Breadcrumb"/);
   assert.match(html, /aria-current="page"[^>]*>Ledger/);
-  assert.match(html, /data-status="changes_requested"/);
+  assert.match(html, /data-tone="warning"[^>]*><svg[^>]*aria-hidden="true"/);
   assert.match(
     html,
     /<svg[^>]*role="img"[^>]*aria-label="Verified"|<svg[^>]*aria-label="Verified"[^>]*role="img"/,

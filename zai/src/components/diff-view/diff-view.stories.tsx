@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ApprovalStatus } from "../approval-status/approval-status";
+import { CheckIcon, ClockIcon } from "lucide-react";
+import { Badge } from "../badge/badge";
 import { DiffView } from "./diff-view";
 
 const meta = {
@@ -43,8 +44,16 @@ export const RichValues: Story = {
       {
         field: "status",
         label: "Status",
-        before: <ApprovalStatus status="submitted" />,
-        after: <ApprovalStatus status="approved" />,
+        before: (
+          <Badge tone="info" icon={ClockIcon}>
+            Pending
+          </Badge>
+        ),
+        after: (
+          <Badge tone="success" icon={CheckIcon}>
+            Published
+          </Badge>
+        ),
       },
       {
         field: "description",

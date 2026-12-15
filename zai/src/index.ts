@@ -71,11 +71,6 @@ export {
 } from "./components/popover/popover";
 export { Alert, type AlertProps, type AlertTone } from "./components/alert/alert";
 export {
-  ApprovalStatus,
-  type ApprovalStatusProps,
-  type ApprovalStatusValue,
-} from "./components/approval-status/approval-status";
-export {
   BreadcrumbItem,
   Breadcrumbs,
   type BreadcrumbItemProps,
