@@ -15,6 +15,14 @@
   --color-zai-success-surface: var(--zai-color-success-surface);
   --color-zai-warning-surface: var(--zai-color-warning-surface);
   --color-zai-danger-surface: var(--zai-color-danger-surface);
+  --color-zai-chart-1: var(--zai-chart-1);
+  --color-zai-chart-2: var(--zai-chart-2);
+  --color-zai-chart-3: var(--zai-chart-3);
+  --color-zai-chart-4: var(--zai-chart-4);
+  --color-zai-chart-5: var(--zai-chart-5);
+  --color-zai-chart-6: var(--zai-chart-6);
+  --color-zai-chart-7: var(--zai-chart-7);
+  --color-zai-chart-8: var(--zai-chart-8);
   --color-zai-border: var(--zai-color-border);
   --color-zai-action: var(--zai-color-action);
   --color-zai-action-hover: var(--zai-color-action-hover);

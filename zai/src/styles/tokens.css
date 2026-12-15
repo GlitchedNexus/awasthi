@@ -1,36 +1,76 @@
 :root {
   color-scheme: light dark;
-  --zai-color-background: light-dark(#fff, #101010);
-  --zai-color-surface: light-dark(#fff, #1b1b1b);
-  --zai-color-surface-raised: light-dark(#f1f1f1, #303030);
-  --zai-color-text: light-dark(#171717, #f5f5f2);
-  --zai-color-text-muted: light-dark(#535350, #bbbbb6);
-  --zai-color-divider: light-dark(#dedede, #353535);
-  --zai-color-success: light-dark(#106743, #7ce0b5);
-  --zai-color-info: light-dark(#244ac2, #a5bdff);
-  --zai-color-warning: light-dark(#8a4a00, #ffc266);
-  --zai-color-border: light-dark(#777773, #898985);
-  --zai-color-action: light-dark(#171717, #f5f5f2);
-  --zai-color-action-hover: light-dark(#383838, #d5d5d1);
-  --zai-color-on-action: light-dark(#fff, #121212);
-  --zai-color-danger: light-dark(#a32136, #ff9bad);
-  --zai-color-danger-hover: light-dark(#831b2b, #ffb2c0);
-  --zai-color-on-danger: light-dark(#fff, #3b0d15);
-  --zai-color-focus: light-dark(#171717, #f5f5f2);
+  /* Interface colors. Each picks a step of the scales in palette.css for light and dark mode.
+     scripts/check-colors.mjs checks their contrast in both modes. */
+  --zai-color-background: light-dark(var(--zai-gray-0), var(--zai-gray-975));
+  --zai-color-surface: light-dark(var(--zai-gray-0), var(--zai-gray-900));
+  --zai-color-surface-raised: light-dark(var(--zai-gray-100), var(--zai-gray-800));
+  --zai-color-text: light-dark(var(--zai-gray-950), var(--zai-gray-50));
+  --zai-color-text-muted: light-dark(var(--zai-gray-600), var(--zai-gray-300));
+  --zai-color-divider: light-dark(var(--zai-gray-200), var(--zai-gray-700));
+  --zai-color-border: light-dark(var(--zai-gray-500), var(--zai-gray-400));
+  --zai-color-action: light-dark(var(--zai-gray-950), var(--zai-gray-50));
+  --zai-color-action-hover: light-dark(var(--zai-gray-800), var(--zai-gray-200));
+  --zai-color-on-action: light-dark(var(--zai-gray-0), var(--zai-gray-975));
+  --zai-color-focus: light-dark(var(--zai-gray-950), var(--zai-gray-50));
+  --zai-color-info: light-dark(var(--zai-blue-700), var(--zai-blue-300));
+  --zai-color-success: light-dark(var(--zai-green-700), var(--zai-green-300));
+  --zai-color-warning: light-dark(var(--zai-yellow-700), var(--zai-yellow-300));
+  --zai-color-danger: light-dark(var(--zai-red-700), var(--zai-red-300));
+  --zai-color-danger-hover: light-dark(var(--zai-red-800), var(--zai-red-200));
+  --zai-color-on-danger: light-dark(var(--zai-gray-0), var(--zai-red-950));
   --zai-color-info-surface: color-mix(in srgb, var(--zai-color-info) 9%, transparent);
   --zai-color-success-surface: color-mix(in srgb, var(--zai-color-success) 9%, transparent);
   --zai-color-warning-surface: color-mix(in srgb, var(--zai-color-warning) 9%, transparent);
   --zai-color-danger-surface: color-mix(in srgb, var(--zai-color-danger) 9%, transparent);
+
+  /* Brand accents for graphics and fills. Each clears 3:1 against the surface in both modes. */
+  --zai-color-ultramarine: light-dark(var(--zai-blue-650), var(--zai-blue-450));
+  --zai-color-berry: light-dark(var(--zai-berry-500), var(--zai-berry-400));
+  --zai-color-jade: light-dark(var(--zai-jade-600), var(--zai-jade-300));
+  --zai-color-ink: #050817;
+  --zai-color-paper: #fff;
+
+  /* Chart series, assigned in this order and never cycled. The order keeps neighbors apart
+     for color-blind readers; scripts/check-colors.mjs validates it. */
+  --zai-chart-1: light-dark(var(--zai-blue-650), var(--zai-blue-600));
+  --zai-chart-2: light-dark(var(--zai-orange-500), var(--zai-orange-450));
+  --zai-chart-3: light-dark(var(--zai-berry-600), var(--zai-berry-600));
+  --zai-chart-4: light-dark(var(--zai-green-500), var(--zai-green-450));
+  --zai-chart-5: light-dark(var(--zai-violet-650), var(--zai-violet-550));
+  --zai-chart-6: light-dark(var(--zai-yellow-400), var(--zai-yellow-450));
+  --zai-chart-7: light-dark(var(--zai-red-600), var(--zai-red-600));
+  --zai-chart-8: light-dark(var(--zai-jade-500), var(--zai-jade-450));
+  --zai-chart-other: light-dark(var(--zai-gray-400), var(--zai-gray-500));
+  /* Magnitude, low to high: one hue. In dark mode the low end sits near the surface. */
+  --zai-chart-scale-1: light-dark(var(--zai-blue-100), var(--zai-blue-900));
+  --zai-chart-scale-2: light-dark(var(--zai-blue-200), var(--zai-blue-800));
+  --zai-chart-scale-3: light-dark(var(--zai-blue-300), var(--zai-blue-700));
+  --zai-chart-scale-4: light-dark(var(--zai-blue-400), var(--zai-blue-600));
+  --zai-chart-scale-5: light-dark(var(--zai-blue-500), var(--zai-blue-500));
+  --zai-chart-scale-6: light-dark(var(--zai-blue-600), var(--zai-blue-400));
+  --zai-chart-scale-7: light-dark(var(--zai-blue-700), var(--zai-blue-300));
+  /* Above and below a midpoint: red for negative, blue for positive, gray in the middle. */
+  --zai-chart-negative-3: light-dark(var(--zai-red-700), var(--zai-red-300));
+  --zai-chart-negative-2: light-dark(var(--zai-red-500), var(--zai-red-500));
+  --zai-chart-negative-1: light-dark(var(--zai-red-200), var(--zai-red-800));
+  --zai-chart-midpoint: light-dark(var(--zai-gray-100), var(--zai-gray-800));
+  --zai-chart-positive-1: light-dark(var(--zai-blue-200), var(--zai-blue-800));
+  --zai-chart-positive-2: light-dark(var(--zai-blue-500), var(--zai-blue-500));
+  --zai-chart-positive-3: light-dark(var(--zai-blue-700), var(--zai-blue-300));
+  /* Status marks. Always pair them with an icon and a label. */
+  --zai-chart-good: light-dark(var(--zai-green-600), var(--zai-green-450));
+  --zai-chart-warning: light-dark(var(--zai-yellow-500), var(--zai-yellow-450));
+  --zai-chart-critical: light-dark(var(--zai-red-600), var(--zai-red-450));
+  /* Chart furniture. */
+  --zai-chart-grid: light-dark(var(--zai-gray-100), var(--zai-gray-800));
+  --zai-chart-axis: light-dark(var(--zai-gray-300), var(--zai-gray-700));
+
+  --zai-color-overlay: light-dark(rgb(0 0 0 / 55%), rgb(0 0 0 / 65%));
+  --zai-shadow-overlay: 0 8px 32px light-dark(#0002, #0008);
   --zai-focus-ring: 2px solid var(--zai-color-focus);
   --zai-focus-offset: 2px;
   --zai-icon-stroke: 1px;
-  --zai-color-berry: #ff1666;
-  --zai-color-ultramarine: #184aff;
-  --zai-color-jade: #00dfb1;
-  --zai-color-ink: #050817;
-  --zai-color-paper: #fff;
-  --zai-color-overlay: light-dark(rgb(0 0 0 / 55%), rgb(0 0 0 / 65%));
-  --zai-shadow-overlay: 0 8px 32px light-dark(#0002, #0008);
   --zai-font-body: "Geist Variable", system-ui, sans-serif;
   --zai-font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --zai-weight-light: 300;

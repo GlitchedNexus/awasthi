@@ -33,9 +33,11 @@
   "scripts": {
     "build": "vp pack && tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify",
     "check": "vp check",
+    "palette": "node scripts/generate-palette.mjs",
+    "check:colors": "node scripts/generate-palette.mjs --check && node scripts/check-colors.mjs",
     "test": "vp test run",
     "test:package": "node --test test/package.test.mjs && tsc -p test/consumer/tsconfig.json && vp build test/consumer --config vite.config.ts",
-    "verify": "pnpm check && pnpm test && pnpm build && pnpm test:package && pnpm build:storybook",
+    "verify": "pnpm check && pnpm check:colors && pnpm test && pnpm build && pnpm test:package && pnpm build:storybook",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build"
   },

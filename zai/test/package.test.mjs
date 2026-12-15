@@ -108,6 +108,8 @@ await test("the CSS export includes compiled component styles and central tokens
   assert.match(css, /--zai-color-warning:/);
   assert.match(css, /--zai-focus-ring:/);
   assert.match(css, /--zai-icon-stroke:/);
+  assert.match(css, /--zai-blue-650:#[0-9a-f]{6}/);
+  assert.match(css, /--zai-chart-8:light-dark\(var\(--zai-jade-500\),var\(--zai-jade-450\)\)/);
   assert.match(css, /--zai-text-display:/);
   assert.match(css, /\.zai-display\b/);
   assert.match(css, /\.zai-metadata\b/);

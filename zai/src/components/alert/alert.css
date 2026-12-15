@@ -46,3 +46,8 @@
 .zai-alert-action {
   @apply flex shrink-0 items-center gap-2 self-center text-zai-text;
 }
+
+/* The tinted background hides a secondary button's raised fill, so set it on the surface. */
+.zai-alert-action .zai-button[data-variant="secondary"] {
+  @apply border-zai-divider bg-zai-surface;
+}

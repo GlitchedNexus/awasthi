@@ -89,7 +89,9 @@ export function ProjectSettings() {
 
 ## Theme
 
-[`src/styles/tokens.css`](src/styles/tokens.css) holds the shared identity. Each color defines its light value first and dark value second. Edit values here to update every app. The same file holds the typography, spacing, corner radii, elevation, and overlay levels. [`src/styles/tailwind.css`](src/styles/tailwind.css) maps these tokens to Tailwind utility names.
+[`src/styles/tokens.css`](src/styles/tokens.css) holds the shared identity. Each color token picks a step of the color scales for light mode first and dark mode second. Edit values here to update every app. The same file holds the chart colors, typography, spacing, corner radii, elevation, and overlay levels. [`src/styles/tailwind.css`](src/styles/tailwind.css) maps these tokens to Tailwind utility names.
+
+The color scales live in [`scripts/palette.mjs`](scripts/palette.mjs), and `pnpm palette` writes them to `src/styles/palette.css`. Use a token in components, and a scale step only when no token fits. `pnpm check:colors`, part of `pnpm verify`, checks text and graphic contrast in both modes and the chart series order for color-blind readers. It fails the build on any problem. The **Foundations / Color** story shows every scale and token.
 
 Set `data-zai-theme="light"` or `data-zai-theme="dark"` on the document's `<html>` element to select a scheme for the app and its portalled dialogs and menus. Leave the attribute absent to follow the system preference. In an SSR app with a saved preference, set the attribute in the initial markup.
 
