@@ -14,4 +14,6 @@ test("a badge keeps its status readable as the tone changes", () => {
   expect(ref.current).toHaveClass("build", "zai-badge");
   rerender(<Badge tone="danger">Build failed</Badge>);
   expect(screen.getByText("Build failed")).toHaveAttribute("data-tone", "danger");
+  rerender(<Badge tone="warning">Changes requested</Badge>);
+  expect(screen.getByText("Changes requested")).toHaveAttribute("data-tone", "warning");
 });

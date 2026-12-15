@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { withClassName } from "../../class-name";
 
 export type BadgeProps = ComponentProps<"span"> & {
-  tone?: "neutral" | "info" | "success" | "danger";
+  tone?: "neutral" | "info" | "success" | "warning" | "danger";
 };
 
 export function Badge({ className, tone = "neutral", ...props }: BadgeProps) {

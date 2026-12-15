@@ -9,6 +9,9 @@
 .zai-badge[data-tone="success"] {
   color: var(--zai-color-success);
 }
+.zai-badge[data-tone="warning"] {
+  color: var(--zai-color-warning);
+}
 .zai-badge[data-tone="danger"] {
   color: var(--zai-color-danger);
 }

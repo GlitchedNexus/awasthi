@@ -10,6 +10,11 @@
   --color-zai-divider: var(--zai-color-divider);
   --color-zai-success: var(--zai-color-success);
   --color-zai-info: var(--zai-color-info);
+  --color-zai-warning: var(--zai-color-warning);
+  --color-zai-info-surface: var(--zai-color-info-surface);
+  --color-zai-success-surface: var(--zai-color-success-surface);
+  --color-zai-warning-surface: var(--zai-color-warning-surface);
+  --color-zai-danger-surface: var(--zai-color-danger-surface);
   --color-zai-border: var(--zai-color-border);
   --color-zai-action: var(--zai-color-action);
   --color-zai-action-hover: var(--zai-color-action-hover);

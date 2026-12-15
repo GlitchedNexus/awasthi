@@ -58,8 +58,8 @@
   background: var(--zai-color-surface-raised);
 }
 :is(.zai-toast-viewport, .zai-toast, .zai-toast-close):focus-visible {
-  outline: 2px solid var(--zai-color-focus);
-  outline-offset: 2px;
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
 }
 @media (prefers-reduced-motion: no-preference) {
   .zai-toast {

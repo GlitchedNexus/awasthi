@@ -61,8 +61,8 @@
   }
 
   :where(.zai-button, .zai-checkbox, .zai-radio, .zai-switch, .zai-tabs-tab):focus-visible {
-    outline: 2px solid var(--zai-color-focus);
-    outline-offset: 2px;
+    outline: var(--zai-focus-ring);
+    outline-offset: var(--zai-focus-offset);
   }
 
   :is(.zai-input, .zai-select-trigger) {

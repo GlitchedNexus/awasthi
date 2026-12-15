@@ -8,6 +8,7 @@
   --zai-color-divider: light-dark(#dedede, #353535);
   --zai-color-success: light-dark(#106743, #7ce0b5);
   --zai-color-info: light-dark(#244ac2, #a5bdff);
+  --zai-color-warning: light-dark(#8a4a00, #ffc266);
   --zai-color-border: light-dark(#777773, #898985);
   --zai-color-action: light-dark(#171717, #f5f5f2);
   --zai-color-action-hover: light-dark(#383838, #d5d5d1);
@@ -16,6 +17,12 @@
   --zai-color-danger-hover: light-dark(#831b2b, #ffb2c0);
   --zai-color-on-danger: light-dark(#fff, #3b0d15);
   --zai-color-focus: light-dark(#171717, #f5f5f2);
+  --zai-color-info-surface: color-mix(in srgb, var(--zai-color-info) 9%, transparent);
+  --zai-color-success-surface: color-mix(in srgb, var(--zai-color-success) 9%, transparent);
+  --zai-color-warning-surface: color-mix(in srgb, var(--zai-color-warning) 9%, transparent);
+  --zai-color-danger-surface: color-mix(in srgb, var(--zai-color-danger) 9%, transparent);
+  --zai-focus-ring: 2px solid var(--zai-color-focus);
+  --zai-focus-offset: 2px;
   --zai-color-berry: #ff1666;
   --zai-color-ultramarine: #184aff;
   --zai-color-jade: #00dfb1;

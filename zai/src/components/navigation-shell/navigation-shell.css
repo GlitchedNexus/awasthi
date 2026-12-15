@@ -39,8 +39,8 @@
 }
 .zai-shell-toggle:focus-visible,
 .zai-shell-nav button:focus-visible {
-  outline: 2px solid var(--zai-color-focus);
-  outline-offset: 2px;
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
 }
 .zai-shell .zai-layout-header > .zai-tabs-list {
   @apply ms-auto min-w-0 justify-end gap-1;
