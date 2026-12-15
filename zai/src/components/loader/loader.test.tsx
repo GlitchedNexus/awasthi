@@ -7,9 +7,9 @@ test("loader supplies a default status name", () => {
   expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
 });
 
-test("the dot animation stays separate from the task name", () => {
-  render(<Loader label="Saving profile" />);
-  const status = screen.getByRole("status", { name: "Saving profile" });
+test("a custom label names the status and the dot animation stays hidden", () => {
+  render(<Loader label="Loading applications" />);
+  const status = screen.getByRole("status", { name: "Loading applications" });
   expect(status.firstElementChild).toHaveAttribute("aria-hidden", "true");
   expect(status.firstElementChild).toHaveClass("zai-loader-dots");
 });
