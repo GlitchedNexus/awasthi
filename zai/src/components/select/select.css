@@ -1,14 +1,5 @@
-.zai-select-trigger {
-  @apply box-border w-full rounded-zai-control border border-solid border-zai-border bg-zai-surface px-3;
-  min-block-size: calc(var(--zai-space) * 10);
-}
-
 .zai-select-trigger[data-placeholder] {
   @apply text-zai-text-muted opacity-100;
-}
-
-.zai-select-trigger[aria-invalid="true"] {
-  @apply border-zai-danger;
 }
 
 .zai-select-indicator::before {
@@ -47,11 +38,11 @@
 }
 
 .zai-select-item {
-  @apply relative flex cursor-default items-center rounded-zai-control py-1.5 ps-7 pe-2;
+  @apply relative flex cursor-default items-center rounded-zai-control py-2 ps-7 pe-2;
 }
 
 .zai-select-item[data-highlighted] {
-  @apply bg-zai-surface-raised;
+  @apply bg-zai-action text-zai-on-action;
 }
 
 .zai-select-item[data-disabled] {

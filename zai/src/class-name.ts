@@ -1,3 +1,8 @@
+export function withClassName(base: string, custom?: string): string;
+export function withClassName<State>(
+  base: string,
+  custom?: string | ((state: State) => string | undefined),
+): string | ((state: State) => string);
 export function withClassName<State>(
   base: string,
   custom?: string | ((state: State) => string | undefined),

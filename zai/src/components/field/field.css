@@ -1,10 +1,10 @@
 .zai-field {
   @apply grid;
-  gap: calc(var(--zai-space) * 1.5);
+  gap: calc(var(--zai-space) * 2);
 }
 
 .zai-field-label {
-  @apply font-medium;
+  @apply font-zai-medium text-zai-xs uppercase;
 }
 
 .zai-field-description {

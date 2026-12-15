@@ -46,7 +46,7 @@ export function SelectContent({
 export function SelectItem({ children, className, ...props }: ComponentProps<typeof Select.Item>) {
   return (
     <Select.Item {...props} className={withClassName("zai-select-item", className)}>
-      <Select.ItemIndicator className="zai-select-indicator" />
+      <Select.ItemIndicator className="zai-select-indicator">{null}</Select.ItemIndicator>
       <Select.ItemText>{children}</Select.ItemText>
     </Select.Item>
   );

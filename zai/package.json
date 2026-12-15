@@ -5,6 +5,7 @@
   "files": [
     "dist",
     "src/styles/css.d.ts",
+    "src/styles/fonts.css",
     "src/styles/tailwind.css"
   ],
   "type": "module",
@@ -15,6 +16,10 @@
     ".": {
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
+    },
+    "./fonts.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./src/styles/fonts.css"
     },
     "./styles.css": {
       "types": "./src/styles/css.d.ts",
@@ -35,7 +40,9 @@
     "build:storybook": "storybook build"
   },
   "dependencies": {
-    "@base-ui/react": "^1.0.0"
+    "@base-ui/react": "^1.0.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "11.0.5",

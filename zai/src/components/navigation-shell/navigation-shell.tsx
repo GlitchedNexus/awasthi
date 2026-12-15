@@ -1,0 +1,132 @@
+import { Fragment, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { BaseLayout } from "../base-layout/base-layout";
+import { TabsRoot, TabsList, TabsTab, TabsPanel } from "../tabs/tabs";
+
+export type NavigationTab = { id: string; label: string; pageLayout: ReactNode };
+export type NavigationPage = {
+  id: string;
+  label: string;
+  pageLayout?: ReactNode;
+  tabs?: readonly NavigationTab[];
+};
+
+export type NavigationShellProps = {
+  logo: ReactNode;
+  pages: readonly NavigationPage[];
+  defaultOpen?: boolean;
+  pageId?: string;
+  tabId?: string;
+  onPageChange?: (pageId: string) => void;
+  onTabChange?: (tabId: string) => void;
+};
+
+export function NavigationShell({
+  logo,
+  pages,
+  defaultOpen = false,
+  pageId,
+  tabId,
+  onPageChange,
+  onTabChange,
+}: NavigationShellProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [selectedPage, setSelectedPage] = useState<string>();
+  const [selection, setSelection] = useState<{ page: string; tab: string }>();
+  const sidebarId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const page = pages.find((item) => item.id === (pageId ?? selectedPage)) ?? pages[0];
+  const tabs = page?.tabs ?? [];
+  const selectedTab =
+    tabId ?? (selection && selection.page === page?.id ? selection.tab : undefined);
+  const activeTab = tabs.find((tab) => tab.id === selectedTab) ?? tabs[0];
+
+  function close() {
+    setOpen(false);
+    toggle.current?.focus();
+  }
+
+  function selectPage(id: string) {
+    if (id !== page?.id) {
+      setSelectedPage(id);
+      setSelection(undefined);
+      onPageChange?.(id);
+    }
+    if (window.matchMedia?.("(max-width: 48rem)").matches) close();
+  }
+
+  return (
+    <TabsRoot
+      className="zai-shell"
+      value={activeTab?.id ?? null}
+      onValueChange={(value) => {
+        if (page && typeof value === "string") {
+          setSelection({ page: page.id, tab: value });
+          onTabChange?.(value);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape" && !event.defaultPrevented) close();
+      }}
+    >
+      <BaseLayout
+        sidebarId={sidebarId}
+        sidebarOpen={open}
+        header={
+          <>
+            <div className="zai-shell-brand">
+              <button
+                type="button"
+                ref={toggle}
+                className="zai-shell-toggle"
+                aria-label={open ? "Close navigation" : "Open navigation"}
+                aria-expanded={open}
+                aria-controls={sidebarId}
+                onClick={() => setOpen(!open)}
+              >
+                <span aria-hidden="true" />
+              </button>
+              <div className="zai-shell-logo">{logo}</div>
+            </div>
+            {activeTab && (
+              <TabsList key={page?.id} aria-label={page?.label} activateOnFocus>
+                {tabs.map((tab) => (
+                  <TabsTab key={tab.id} value={tab.id}>
+                    {tab.label}
+                  </TabsTab>
+                ))}
+              </TabsList>
+            )}
+          </>
+        }
+        sidebar={
+          <nav aria-label="Main" className="zai-shell-nav">
+            {pages.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={item.id === page?.id ? "page" : undefined}
+                onClick={() => selectPage(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        }
+        pageLayout={
+          activeTab ? (
+            <Fragment key={page?.id}>
+              {tabs.map((tab) => (
+                <TabsPanel key={tab.id} value={tab.id}>
+                  {tab.pageLayout}
+                </TabsPanel>
+              ))}
+            </Fragment>
+          ) : (
+            <div key={page?.id}>{page?.pageLayout}</div>
+          )
+        }
+      />
+    </TabsRoot>
+  );
+}

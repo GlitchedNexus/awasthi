@@ -21,7 +21,10 @@ function Theme({ children, theme }: { children: ReactNode; theme: unknown }) {
 
 const preview: Preview = {
   tags: ["autodocs"],
-  parameters: { a11y: { test: "error" } },
+  parameters: {
+    options: { storySort: { order: ["Foundations", "Components"] } },
+    a11y: { test: "error" },
+  },
   globalTypes: {
     theme: {
       description: "Color scheme",

@@ -1,0 +1,79 @@
+.zai-shell-brand {
+  @apply flex min-w-0 items-center gap-2;
+}
+.zai-shell-logo {
+  @apply flex min-w-0 items-center border-0 border-s border-solid border-zai-divider ps-3 font-zai-medium tracking-zai-display uppercase;
+  font-size: var(--zai-text-lg);
+  line-height: var(--zai-leading-display);
+  overflow-wrap: anywhere;
+}
+.zai-shell-toggle,
+.zai-shell-nav button {
+  @apply cursor-pointer border-0 bg-transparent text-zai-text;
+  font: inherit;
+}
+.zai-shell-toggle {
+  @apply grid size-9 shrink-0 place-items-center p-0;
+}
+.zai-shell-toggle span {
+  inline-size: 1.375rem;
+  block-size: 2px;
+  background: currentColor;
+  box-shadow:
+    0 -6px currentColor,
+    0 6px currentColor;
+}
+.zai-shell-toggle:hover,
+.zai-shell-nav button:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.zai-shell-nav {
+  @apply grid gap-1 p-2 text-zai-sm;
+}
+.zai-shell-nav button {
+  @apply px-3 py-2 text-start font-zai-medium tracking-tight uppercase;
+  overflow-wrap: anywhere;
+}
+.zai-shell-nav button[aria-current] {
+  @apply bg-zai-action text-zai-on-action;
+}
+.zai-shell-toggle:focus-visible,
+.zai-shell-nav button:focus-visible {
+  outline: 2px solid var(--zai-color-focus);
+  outline-offset: 2px;
+}
+.zai-shell .zai-layout-header > .zai-tabs-list {
+  @apply ms-auto min-w-0 justify-end gap-1;
+  overflow-wrap: anywhere;
+}
+.zai-shell .zai-layout-header .zai-tabs-tab {
+  @apply border-0 border-b-2 border-solid border-transparent bg-transparent px-3 py-2 text-zai-text-muted;
+}
+.zai-shell .zai-layout-header .zai-tabs-tab[data-active] {
+  @apply border-zai-text text-zai-text;
+}
+.zai-shell .zai-layout-header .zai-tabs-tab:hover:not([data-active], [data-disabled]) {
+  @apply bg-zai-surface-raised text-zai-text;
+  box-shadow: none;
+}
+.zai-shell .zai-layout-page > .zai-tabs-panel {
+  @apply m-0;
+  font: inherit;
+  min-block-size: 100%;
+}
+
+@media (max-width: 48rem), (pointer: coarse) {
+  .zai-shell-toggle {
+    @apply size-11;
+  }
+  .zai-shell-nav button,
+  .zai-shell .zai-layout-header .zai-tabs-tab {
+    @apply min-h-11;
+  }
+}
+
+@media (max-width: 48rem) {
+  .zai-shell .zai-layout[data-open="true"] .zai-layout-header > .zai-tabs-list {
+    visibility: hidden;
+  }
+}

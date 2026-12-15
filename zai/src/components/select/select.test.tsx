@@ -38,8 +38,33 @@ test("select allows keyboard selection and submits the selected value", async ()
   expect(await screen.findByRole("listbox")).toBeVisible();
   await user.keyboard("{Home}{Enter}");
 
-  expect(trigger).toHaveTextContent("Daily");
+  expect(trigger).toHaveTextContent(/^Daily$/);
   expect(screen.getByRole("form", { name: "Preferences" })).toHaveFormValues({
     frequency: "daily",
   });
+});
+
+test("the selected option keeps the checkmark out of its label text", async () => {
+  const user = userEvent.setup();
+  render(
+    <FieldRoot>
+      <FieldLabel>Language</FieldLabel>
+      <SelectRoot items={{ en: "English", fr: "French" }}>
+        <SelectTrigger placeholder="Choose a language" />
+        <SelectContent>
+          <SelectItem value="en">English</SelectItem>
+          <SelectItem value="fr">French</SelectItem>
+        </SelectContent>
+      </SelectRoot>
+    </FieldRoot>,
+  );
+
+  const trigger = screen.getByRole("combobox", { name: /Language/ });
+  await user.click(trigger);
+  await user.click(await screen.findByRole("option", { name: "French" }));
+  expect(trigger).toHaveTextContent(/^French$/);
+
+  await user.click(trigger);
+  const selected = await screen.findByRole("option", { name: "French", selected: true });
+  expect(selected).toHaveTextContent(/^French$/);
 });

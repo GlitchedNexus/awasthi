@@ -16,5 +16,5 @@
 }
 
 .zai-dialog-title {
-  @apply m-0 text-zai-lg font-semibold;
+  @apply m-0 text-zai-lg font-zai-medium;
 }

@@ -12,7 +12,7 @@ pnpm storybook
 pnpm verify
 ```
 
-Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and system modes. The initial catalog includes Button, Checkbox, Field and Input, Select, Dialog, and Tabs.
+Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and system modes. Open **Components → Navigation Shell → Expanded** for a workspace with a sortable table, row selection, and searchable commands.
 
 Each component has a folder under `src/components/` for its implementation, styles, and any tests or stories that cover it. The Field examples and tests also cover Input.
 
@@ -54,6 +54,39 @@ export function ProfileForm() {
 
 For a self-contained artifact, run `pnpm build` and then `pnpm pack` in `zai/`. Apps can install the resulting `.tgz` through their package manager and use their own React and React DOM 19 installations.
 
+## Form controls
+
+Use `FieldRoot` and `FieldLabel` for each text control. `Textarea` accepts native textarea props, including `rows`, `maxLength` and a ref to the textarea. Like `Input`, it supports `onValueChange` and field validation. Pair errors with `FieldError` so the message is available to screen readers.
+
+Use `Switch` for an on/off setting and `RadioGroup` for mutually exclusive choices. Give the group a visible label via `aria-labelledby` or an accessible name via `aria-label`. Give every switch and radio its own label. Use unique IDs when a form appears more than once. Set `name` on the group and provide a distinct `value` for each radio.
+
+```tsx
+import { FieldLabel, FieldRoot, Radio, RadioGroup, Switch, Textarea } from "zai";
+
+export function ProjectSettings() {
+  return (
+    <>
+      <FieldRoot>
+        <FieldLabel>Summary</FieldLabel>
+        <Textarea name="summary" rows={3} />
+      </FieldRoot>
+      <label htmlFor="sync">
+        <Switch id="sync" name="sync" /> Sync automatically
+      </label>
+      <span id="visibility">Project visibility</span>
+      <RadioGroup aria-labelledby="visibility" name="visibility" defaultValue="private">
+        <label htmlFor="private">
+          <Radio id="private" value="private" /> Private
+        </label>
+        <label htmlFor="team">
+          <Radio id="team" value="team" /> Team members
+        </label>
+      </RadioGroup>
+    </>
+  );
+}
+```
+
 ## Theme
 
 [`src/styles/tokens.css`](src/styles/tokens.css) holds the shared identity. Each color defines its light value first and dark value second. Edit values here to update every app. The same file holds the typography, spacing, corner radii, elevation, and overlay levels. [`src/styles/tailwind.css`](src/styles/tailwind.css) maps these tokens to Tailwind utility names.
@@ -68,3 +101,157 @@ Apps using Tailwind v4 can add this to their Tailwind input CSS and keep the usu
 ```
 
 This adds utilities such as `bg-zai-surface`, `text-zai-text`, `border-zai-border`, and `rounded-zai-control`. Apps that need a theme adjustment can override a `--zai-*` variable in app CSS loaded after `zai/styles.css`.
+
+## Design guide
+
+Open **Foundations → Design guide → Overview** in Storybook. Switch between light, dark and system in the toolbar.
+
+1. **Colour.** Use the surface and text tokens for working areas. Use berry, ultramarine and jade for expressive areas. Keep dense work areas neutral. Pair danger colours with a descriptive label or error message.
+2. **Type.** Import `zai/fonts.css` alongside `zai/styles.css` to load self-hosted Geist and Geist Mono. Use 14px for controls, 16px for body copy and 18px for dialog titles at the default root size. Use mono for identifiers, timestamps, counts and statuses. Page titles scale from 32px to 40px. Use Light (300) for body text, Regular (400) for inputs, table values and metadata, and Medium (500) for headings, navigation, buttons and labels. The matching utilities are `font-zai-light`, `font-zai-regular` and `font-zai-medium`. The Tailwind alias is `font-zai-mono`.
+3. **Geometry.** Use 4px, 8px, 12px and 16px spacing for compact layouts. Use `--zai-color-divider` for structural rules and `--zai-color-border` for control boundaries. Use 32px controls for compact toolbars, 40px by default and 48px for large actions. Use square corners across controls and panels, with underlined fields and softly elevated overlays. Set display headings in tightly spaced uppercase and keep body text in sentence case.
+4. **Interaction.** Input, Textarea and Select indicate focus with a thicker underline. Buttons, tabs, checkboxes, radios and switches use an offset keyboard focus ring. Pair invalid fields with FieldError. Use short colour transitions and respect the system motion preference.
+5. **Loading.** Loader uses a grid of dots for indeterminate work. Give it a task-specific accessible label. Use a progress bar when the completion fraction is known. Under reduced motion the dots stay static.
+
+```tsx
+import { Loader } from "zai";
+
+<Loader label="Loading workspace" />;
+```
+
+## Navigation
+
+Use `NavigationShell` for a full-height app with a hamburger menu, logo and page-specific header tabs. Give every page a unique ID and every tab a unique ID within its page. Pass a React element as `pageLayout` on a standalone page or on each tab.
+
+```tsx
+import { NavigationShell } from "zai";
+
+export function Workspace() {
+  return (
+    <NavigationShell
+      logo="ZAI"
+      pages={[
+        {
+          id: "projects",
+          label: "Projects",
+          tabs: [
+            { id: "active", label: "Active", pageLayout: <ActiveProjects /> },
+            { id: "archive", label: "Archive", pageLayout: <Archive /> },
+          ],
+        },
+        { id: "settings", label: "Settings", pageLayout: <Settings /> },
+      ]}
+    />
+  );
+}
+```
+
+Page `h1` elements in `NavigationShell` and `BaseLayout` use the design guide’s responsive uppercase heading style. Use `zai-display` for the same treatment elsewhere, `zai-description` for muted supporting copy and `zai-metadata` for compact monospace details.
+
+The shell starts with the first page and tab selected. Set `defaultOpen` to start expanded. The sidebar shifts desktop content and covers the page on screens up to 48rem, where selecting a page closes the menu. Escape closes it and restores focus to the toggle. The slide respects reduced motion.
+
+To connect a router, supply `pageId` and `tabId` from the route and update the route through `onPageChange` and `onTabChange`. Clear the tab ID when switching pages. The app owns URL and history management.
+
+For custom navigation, use `BaseLayout` directly with `header`, `pageLayout` and an optional `sidebar`. Control it with `sidebarOpen` and use `sidebarId` to associate your toggle. The layout supplies the header and main landmarks. Give the app root zero outer margin for an edge-to-edge layout.
+
+## Workspace components
+
+Use one `PageHeader` per page. It renders an `h1` and accepts a description, actions and breadcrumb content. Supply links and an `aria-current="page"` label inside the built-in breadcrumb navigation. Keep routing in the app. Give every action a visible label or an accessible name.
+
+```tsx
+import { Badge, Button, CommandMenu, DataTable, EmptyState, PageHeader } from "zai";
+import { useState } from "react";
+
+type Project = { id: string; name: string; complete: boolean };
+
+export function Projects({ rows, create }: { rows: Project[]; create: () => void }) {
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  return (
+    <>
+      <PageHeader
+        title="Projects"
+        description={<span className="zai-metadata">{selectedIds.length} selected</span>}
+        actions={
+          <CommandMenu
+            commands={[
+              { id: "create", label: "New project", onSelect: create },
+              {
+                id: "clear",
+                label: "Clear selection",
+                disabled: !selectedIds.length,
+                onSelect: () => setSelectedIds([]),
+              },
+            ]}
+          />
+        }
+      />
+      <DataTable
+        caption="Projects"
+        rows={rows}
+        getRowId={(row) => row.id}
+        selection={{ selectedIds, onChange: setSelectedIds, getRowLabel: (row) => row.name }}
+        columns={[
+          {
+            id: "project",
+            header: "Project",
+            cell: (row) => row.name,
+            compare: (a, b) => a.name.localeCompare(b.name),
+          },
+          {
+            id: "status",
+            header: "Status",
+            cell: (row) =>
+              row.complete ? <Badge tone="success">Complete</Badge> : <Badge>Active</Badge>,
+          },
+          { id: "id", header: "ID", cell: (row) => row.id, metadata: true },
+        ]}
+        empty={
+          <EmptyState
+            title="No projects yet"
+            actions={<Button onClick={create}>New project</Button>}
+          />
+        }
+      />
+    </>
+  );
+}
+```
+
+- **DataTable** uses a visually hidden caption for its accessible name. Supply stable, unique row and column IDs. A column with `compare` cycles through ascending, descending and original order. Omit `selection` for a read-only table. For selectable rows, supply a distinct `getRowLabel` for each checkbox. Select all affects only the supplied rows and skips rows marked by `selection.isDisabled`. The app owns filtering, pagination and selection state.
+- **CommandMenu** opens with its trigger, ⌘K or Ctrl+K. Type to filter, use the arrow keys to highlight an item and press Enter to run it. Escape dismisses the dialog. Give each command a unique ID and descriptive label. Use `shortcut={false}` for additional menus or when the app handles the shortcut.
+- **Badge** uses short text with a neutral, info, success or danger tone. Always include the status in words.
+- **EmptyState** renders an `h2` with optional `description` and `actions`. Explain why the view is empty and offer a useful next action when available.
+
+## Progress, copying and notifications
+
+Open **Components → Progress → Report Export** in Storybook for a simulated export that uses all four components. The demo runs locally and uses an example URL.
+
+- **Progress** displays a segmented bar and a formatted percentage. Supply a task-specific `label` and a numeric `value` from 0 to 100, or set `min` and `max` for a different range. Pass `value={null}` while the total is unknown. The indeterminate segment stays still with reduced motion.
+- **Tooltip** adds a short, noninteractive description on focus or hover. Wrap one focusable element that forwards its ref and event props. Keep an accessible name on the trigger itself. Escape hides the hint. Use `TooltipProvider` to coordinate delays across nearby triggers.
+- **CopyButton** copies its `text` on activation and announces success or failure. The browser must allow clipboard writes. Keep the value visible for manual copying in restricted contexts.
+- **ToastProvider** renders notifications for its descendants. Mount one near the app root and call `useToastManager()` in a child. Give each notification a concise `title`. Use `timeout: 0` for persistent messages and `actionProps` for an optional action such as Undo. F6 focuses notifications, Tab reaches a toast and Escape dismisses the focused toast. Keep critical errors visible alongside the affected control.
+
+```tsx
+import { Button, CopyButton, Progress, ToastProvider, Tooltip, useToastManager } from "zai";
+
+function Report() {
+  const { add } = useToastManager();
+  return (
+    <>
+      <Progress label="Project report" value={100} />
+      <code>RPT-042</code>
+      <Tooltip content="Copy the report ID to your clipboard">
+        <CopyButton label="Copy ID" text="RPT-042" />
+      </Tooltip>
+      <Button onClick={() => add({ title: "Report ready", type: "success" })}>Show status</Button>
+    </>
+  );
+}
+
+export function Reports() {
+  return (
+    <ToastProvider>
+      <Report />
+    </ToastProvider>
+  );
+}
+```

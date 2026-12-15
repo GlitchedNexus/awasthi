@@ -1,0 +1,21 @@
+.zai-radio-group {
+  @apply grid gap-2;
+}
+.zai-radio-group label {
+  @apply inline-flex items-center gap-2;
+}
+.zai-radio {
+  @apply box-border inline-grid shrink-0 cursor-pointer place-items-center rounded-full border border-solid border-zai-border bg-zai-surface p-0 align-middle;
+}
+.zai-radio[data-checked] {
+  border-color: var(--zai-color-action);
+}
+.zai-radio-indicator {
+  @apply size-2.5 rounded-full bg-zai-action;
+}
+@media (forced-colors: active) {
+  .zai-radio-indicator {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}

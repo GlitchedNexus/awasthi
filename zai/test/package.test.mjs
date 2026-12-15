@@ -1,7 +1,28 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { Button, Checkbox, DialogRoot, Input, SelectRoot, TabsRoot } from "zai";
+import {
+  Badge,
+  CommandMenu,
+  DataTable,
+  EmptyState,
+  PageHeader,
+  Button,
+  Progress,
+  CopyButton,
+  ToastProvider,
+  Tooltip,
+  Checkbox,
+  DialogRoot,
+  Input,
+  Textarea,
+  RadioGroup,
+  Radio,
+  Switch,
+  NavigationShell,
+  SelectRoot,
+  TabsRoot,
+} from "zai";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 
@@ -16,6 +37,13 @@ await test("the public component entry keeps its client boundary and renders on 
       createElement(Button, null, "Save"),
       createElement(Input, { "aria-label": "Email", type: "email" }),
       createElement(Checkbox, { "aria-label": "Updates" }),
+      createElement(Textarea, { "aria-label": "Summary", rows: 4 }),
+      createElement(Switch, { "aria-label": "Sync" }),
+      createElement(
+        RadioGroup,
+        { "aria-label": "Visibility" },
+        createElement(Radio, { value: "private", "aria-label": "Private" }),
+      ),
       createElement(DialogRoot, null),
       createElement(SelectRoot, null),
       createElement(TabsRoot, null),
@@ -24,14 +52,106 @@ await test("the public component entry keeps its client boundary and renders on 
   assert.match(html, /class="zai-button"/);
   assert.match(html, /class="zai-input"/);
   assert.match(html, /class="zai-checkbox"/);
+  assert.match(html, /<textarea[^>]*rows="4"/);
+  assert.match(html, /role="switch"/);
+  assert.match(html, /role="radiogroup"/);
+  assert.match(html, /role="radio"/);
 });
 
 await test("the CSS export includes compiled component styles and central tokens", () => {
   const css = readFileSync(new URL(import.meta.resolve("zai/styles.css")), "utf8");
   assert.match(css, /\.zai-dialog\b/);
+  for (const selector of [
+    "zai-textarea",
+    "zai-switch",
+    "zai-radio-group",
+    "zai-radio-indicator",
+    "zai-progress",
+    "zai-copy-icon",
+    "zai-toast",
+    "zai-tooltip",
+    "zai-badge",
+    "zai-page-header",
+    "zai-empty-state",
+    "zai-command-menu",
+    "zai-table",
+  ]) {
+    assert.ok(css.includes(`.${selector}`));
+  }
+  assert.match(css, /--zai-color-divider:/);
   assert.match(css, /--zai-color-action:/);
+  assert.match(css, /--zai-text-display:/);
+  assert.match(css, /\.zai-display\b/);
+  assert.match(css, /\.zai-metadata\b/);
+  assert.match(css, /\.zai-description\b/);
   assert.doesNotMatch(css, /@(?:apply|theme|reference)\b/);
 
   const theme = readFileSync(new URL(import.meta.resolve("zai/tailwind.css")), "utf8");
+  for (const [name, weight] of Object.entries({ light: 300, regular: 400, medium: 500 })) {
+    assert.ok(css.includes(`--zai-weight-${name}:${weight}`));
+    assert.ok(css.includes(`font-weight:var(--zai-weight-${name})`));
+    assert.ok(theme.includes(`--font-weight-zai-${name}: var(--zai-weight-${name})`));
+  }
   assert.match(theme, /--color-zai-action:\s*var\(--zai-color-action\)/);
+});
+
+await test("the shell server-renders the selected page and header tabs", () => {
+  const html = renderToString(
+    createElement(NavigationShell, {
+      logo: "Zai",
+      pages: [
+        {
+          id: "home",
+          label: "Home",
+          tabs: [{ id: "overview", label: "Overview", pageLayout: "Workspace activity" }],
+        },
+      ],
+    }),
+  );
+  assert.match(html, /role="tablist"/);
+  assert.match(html, /Workspace activity/);
+  assert.match(html, /aria-expanded="false"/);
+});
+
+await test("the workspace components render from the package without browser globals", () => {
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(PageHeader, {
+        title: "Projects",
+        actions: createElement(CommandMenu, { commands: [] }),
+      }),
+      createElement(Badge, null, "Queued"),
+      createElement(DataTable, {
+        caption: "Build history",
+        rows: [],
+        columns: [{ id: "id", header: "ID", cell: (row) => row }],
+        getRowId: (row) => row,
+        empty: createElement(EmptyState, { title: "No builds yet" }),
+      }),
+    ),
+  );
+  for (const label of ["Projects", "Commands", "Queued", "Build history", "No builds yet"]) {
+    assert.ok(html.includes(label));
+  }
+});
+
+await test("feedback components render on the server without clipboard or portal access", () => {
+  const html = renderToString(
+    createElement(
+      ToastProvider,
+      null,
+      createElement(Progress, { value: 65, label: "Exporting", locale: "en" }),
+      createElement(
+        Tooltip,
+        { content: "Copy report link" },
+        createElement(CopyButton, { text: "Atlas" }),
+      ),
+    ),
+  );
+  assert.match(html, /role="progressbar"/);
+  assert.match(html, /65%/);
+  assert.match(html, /data-copy-state="idle"/);
+  assert.match(html, /aria-describedby=/);
 });

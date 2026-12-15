@@ -1,12 +1,3 @@
-.zai-input {
-  @apply box-border w-full rounded-zai-control border border-solid border-zai-border bg-zai-surface px-3;
-  min-block-size: calc(var(--zai-space) * 10);
-}
-
 .zai-input::placeholder {
   @apply text-zai-text-muted opacity-100;
-}
-
-.zai-input[aria-invalid="true"] {
-  @apply border-zai-danger;
 }

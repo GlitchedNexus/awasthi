@@ -1,7 +1,5 @@
 .zai-checkbox {
   @apply box-border inline-grid shrink-0 cursor-pointer place-items-center rounded-zai-control border border-solid border-zai-border bg-zai-surface p-0 align-middle;
-  inline-size: calc(var(--zai-space) * 6);
-  block-size: calc(var(--zai-space) * 6);
 }
 
 .zai-checkbox:is([data-checked], [data-indeterminate]) {
@@ -10,12 +8,12 @@
 
 .zai-checkbox-indicator[data-indeterminate]::before {
   @apply block border-0 border-t-2 border-solid border-current;
-  inline-size: 0.625rem;
+  inline-size: calc(var(--zai-space) * 2);
   content: "";
 }
 
 .zai-checkbox-indicator[data-checked]:not([data-indeterminate])::before {
-  @apply block rotate-45 border-0 border-r-2 border-b-2 border-solid border-current;
+  @apply block box-border -translate-y-px rotate-45 border-0 border-r-2 border-b-2 border-solid border-current;
   inline-size: 0.375rem;
   block-size: 0.625rem;
   content: "";

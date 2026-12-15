@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
+import { Textarea } from "../textarea/textarea";
+import { SelectRoot, SelectTrigger, SelectContent, SelectItem } from "../select/select";
 import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "./field";
 import { Input } from "../input/input";
 
@@ -27,4 +30,48 @@ export const Invalid: Story = {
       <FieldError match>Enter a valid email address.</FieldError>
     </FieldRoot>
   ),
+};
+
+export const KeyboardFocus: Story = {
+  tags: ["!autodocs"],
+  render: () => (
+    <div className="zai-story-preview">
+      <FieldRoot>
+        <FieldLabel>Project name</FieldLabel>
+        <Input defaultValue="Atlas" />
+      </FieldRoot>
+      <FieldRoot>
+        <FieldLabel>Summary</FieldLabel>
+        <Textarea />
+      </FieldRoot>
+      <FieldRoot>
+        <FieldLabel>Visibility</FieldLabel>
+        <SelectRoot defaultValue="Private">
+          <SelectTrigger />
+          <SelectContent>
+            <SelectItem value="Private">Private</SelectItem>
+            <SelectItem value="Team">Team</SelectItem>
+          </SelectContent>
+        </SelectRoot>
+      </FieldRoot>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const fields = [
+      canvas.getByRole("textbox", { name: "Project name" }),
+      canvas.getByRole("textbox", { name: "Summary" }),
+      canvas.getByRole("combobox", { name: /Visibility/ }),
+    ];
+    for (const field of fields) {
+      await userEvent.tab();
+      await expect(field).toHaveFocus();
+      const style = getComputedStyle(field);
+      await expect(style.outlineStyle).toBe("none");
+      if (window.matchMedia("(forced-colors: active)").matches) {
+        await expect(style.borderBottomWidth).toBe("3px");
+      } else {
+        await expect(style.boxShadow).toContain("inset");
+      }
+    }
+  },
 };
