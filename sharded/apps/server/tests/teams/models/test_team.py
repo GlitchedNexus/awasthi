@@ -1,5 +1,7 @@
 """Tests for teams/models/team.py."""
 
+from collections.abc import Callable
+
 import pytest
 from django.contrib.auth.models import Permission
 from django.db import IntegrityError
@@ -140,3 +142,64 @@ def test_superuser_can_manage_any_team() -> None:
     superuser = UserFactory.create(is_superuser=True)
 
     assert TeamFactory.create().can_be_managed_by(superuser) is True
+
+
+# --- Team.objects.with_can_manage() ---------------------------------------
+
+
+def _maintainer() -> tuple[Team, User]:
+    membership = TeamMembershipFactory.create(role=TeamRole.MAINTAINER)
+    return membership.team, membership.user
+
+
+def _member() -> tuple[Team, User]:
+    membership = TeamMembershipFactory.create(role=TeamRole.MEMBER)
+    return membership.team, membership.user
+
+
+def _member_beside_a_maintainer() -> tuple[Team, User]:
+    team = TeamMembershipFactory.create(role=TeamRole.MAINTAINER).team
+    return team, TeamMembershipFactory.create(team=team, role=TeamRole.MEMBER).user
+
+
+def _inactive_maintainer() -> tuple[Team, User]:
+    membership = TeamMembershipFactory.create(role=TeamRole.MAINTAINER, user__is_active=False)
+    return membership.team, membership.user
+
+
+def _maintainer_elsewhere() -> tuple[Team, User]:
+    return TeamFactory.create(), TeamMembershipFactory.create(role=TeamRole.MAINTAINER).user
+
+
+def _org_admin() -> tuple[Team, User]:
+    return TeamFactory.create(), _with_manage_any_team(UserFactory.create())
+
+
+def _superuser() -> tuple[Team, User]:
+    return TeamFactory.create(), UserFactory.create(is_superuser=True)
+
+
+@pytest.mark.parametrize(
+    ("given", "can_manage"),
+    [
+        (_maintainer, True),
+        (_member, False),
+        (_member_beside_a_maintainer, False),
+        (_inactive_maintainer, False),
+        (_maintainer_elsewhere, False),
+        (_org_admin, True),
+        (_superuser, True),
+    ],
+)
+def test_with_can_manage_agrees_with_can_be_managed_by(
+    given: Callable[[], tuple[Team, User]], can_manage: bool
+) -> None:
+    team, user = given()
+
+    # The stubs can't see an annotation made inside a queryset method.
+    annotated = Team.objects.with_can_manage(user).values_list(
+        "can_manage",  # type: ignore[misc]  # see above
+        flat=True,
+    )
+
+    assert (annotated.get(pk=team.pk), team.can_be_managed_by(user)) == (can_manage, can_manage)

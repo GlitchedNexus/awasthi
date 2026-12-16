@@ -109,7 +109,7 @@ apps/server/
     admin.py
     migrations/
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
-    models/  services/  admin.py  migrations/
+    models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/teams/
   registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
     models/  services/  admin.py  migrations/
   approvals/              # ApprovalDecision: reviewers' decisions, the only way to approve
@@ -379,6 +379,29 @@ update that changes a recorded field, and every delete.
   without a serializer, or an action whose input and output serializers
   differ), describe it with `@extend_schema`. Run `make schema` to check for
   warnings.
+- **Natural keys in URLs** where a resource has one: `/teams/<slug>/`. Things
+  that only exist inside another resource nest under it, by id:
+  `/teams/<slug>/members/<id>/` (an id from another team is a 404 there).
+- **Who is asking**: `users.views.signed_in_user(request)` gives the request's
+  `User`, typed, for passing to services.
+- **Say what the user may do.** Output serializers carry a read-only `can`
+  object (`"can": {"manage": true}` on a team), so clients don't re-implement
+  the rules. It only guides clients: services still check every request.
+- **No query per row.** Lists annotate what they need in one query (e.g.
+  `Team.objects.with_can_manage(user)`, which mirrors `Team.can_be_managed_by`
+  and is tested against it) and `select_related` what they show. Each list's
+  feature tests pin its query count with `django_assert_num_queries` for one
+  and several rows.
+- **List filters** are query parameters validated by a
+  `<Resource>FilterSerializer` (a bad value is a 400 with the field's error),
+  applied in `get_queryset()` and documented with
+  `@extend_schema(parameters=[<Resource>FilterSerializer])`. Free-text search
+  uses DRF's `SearchFilter`. (django-filter isn't used: it has no type
+  information, and its stubs are years behind.)
+- **PATCH is a partial update**, so DRF skips `required`: an input serializer
+  whose field is the whole change checks for it in `validate()` (see
+  `TeamMembershipUpdateSerializer`). There is no `PUT`
+  (`http_method_names`).
 
 ### API authentication
 

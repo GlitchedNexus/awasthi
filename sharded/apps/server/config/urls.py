@@ -8,6 +8,7 @@ from oauth2_provider import urls as oauth2_urls
 # Reverse its URLs as "v1:<app>:<name>".
 api_v1: list[URLPattern | URLResolver] = [
     path("users/", include("users.urls")),
+    path("teams/", include("teams.urls")),
 ]
 
 # The OAuth authorization server. Only what clients need: no device flow, no

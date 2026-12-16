@@ -5,6 +5,14 @@ from rest_framework import serializers
 from users.models import User
 
 
+class UserSerializer(serializers.ModelSerializer[User]):
+    """A user as others see them: enough to recognise and pick them, no contact details."""
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "first_name", "last_name", "is_active"]
+
+
 class CurrentUserSerializer(serializers.ModelSerializer[User]):
     """The signed-in user, their roles, and what the request's token allows.
 

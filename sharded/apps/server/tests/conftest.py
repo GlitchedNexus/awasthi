@@ -7,6 +7,7 @@ Unit tests mirror the source tree: ``<app>/<path>/<module>.py`` is tested in
 """
 
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,11 @@ from users.models import User
 TokenClient = Callable[[str], APIClient]
 
 FEATURES_DIR = Path(__file__).parent / "features"
+
+
+def api_datetime(value: datetime) -> str:
+    """``value`` as the API writes it (ISO 8601, UTC as "Z"), to compare response bodies."""
+    return value.isoformat().replace("+00:00", "Z")
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
