@@ -3,8 +3,8 @@
 Command-line agents (MCP clients such as Claude Code) can't receive a code at
 an https address: they listen on a loopback port for the moment of sign-in
 (RFC 8252 section 7.3). So plain http is allowed as a redirect URI scheme,
-and this validator limits it to loopback hosts, where the code never leaves
-the user's machine. Every other redirect must be https. Registration
+and this validator limits it to the loopback addresses (127.0.0.1, ::1),
+where the code never leaves the user's machine. Every other redirect must be https. Registration
 (the admin, CIMD documents) accepts any http URI; this is where it's refused.
 """
 
@@ -13,9 +13,9 @@ from urllib.parse import urlsplit
 
 from oauth2_provider.oauth2_validators import OAuth2Validator as BaseOAuth2Validator
 
-# "localhost" is less safe than the IP literals (RFC 8252 section 8.3: it could
-# resolve elsewhere), but native clients commonly register it.
-LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+# The loopback IP literals only. Not "localhost": a name can resolve somewhere
+# else on a misconfigured machine (RFC 8252 section 8.3, NOT RECOMMENDED).
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1"})
 
 
 def is_allowed_redirect(uri: str) -> bool:

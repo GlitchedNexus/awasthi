@@ -439,9 +439,10 @@ users' agents over MCP (see "MCP"), which requires OAuth 2.1.
   Applications"). The web app is a *public* client with the *authorization
   code* grant and its exact redirect URIs.
 - **Redirect URIs** must be https, except back to the user's own machine
-  (`127.0.0.1`, `::1`, `localhost`), where plain http is allowed on any port:
+  (`127.0.0.1`, `::1`), where plain http is allowed on any port:
   command-line agents receive the code on a port they pick at sign-in
-  (RFC 8252), and a local web app runs on `http://localhost:5173`. Any other
+  (RFC 8252), and a local web app runs on `http://127.0.0.1:5173`. Not
+  `localhost`: a name can resolve elsewhere (RFC 8252 section 8.3). Any other
   http redirect is refused at sign-in (`core.oauth2_validator`), even if it
   was registered.
 - **Signing in**: the client sends the browser to `/o/authorize/` with S256

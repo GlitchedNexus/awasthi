@@ -201,12 +201,11 @@ OAUTH2_PROVIDER = {
     "REFRESH_TOKEN_REUSE_PROTECTION": True,
     "PKCE_REQUIRED": True,
     # Sign-in codes go to https redirect URIs, or to http ones on the user's
-    # own machine (127.0.0.1, ::1, localhost), where command-line agents
-    # listen on a port they pick at sign-in (RFC 8252). core.oauth2_validator
-    # refuses any other http redirect.
+    # own machine (127.0.0.1 or ::1, never "localhost"), where command-line
+    # agents listen on a port they pick at sign-in (RFC 8252).
+    # core.oauth2_validator refuses any other http redirect.
     "OAUTH2_VALIDATOR_CLASS": "core.oauth2_validator.OAuth2Validator",
     "ALLOWED_REDIRECT_URI_SCHEMES": ["http", "https"],
-    "ALLOW_LOCALHOST_LOOPBACK": True,
     "ALLOWED_SCHEMES": ["https"],
     "OAUTH2_PROTECTED_RESOURCE_NAME": "Sharded API",
     # Agents (MCP clients) register themselves: their client_id is an https URL

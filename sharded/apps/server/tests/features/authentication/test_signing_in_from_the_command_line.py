@@ -44,7 +44,6 @@ def _allow(client: Client, registered: str, redirect_uri: str) -> tuple[int, str
     [
         ("http://127.0.0.1/callback", "http://127.0.0.1:53117/callback"),
         ("http://[::1]/callback", "http://[::1]:53117/callback"),
-        ("http://localhost/callback", "http://localhost:53117/callback"),
     ],
 )
 def test_an_agent_gets_its_code_on_a_port_of_the_users_machine(
@@ -69,6 +68,8 @@ def test_an_agent_gets_its_code_on_a_port_of_the_users_machine(
         # Plain http anywhere but the user's machine: the code could be read on the way.
         ("http://app.example.com/callback", "http://app.example.com/callback"),
         ("http://127.0.0.1.example.com/callback", "http://127.0.0.1.example.com/callback"),
+        # A name, not an address: it could resolve elsewhere.
+        ("http://localhost/callback", "http://localhost/callback"),
         # On the user's machine, but not where the agent registered.
         ("http://127.0.0.1/callback", "http://127.0.0.1:53117/elsewhere"),
     ],

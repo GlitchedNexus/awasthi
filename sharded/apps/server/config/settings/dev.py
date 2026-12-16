@@ -18,8 +18,8 @@ REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] = [
     "rest_framework.authentication.SessionAuthentication",
 ]
 
-# A local web app (http://localhost:5173) may be an OAuth client's origin
-# (redirects to it are allowed everywhere: it's a loopback host).
+# A local web app (http://127.0.0.1:5173) may be an OAuth client's origin
+# (redirects to it are allowed everywhere: it's a loopback address).
 OAUTH2_PROVIDER["ALLOWED_SCHEMES"] = ["http", "https"]
 
 # Lets you approve your own team's applications while developing alone.
