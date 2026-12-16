@@ -4,7 +4,7 @@ from typing import Any
 
 import factory
 from django.utils import timezone
-from oauth2_provider.models import AccessToken, Application, set_token_value
+from oauth2_provider.models import AccessToken, Application, RefreshToken, set_token_value
 
 from users.models import User
 
@@ -51,3 +51,13 @@ def issue_token(
     set_token_value(token, raw)
     token.save()
     return raw
+
+
+def issue_refresh_token(*, user: User, application: Any, revoked: bool = False) -> Any:
+    """Save a refresh token for ``user`` (with no access token) and return it."""
+    token = RefreshToken(
+        user=user, application=application, revoked=timezone.now() if revoked else None
+    )
+    set_token_value(token, secrets.token_urlsafe(32))
+    token.save()
+    return token

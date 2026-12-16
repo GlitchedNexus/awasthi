@@ -98,13 +98,13 @@ apps/server/
       __init__.py         # re-exports every view
       health.py
     urls.py
-  users/                  # custom User model; /api/v1/users/ (me)
+  users/                  # custom User model; /api/v1/users/ (me, me/agents/)
     models/
       __init__.py         # re-exports every model
       user.py
       auth_history.py     # proxies that record history of Django's auth tables (roles, permissions)
-      oauth_history.py    # proxy that records history of registered OAuth clients
-    serializers/  views/  urls.py
+      oauth_history.py    # proxy that records history of registered OAuth clients, and who connected them
+    services/  serializers/  views/  urls.py
     templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
@@ -113,7 +113,7 @@ apps/server/
   registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
     models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/registry/
   approvals/              # ApprovalDecision: reviewers' decisions, the only way to approve
-    models/  services/  admin.py  migrations/
+    models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/approvals/
   tests/                  # unit tests mirror the source tree; feature tests in tests/features/
   compose.yaml            # local Postgres
   pyproject.toml          # dependencies and all tool configuration
@@ -389,7 +389,15 @@ update that changes a recorded field, and every delete.
   says it once (`Application.objects.visible_to(user)`), and every view and
   tool starts from it, so something hidden is a 404 just like something that
   doesn't exist. One leak is accepted: registering a code a hidden draft
-  holds is a 409, because codes are unique.
+  holds is a 409, because codes are unique. Review decisions
+  (`ApprovalDecision.objects.visible_to`) are stricter: only the owning team,
+  reviewers and org admins see them, even on a catalog application, since a
+  review's comments are between the team and its reviewers.
+- **Reviews**: `POST /approvals/decisions/` records a decision through
+  `decide()`, which moves the application on (`write_scope = REVIEW_SCOPE`).
+  `GET /approvals/queue/` is a reviewer's queue: submitted applications,
+  longest waiting first, without their own teams' (`review_queue()`), each with
+  the `outcomes` they may record.
 - **Lifecycle changes are actions**, not field writes: `status` is read-only,
   and `POST /applications/<code>/submit/` (`withdraw`, `decommission`) calls
   the matching service and responds with the application.
@@ -433,6 +441,14 @@ users' agents over MCP, which requires OAuth 2.1.
   reusing an old one revokes the whole family.
 - **Calling the API**: `Authorization: Bearer <token>`, never in the URL. No
   cookies, so no CSRF, and the web app's domain doesn't matter.
+- **Connected apps and agents**: `GET /api/v1/users/me/agents/` lists the
+  clients holding a token that still works for the signed-in user
+  (`OAuthClient.objects.connected_to`), with their scopes; `DELETE
+  .../agents/<id>/` disconnects one (`users.services.disconnect_agent`): its
+  tokens and unused codes are revoked, so its next request gets a 401 and it
+  must ask on the consent page again. Disconnecting is a write, so it needs
+  `registry:write`; an agent with that scope could also disconnect the user's
+  other agents (a token can't yet tell the web app from an agent).
 - **Scopes** limit what a client may do for its user. The user's own
   permissions still apply on top (services check them):
 

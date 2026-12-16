@@ -169,6 +169,8 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     # Strip the version too, so operations are tagged by app ("users"), not "v1".
     "SCHEMA_PATH_PREFIX": r"/api(/v[0-9]+)?",
+    # One name per choice set that several fields use, rather than one per field.
+    "ENUM_NAME_OVERRIDES": {"OutcomeEnum": "approvals.models.Outcome"},
 }
 
 # ---------------------------------------------------------------------------

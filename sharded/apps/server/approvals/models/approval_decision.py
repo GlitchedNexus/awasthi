@@ -1,9 +1,13 @@
+from typing import ClassVar
+
 import pgtrigger
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
 from registry.models import Application, ApplicationStatus
+from teams.models import TeamMembership
+from users.models import User
 
 
 class Outcome(models.TextChoices):
@@ -39,6 +43,30 @@ OUTCOME_TO: dict[str, ApplicationStatus] = {
 APPROVING = frozenset({Outcome.APPROVE, Outcome.REINSTATE})
 
 
+def outcomes_from(status: ApplicationStatus) -> list[Outcome]:
+    """The outcomes a reviewer may record on an application in ``status``."""
+    return [outcome for outcome in Outcome if OUTCOME_FROM[outcome] == status]
+
+
+class ApprovalDecisionQuerySet(models.QuerySet["ApprovalDecision"]):
+    def visible_to(self, user: User) -> ApprovalDecisionQuerySet:
+        """The decisions ``user`` may see.
+
+        Reviewers and org admins see them all; others only those on their own
+        teams' applications, even when the application is in the catalog: a
+        review's comments are between the team and its reviewers.
+        """
+        if user.is_reviewer or user.is_org_admin:
+            return self.all()
+        in_owner_team = TeamMembership.objects.filter(
+            team=OuterRef("application__owner_team"), user=user
+        )
+        return self.filter(Exists(in_owner_team))
+
+
+ApprovalDecisionManager = models.Manager.from_queryset(ApprovalDecisionQuerySet)
+
+
 class ApprovalDecision(models.Model):
     """A reviewer's decision on an application, and the status change it made.
 
@@ -55,6 +83,8 @@ class ApprovalDecision(models.Model):
     outcome = models.CharField(max_length=20, choices=Outcome.choices)
     comment = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects: ClassVar[ApprovalDecisionManager[ApprovalDecision]] = ApprovalDecisionManager()
 
     class Meta:
         ordering = ["created_at", "pk"]

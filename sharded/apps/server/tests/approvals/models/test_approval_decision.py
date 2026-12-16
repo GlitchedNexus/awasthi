@@ -1,13 +1,21 @@
 """Tests for approvals/models/approval_decision.py."""
 
+from collections.abc import Callable
+
 import pytest
+from django.contrib.auth.models import Group
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 
 from approvals.models import ApprovalDecision, Outcome
+from approvals.models.approval_decision import outcomes_from
+from registry.models import ApplicationStatus
+from teams.models import TeamRole
 from tests.approvals.factories import ApprovalDecisionFactory
 from tests.registry.factories import ApplicationFactory
+from tests.teams.factories import TeamMembershipFactory
 from tests.users.factories import UserFactory
+from users.models import User
 
 pytestmark = pytest.mark.django_db
 
@@ -74,3 +82,66 @@ def test_reviewer_with_decisions_cannot_be_deleted() -> None:
 
     with pytest.raises(ProtectedError, match="ApprovalDecision.decided_by"):
         decision.decided_by.delete()
+
+
+# --- outcomes_from -----------------------------------------------------------------
+
+S = ApplicationStatus
+O = Outcome  # noqa: E741  # short alias for the parametrize table
+
+
+@pytest.mark.parametrize(
+    ("status", "outcomes"),
+    [
+        (S.DRAFT, []),
+        (S.SUBMITTED, [O.APPROVE, O.REJECT, O.REQUEST_CHANGES]),
+        (S.CHANGES_REQUESTED, []),
+        (S.APPROVED, [O.SUSPEND]),
+        (S.SUSPENDED, [O.REINSTATE]),
+        (S.REJECTED, [O.REOPEN]),
+        (S.DECOMMISSIONED, []),
+    ],
+)
+def test_outcomes_from_each_status(status: ApplicationStatus, outcomes: list[Outcome]) -> None:
+    assert outcomes_from(status) == outcomes
+
+
+# --- ApprovalDecision.objects.visible_to() ------------------------------------------
+
+
+def _member_of_owner_team(decision: ApprovalDecision) -> User:
+    team = decision.application.owner_team
+    return TeamMembershipFactory.create(team=team, role=TeamRole.MEMBER).user
+
+
+def _maintainer_of_another_team(decision: ApprovalDecision) -> User:
+    return TeamMembershipFactory.create(role=TeamRole.MAINTAINER).user
+
+
+def _in_group(group: str) -> Callable[[ApprovalDecision], User]:
+    def make(decision: ApprovalDecision) -> User:
+        user = UserFactory.create()
+        user.groups.add(Group.objects.get(name=group))
+        return user
+
+    return make
+
+
+@pytest.mark.parametrize(
+    ("viewer", "sees_it"),
+    [
+        (_member_of_owner_team, True),
+        (_in_group("Reviewers"), True),
+        (_in_group("Org admins"), True),
+        (_maintainer_of_another_team, False),
+    ],
+)
+def test_who_sees_a_decision_on_an_approved_application(
+    viewer: Callable[[ApprovalDecision], User], sees_it: bool
+) -> None:
+    decision = ApprovalDecisionFactory.create()  # its application is approved: in the catalog
+    user = viewer(decision)
+
+    visible = ApprovalDecision.objects.visible_to(user).filter(pk=decision.pk).exists()
+
+    assert visible is sees_it

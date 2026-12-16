@@ -104,7 +104,7 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
         Everyone sees the catalog (``CATALOG_STATUSES``); the owning team's
         members, reviewers and org admins also see the rest.
         """
-        if user.has_perm("approvals.decide") or user.has_perm("teams.manage_any_team"):
+        if user.is_reviewer or user.is_org_admin:
             return self.all()
         in_owner_team = TeamMembership.objects.filter(team=OuterRef("owner_team"), user=user)
         return self.filter(Q(status__in=CATALOG_STATUSES) | Q(Exists(in_owner_team)))
