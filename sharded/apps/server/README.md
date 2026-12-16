@@ -111,7 +111,7 @@ apps/server/
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
     models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/teams/
   registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
-    models/  services/  admin.py  migrations/
+    models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/registry/
   approvals/              # ApprovalDecision: reviewers' decisions, the only way to approve
     models/  services/  admin.py  migrations/
   tests/                  # unit tests mirror the source tree; feature tests in tests/features/
@@ -382,11 +382,23 @@ update that changes a recorded field, and every delete.
 - **Natural keys in URLs** where a resource has one: `/teams/<slug>/`. Things
   that only exist inside another resource nest under it, by id:
   `/teams/<slug>/members/<id>/` (an id from another team is a 404 there).
+- **Who sees what.** Teams and members: everyone signed in. Applications:
+  everyone sees the catalog (`registry.models.application.CATALOG_STATUSES`:
+  approved, suspended, decommissioned); the owning team's members, reviewers
+  and org admins also see drafts, reviews and rejections. A manager method
+  says it once (`Application.objects.visible_to(user)`), and every view and
+  tool starts from it, so something hidden is a 404 just like something that
+  doesn't exist. One leak is accepted: registering a code a hidden draft
+  holds is a 409, because codes are unique.
+- **Lifecycle changes are actions**, not field writes: `status` is read-only,
+  and `POST /applications/<code>/submit/` (`withdraw`, `decommission`) calls
+  the matching service and responds with the application.
 - **Who is asking**: `users.views.signed_in_user(request)` gives the request's
   `User`, typed, for passing to services.
 - **Say what the user may do.** Output serializers carry a read-only `can`
-  object (`"can": {"manage": true}` on a team), so clients don't re-implement
-  the rules. It only guides clients: services still check every request.
+  object (`"can": {"manage": true}` on a team; on an application, which of
+  `TEAM_ACTIONS` its status allows, plus `editable_fields`), so clients don't
+  re-implement the rules. It only guides clients: services still check every request.
 - **No query per row.** Lists annotate what they need in one query (e.g.
   `Team.objects.with_can_manage(user)`, which mirrors `Team.can_be_managed_by`
   and is tested against it) and `select_related` what they show. Each list's

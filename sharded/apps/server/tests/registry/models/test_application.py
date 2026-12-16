@@ -1,6 +1,9 @@
 """Tests for registry/models/application.py."""
 
+from collections.abc import Callable
+
 import pytest
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.db import DataError, IntegrityError
 from django.db.models import ProtectedError
@@ -11,9 +14,11 @@ from registry.models import (
     Criticality,
     validate_code_not_reserved,
 )
+from teams.models import TeamRole
 from tests.registry.factories import ApplicationFactory
 from tests.teams.factories import TeamMembershipFactory
 from tests.users.factories import UserFactory
+from users.models import User
 
 pytestmark = pytest.mark.django_db
 
@@ -206,6 +211,22 @@ def test_editable_fields_per_status(status: ApplicationStatus, editable: set[str
     assert ApplicationFactory.build(status=status).editable_fields() == editable
 
 
+@pytest.mark.parametrize(
+    ("status", "actions"),
+    [
+        (S.DRAFT, {"edit", "submit", "delete"}),
+        (S.SUBMITTED, {"withdraw"}),
+        (S.CHANGES_REQUESTED, {"edit", "submit"}),
+        (S.APPROVED, {"edit", "decommission"}),
+        (S.SUSPENDED, {"edit", "decommission"}),
+        (S.REJECTED, set()),
+        (S.DECOMMISSIONED, set()),
+    ],
+)
+def test_team_actions_per_status(status: ApplicationStatus, actions: set[str]) -> None:
+    assert ApplicationFactory.build(status=status).team_actions() == actions
+
+
 # --- Application.objects.needing_contact() --------------------------------------
 
 
@@ -245,3 +266,66 @@ def test_closed_applications_need_no_contact(status: ApplicationStatus) -> None:
     ApplicationFactory.create(status=status, technical_contact__is_active=False)
 
     assert _needing_contact() == []
+
+
+# --- Application.objects.visible_to() -------------------------------------------
+
+
+def _member_of_owner_team(application: Application) -> User:
+    return TeamMembershipFactory.create(team=application.owner_team, role=TeamRole.MEMBER).user
+
+
+def _member_of_another_team(application: Application) -> User:
+    return TeamMembershipFactory.create(role=TeamRole.MAINTAINER).user
+
+
+def _in_group(group: str) -> Callable[[Application], User]:
+    def make(application: Application) -> User:
+        user = UserFactory.create()
+        user.groups.add(Group.objects.get(name=group))
+        return user
+
+    return make
+
+
+@pytest.mark.parametrize("status", list(S))
+@pytest.mark.parametrize(
+    ("viewer", "sees_all"),
+    [
+        (_member_of_owner_team, True),
+        (_in_group("Reviewers"), True),
+        (_in_group("Org admins"), True),
+        (_member_of_another_team, False),
+    ],
+)
+def test_who_sees_an_application(
+    status: ApplicationStatus, viewer: Callable[[Application], User], sees_all: bool
+) -> None:
+    application = ApplicationFactory.create(status=status)
+    user = viewer(application)
+
+    visible = Application.objects.visible_to(user).filter(pk=application.pk).exists()
+
+    # Everyone sees the catalog: applications that were approved at some point.
+    assert visible is (sees_all or status in {S.APPROVED, S.SUSPENDED, S.DECOMMISSIONED})
+
+
+# --- Application.objects.with_can_manage() --------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("role", "can_manage"), [(TeamRole.MAINTAINER, True), (TeamRole.MEMBER, False)]
+)
+def test_with_can_manage_is_whether_the_user_manages_the_owning_team(
+    role: TeamRole, can_manage: bool
+) -> None:
+    application = ApplicationFactory.create()
+    TeamMembershipFactory.create(team=application.owner_team, role=TeamRole.MAINTAINER)
+    user = TeamMembershipFactory.create(team=application.owner_team, role=role).user
+
+    annotated = Application.objects.with_can_manage(user).values_list(
+        "can_manage",  # type: ignore[misc]  # the stubs can't see a queryset method's annotation
+        flat=True,
+    )
+
+    assert annotated.get(pk=application.pk) is can_manage

@@ -191,10 +191,11 @@ def _superuser() -> tuple[Team, User]:
         (_superuser, True),
     ],
 )
-def test_with_can_manage_agrees_with_can_be_managed_by(
+def test_with_can_manage_and_managed_by_agree_with_can_be_managed_by(
     given: Callable[[], tuple[Team, User]], can_manage: bool
 ) -> None:
     team, user = given()
+    managed = Team.objects.managed_by(user).filter(pk=team.pk).exists()
 
     # The stubs can't see an annotation made inside a queryset method.
     annotated = Team.objects.with_can_manage(user).values_list(
@@ -202,4 +203,8 @@ def test_with_can_manage_agrees_with_can_be_managed_by(
         flat=True,
     )
 
-    assert (annotated.get(pk=team.pk), team.can_be_managed_by(user)) == (can_manage, can_manage)
+    assert (annotated.get(pk=team.pk), managed, team.can_be_managed_by(user)) == (
+        can_manage,
+        can_manage,
+        can_manage,
+    )
