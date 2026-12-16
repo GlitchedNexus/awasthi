@@ -26,6 +26,17 @@ def test_api_names_its_authorization_server_and_scopes(api_client: APIClient) ->
     }
 
 
+def test_agents_learn_they_can_register_themselves(api_client: APIClient) -> None:
+    # Given an MCP client that found the authorization server (api_client)
+
+    # When it reads the server's metadata
+    metadata = api_client.get(reverse("oauth2_provider:oauth-server-metadata")).json()
+
+    # Then it learns it may use an https URL describing itself as its client_id
+    assert metadata["client_id_metadata_document_supported"] is True
+    assert "registration_endpoint" not in metadata  # no dynamic registration
+
+
 def test_authorization_server_describes_how_to_get_a_token(api_client: APIClient) -> None:
     # Given a client that found the authorization server (api_client)
 

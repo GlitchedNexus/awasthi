@@ -82,16 +82,7 @@ class ApplicationViewSet(
             return applications
         filters = ApplicationFilterSerializer(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
-        wanted = filters.validated_data
-        if "status" in wanted:
-            applications = applications.filter(status=wanted["status"])
-        if "owner_team" in wanted:
-            applications = applications.filter(owner_team__slug=wanted["owner_team"])
-        if "criticality" in wanted:
-            applications = applications.filter(criticality=wanted["criticality"])
-        if wanted["needs_contact"]:
-            applications = applications.needing_contact()
-        return applications
+        return applications.matching(**filters.validated_data)
 
     def get_serializer_class(self) -> type[BaseSerializer[Application]]:
         match self.action:

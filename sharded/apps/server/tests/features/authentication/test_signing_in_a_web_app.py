@@ -2,12 +2,14 @@
 
 import base64
 import hashlib
+from datetime import timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import pytest
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from tests.users.factories import OAuthClientFactory
@@ -80,6 +82,33 @@ def test_consent_page_warns_before_allowing_review_decisions(
     assert response.status_code == 200
     assert f"Allow Review bot to use Sharded as {user.username}?" in page
     assert ("approving, rejecting and suspending" in page) is warned
+
+
+@pytest.mark.parametrize(("registration_source", "shown"), [("cimd", True), ("manual", False)])
+def test_consent_page_shows_where_a_self_registered_agent_comes_from(
+    client: Client, user: User, registration_source: str, shown: bool
+) -> None:
+    # Given a signed-in user, and an agent that registered itself (CIMD), or one
+    # an admin registered, both calling themselves Claude
+    client.force_login(user)
+    application = OAuthClientFactory.create(
+        name="Claude",
+        client_id="https://agent.example/oauth/client.json",
+        registration_source=registration_source,
+        cimd_expires_at=timezone.now() + timedelta(hours=1),  # no need to fetch it again
+    )
+
+    # When the user is asked to allow it
+    response = client.get(
+        reverse("oauth2_provider:authorize"), _authorization(application, "registry:read")
+    )
+
+    # Then a self-registered agent's address is shown, since it chose its own name
+    page = response.content.decode()
+    assert response.status_code == 200
+    assert (
+        "It describes itself at <code>https://agent.example/oauth/client.json</code>" in page
+    ) is shown
 
 
 def test_web_app_gets_a_short_lived_token_for_the_scopes_allowed(

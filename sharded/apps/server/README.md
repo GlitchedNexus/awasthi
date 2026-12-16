@@ -66,7 +66,7 @@ variables override it, including ones passed to make, e.g.
 | `make coverage-diff` | Fail unless every line changed since `origin/main` is run by a test (`DIFF_BASE=...` to compare elsewhere). Uses the last `make test` |
 | `make mutate` | Mutation testing; fail if any mutant survives (see "Test quality") |
 | `make check` | `lint` + `typecheck` + `migrations-check` + `test` + `coverage-diff` + `mutate`: **what must pass before merging** |
-| `make dev` | Dev server with auto-reload (`config.settings.dev`) |
+| `make dev` | Dev server with auto-reload (`config.settings.dev`): uvicorn serving the API, the admin and `/mcp` |
 | `make run` | Server with production settings, no reload; needs `DJANGO_SECRET_KEY`. Not a production server |
 | `make makemigrations` / `make migrate` | Create / apply migrations |
 | `make schema` | Write and validate `openapi.yaml` |
@@ -84,7 +84,8 @@ apps/server/
       base.py             # everything shared
       dev.py  test.py  prod.py
     urls.py               # root URLconf
-    asgi.py  wsgi.py
+    asgi.py               # Django, and the MCP server at /mcp
+    wsgi.py               # Django only (no /mcp)
   core/                   # cross-cutting code: health check, service errors, shared bases
     exceptions.py         # ServiceError and subclasses, raised by services
     exception_handler.py  # turns them into API responses
@@ -114,6 +115,10 @@ apps/server/
     models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/registry/
   approvals/              # ApprovalDecision: reviewers' decisions, the only way to approve
     models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/approvals/
+  agents/                 # the MCP server (/mcp): users' agents work through tools; no models
+    tools/                # one module per resource, each listing its TOOLS; base.py: what they share
+    gate.py               # in front of /mcp: origin, token for /mcp, scope per tool
+    server.py             # builds the SDK's app; with_mcp() routes /mcp beside Django
   tests/                  # unit tests mirror the source tree; feature tests in tests/features/
   compose.yaml            # local Postgres
   pyproject.toml          # dependencies and all tool configuration
@@ -428,7 +433,7 @@ update that changes a recorded field, and every delete.
 OAuth 2.1, with this server as both the authorization server
 ([django-oauth-toolkit](https://django-oauth-toolkit.readthedocs.io/), under
 `/o/`) and the resource server. The same tokens serve the web app and, later,
-users' agents over MCP, which requires OAuth 2.1.
+users' agents over MCP (see "MCP"), which requires OAuth 2.1.
 
 - **Clients** are registered in the admin ("Django OAuth Toolkit →
   Applications"). The web app is a *public* client with the *authorization
@@ -468,12 +473,63 @@ users' agents over MCP, which requires OAuth 2.1.
   metadata: resource `<origin>/api`, authorization server, scopes) and
   `/.well-known/oauth-authorization-server` (endpoints, S256 only).
 - **Audience** (RFC 8707): a token issued for another resource (such as the
-  future MCP endpoint) isn't accepted by the API.
+  MCP endpoint) isn't accepted by the API.
+- **Agents register themselves** with Client ID Metadata Documents
+  (`CIMD_ENABLED`): their `client_id` is an https URL describing them, which
+  this server fetches. Anyone may register, but nothing happens until a user
+  allows the agent, and the consent page shows that URL next to the name the
+  agent chose. Dynamic client registration (RFC 7591) stays off.
 - **Deactivated users'** tokens stop working at once.
 - **Stored hashed**: tokens are kept as checksums, and the RFC 9700 security
   settings (`COMPLIANT_BCP_RFC9700_*`) are all on.
 - **Development**: `dev.py` also accepts the session from `/accounts/login/`,
   so the browsable API works; session requests aren't limited by scopes.
+
+### MCP
+
+Users' agents (Claude and other MCP clients) work with the registry at
+`/mcp`: the [Model Context Protocol](https://modelcontextprotocol.io), served by
+the official Python SDK (`mcp`) beside Django in the same ASGI application
+(`config/asgi.py`, `agents.server.with_mcp`). Stateless Streamable HTTP with
+JSON responses: no sessions, so any worker can answer. Connect one in
+development with, e.g., `claude mcp add --transport http sharded
+http://127.0.0.1:8000/mcp`.
+
+- **Signing in** is the OAuth flow above. A client finds it from the `401`'s
+  `resource_metadata` (`/.well-known/oauth-protected-resource/mcp`), registers
+  itself (CIMD), and asks for a token with `resource=<origin>/mcp`.
+- **The gate** (`agents.gate.TokenGate`) checks every request before the SDK
+  sees it:
+  - `Host` against `ALLOWED_HOSTS`, and `Origin`, if sent, against this
+    origin and `CORS_ALLOWED_ORIGINS` (against DNS rebinding);
+  - a token issued **for `/mcp`**: the REST API's tokens, including the web
+    app's (which name no resource), are refused, so a token can't be replayed
+    from one to the other. Deactivated users and disconnected agents are
+    refused like on the API;
+  - each `tools/call`'s scope: a missing one is `403 insufficient_scope`
+    naming it, so the client can ask the user for more.
+- **Tools** (`agents/tools/`) are sync functions over the same services,
+  visibility querysets (`visible_to`) and serializers as the REST views, so
+  rules live in one place and results have the same JSON shapes. A hidden
+  object doesn't exist for a tool either. Errors come back as tool errors the
+  agent can act on (`"code: This code is reserved by Kubernetes."`).
+
+  | Scope | Tools |
+  |---|---|
+  | `registry:read` | `list_applications`, `get_application` (with the decisions the user may see), `list_teams`, `get_team`, `my_review_queue` |
+  | `registry:write` | `register_application`, `update_application`, `submit_application`, `withdraw_application`, `add_team_member`, `change_member_role` |
+  | `registry:review` | `record_decision` (marked destructive: clients confirm it) |
+
+  Deleting, decommissioning and removing members aren't tools: they can't
+  be undone, so people do them in the web app.
+- **History** records changes as the user's, with the agent and the tool:
+  `{"user": ..., "url": "/mcp", "tool": "register_application", "client":
+  "Claude", "client_id": ...}`.
+- **Adding a tool**: a function in `agents/tools/<resource>.py` whose
+  docstring tells the agent what it does, listed in that module's `TOOLS`
+  with its scope and hints (`read_only`, `destructive`, `idempotent`). Test
+  it through `tests/agents/client.py` (`call_tool`), which talks HTTP to the
+  real app.
 
 ### CORS
 
@@ -917,8 +973,13 @@ with the field error), not found (404). Public endpoints
 
 Don't introduce these without agreeing on them first:
 
-- **Production server and deployment** (gunicorn/uvicorn, static files,
-  Dockerfile). The MCP endpoint (planned) will need an ASGI server.
+- **Production server and deployment** (static files, Dockerfile). It must
+  be an ASGI server (e.g. uvicorn) serving `config.asgi:application`: the MCP
+  endpoint isn't in the WSGI application.
+- **Native agents in production**: command-line MCP clients receive the
+  sign-in code on a loopback address (`http://127.0.0.1:<port>/callback`,
+  RFC 8252), but outside `dev.py` only https redirect URIs are allowed. Allowing
+  them means allowing `http` redirects, ideally only to loopback addresses.
 - **Single sign-on** (an identity provider in front of `/accounts/login/`).
 - **Machine clients** (CI, bots): client credentials and machine users.
 - **Login by email** instead of username.

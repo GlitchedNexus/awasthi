@@ -1,7 +1,8 @@
 {% comment %}
 Consent page for the OAuth authorization step (replaces django-oauth-toolkit's).
 Shown when an app or agent asks to act for the signed-in user. Recording review
-decisions gets its own warning: it is the scope that approves things.
+decisions gets its own warning: it is the scope that approves things. Agents
+that registered themselves (CIMD) show the address they're described at.
 {% endcomment %}
 <!DOCTYPE html>
 <html lang="en">
@@ -15,6 +16,11 @@ decisions gets its own warning: it is the scope that approves things.
     {% if not error %}
       <form id="authorizationForm" method="post">
         <h1>Allow {{ application.name }} to use Sharded as {{ user.get_username }}?</h1>
+        {% if application.registration_source == "cimd" %}
+          {# It registered itself and chose its own name: show where it comes from. #}
+          <p>It describes itself at <code>{{ application.client_id }}</code>. Only allow
+            it if you recognise that address.</p>
+        {% endif %}
         {% csrf_token %}
         {% for field in form %}{% if field.is_hidden %}{{ field }}{% endif %}{% endfor %}
         <p>It will be able to:</p>

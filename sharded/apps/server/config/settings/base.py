@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "teams",
     "registry",
     "approvals",
+    "agents",
     # After our apps, so templates in them override its own (the consent page,
     # users/templates/oauth2_provider/authorize.html).
     "oauth2_provider",
@@ -202,6 +203,11 @@ OAUTH2_PROVIDER = {
     "ALLOWED_REDIRECT_URI_SCHEMES": ["https"],
     "ALLOWED_SCHEMES": ["https"],
     "OAUTH2_PROTECTED_RESOURCE_NAME": "Sharded API",
+    # Agents (MCP clients) register themselves: their client_id is an https URL
+    # of a metadata document this server fetches (Client ID Metadata Documents,
+    # which MCP prefers to dynamic registration, left off). Anyone may register;
+    # nothing happens until a user allows the agent on the consent page.
+    "CIMD_ENABLED": True,
     # RFC 9700 (OAuth security best practice), ahead of DOT 4.0's defaults:
     # no implicit or password grants, S256 PKCE only, tokens only in the
     # Authorization header, "iss" in authorization responses, tokens stored

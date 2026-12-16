@@ -18,12 +18,12 @@ from oauth2_provider.contrib.rest_framework import OAuth2ProtectedResourceAuthen
 API_RESOURCE_PATH = "api"
 
 
-def resource_metadata_url(request: HttpRequest) -> str:
-    """Absolute URL of the REST API's protected-resource metadata (RFC 9728)."""
+def resource_metadata_url(request: HttpRequest, resource_path: str = API_RESOURCE_PATH) -> str:
+    """Absolute URL of a protected resource's metadata (RFC 9728): the REST API's by default."""
     return request.build_absolute_uri(
         reverse(
             "oauth2_provider:oauth-resource-metadata-path",
-            kwargs={"resource_path": API_RESOURCE_PATH},
+            kwargs={"resource_path": resource_path},
         )
     )
 

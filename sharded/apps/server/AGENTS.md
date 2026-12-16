@@ -161,13 +161,20 @@ rules take the next number, and a removed rule's number is never reused.
   security settings (PKCE, rotation, `COMPLIANT_BCP_RFC9700_*`) or track
   token and grant tables in history. Test scopes and authentication with
   `token_client`.
+- **R18 MCP tools:** tools in `agents/tools/<resource>.py` call services,
+  visibility querysets and serializers, like views (R4, R15): no business
+  rules of their own. List each in its module's `TOOLS` with the scope it
+  needs and honest hints (`read_only`, `destructive`). Irreversible actions
+  (deleting, decommissioning) aren't tools. `/mcp` accepts only tokens issued
+  for it (`agents.gate`). Test tools over HTTP with `tests/agents/client.py`
+  (README "MCP").
 
 ## Ask before
 
 - `make db-reset` or anything else that deletes database data.
 - Changing anything under README "Not decided yet" (deployment, single sign-on,
-  machine clients, login by email), or the decisions in README "API
-  authentication", "CORS" and API versioning.
+  machine clients, login by email, native agents in production), or the
+  decisions in README "API authentication", "MCP", "CORS" and API versioning.
 - Moving or renaming `users.models.user.EmailRequiredUserManager`
   (migrations import it by path).
 - Removing a constraint, lowering the coverage, diff-coverage or mutation

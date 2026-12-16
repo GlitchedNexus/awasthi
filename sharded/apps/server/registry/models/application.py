@@ -109,6 +109,26 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
         in_owner_team = TeamMembership.objects.filter(team=OuterRef("owner_team"), user=user)
         return self.filter(Q(status__in=CATALOG_STATUSES) | Q(Exists(in_owner_team)))
 
+    def matching(
+        self,
+        *,
+        status: str | None = None,
+        owner_team: str | None = None,
+        criticality: str | None = None,
+        needs_contact: bool,
+    ) -> ApplicationQuerySet:
+        """Filter by the list filters clients use (``ApplicationFilterSerializer``)."""
+        applications = self
+        if status:
+            applications = applications.filter(status=status)
+        if owner_team:
+            applications = applications.filter(owner_team__slug=owner_team)
+        if criticality:
+            applications = applications.filter(criticality=criticality)
+        if needs_contact:
+            applications = applications.needing_contact()
+        return applications
+
     def with_can_manage(self, user: User) -> ApplicationQuerySet:
         """Annotate ``can_manage``: whether ``user`` manages the owning team, in one query."""
         return self.annotate(
