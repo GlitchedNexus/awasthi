@@ -437,7 +437,13 @@ users' agents over MCP (see "MCP"), which requires OAuth 2.1.
 
 - **Clients** are registered in the admin ("Django OAuth Toolkit →
   Applications"). The web app is a *public* client with the *authorization
-  code* grant and its exact redirect URIs (https only outside `dev.py`).
+  code* grant and its exact redirect URIs.
+- **Redirect URIs** must be https, except back to the user's own machine
+  (`127.0.0.1`, `::1`, `localhost`), where plain http is allowed on any port:
+  command-line agents receive the code on a port they pick at sign-in
+  (RFC 8252), and a local web app runs on `http://localhost:5173`. Any other
+  http redirect is refused at sign-in (`core.oauth2_validator`), even if it
+  was registered.
 - **Signing in**: the client sends the browser to `/o/authorize/` with S256
   PKCE (required; `plain` and no PKCE are refused). The user signs in at
   `/accounts/login/` (a session on this origin, used only for this step),
@@ -976,10 +982,6 @@ Don't introduce these without agreeing on them first:
 - **Production server and deployment** (static files, Dockerfile). It must
   be an ASGI server (e.g. uvicorn) serving `config.asgi:application`: the MCP
   endpoint isn't in the WSGI application.
-- **Native agents in production**: command-line MCP clients receive the
-  sign-in code on a loopback address (`http://127.0.0.1:<port>/callback`,
-  RFC 8252), but outside `dev.py` only https redirect URIs are allowed. Allowing
-  them means allowing `http` redirects, ideally only to loopback addresses.
 - **Single sign-on** (an identity provider in front of `/accounts/login/`).
 - **Machine clients** (CI, bots): client credentials and machine users.
 - **Login by email** instead of username.

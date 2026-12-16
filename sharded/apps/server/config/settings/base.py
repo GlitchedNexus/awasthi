@@ -200,7 +200,13 @@ OAUTH2_PROVIDER = {
     "ROTATE_REFRESH_TOKEN": True,
     "REFRESH_TOKEN_REUSE_PROTECTION": True,
     "PKCE_REQUIRED": True,
-    "ALLOWED_REDIRECT_URI_SCHEMES": ["https"],
+    # Sign-in codes go to https redirect URIs, or to http ones on the user's
+    # own machine (127.0.0.1, ::1, localhost), where command-line agents
+    # listen on a port they pick at sign-in (RFC 8252). core.oauth2_validator
+    # refuses any other http redirect.
+    "OAUTH2_VALIDATOR_CLASS": "core.oauth2_validator.OAuth2Validator",
+    "ALLOWED_REDIRECT_URI_SCHEMES": ["http", "https"],
+    "ALLOW_LOCALHOST_LOOPBACK": True,
     "ALLOWED_SCHEMES": ["https"],
     "OAUTH2_PROTECTED_RESOURCE_NAME": "Sharded API",
     # Agents (MCP clients) register themselves: their client_id is an https URL
@@ -219,10 +225,16 @@ OAUTH2_PROVIDER = {
     "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": True,
     "COMPLIANT_BCP_RFC9700_TOKEN_STORAGE": True,
     "COMPLIANT_BCP_RFC9700_REFRESH_TOKEN": True,
-    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_SCHEME": True,
+    # Off only because http redirects are allowed above; the validator keeps
+    # them to loopback hosts, which RFC 9700 section 2.1 permits.
+    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_SCHEME": False,
     "COMPLIANT_BCP_RFC9700_REDIRECT_URI_MATCHING": True,
     "COMPLIANT_BCP_RFC9700_PKCE_REQUIRED": True,
 }
+
+# DOT's deploy check warns that http redirect URIs are allowed; they are, but
+# only to loopback hosts (see OAUTH2_PROVIDER above).
+SILENCED_SYSTEM_CHECKS = ["oauth2_provider.W008"]
 
 # ---------------------------------------------------------------------------
 # CORS: the web app runs on another origin
