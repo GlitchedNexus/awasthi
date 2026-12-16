@@ -61,8 +61,11 @@ rules take the next number, and a removed rule's number is never reused.
 - **R8 Settings:** shared values in `config/settings/base.py`, overrides in
   `dev.py` / `test.py` / `prod.py`. New environment variables are read with the
   `env*()` helpers and added to `.env.example`. Never commit secrets.
-- **R9 API:** endpoints require authentication by default. A public endpoint
-  sets `permission_classes = [AllowAny]` deliberately. Endpoints whose shapes
+- **R9 API:** endpoints live under `/api/v1/<app>/` and require a bearer token
+  with the request's scope by default. A public endpoint sets
+  `permission_classes = [AllowAny]` deliberately; any other view that sets
+  `permission_classes` keeps the defaults
+  (`[*api_settings.DEFAULT_PERMISSION_CLASSES, ...]`). Endpoints whose shapes
   drf-spectacular can't infer get `@extend_schema`.
 - **R10 Types:** strict mypy is the only type checker of record; ignore
   pyright diagnostics and never add `# pyright: ignore`. Annotate everything,
@@ -85,8 +88,8 @@ rules take the next number, and a removed rule's number is never reused.
 
   Every test directory has an `__init__.py`. Use factories from
   `tests/<app>/factories.py` via `.create()` / `.build()`, and the shared
-  fixtures `api_client`, `user`, `auth_client`. Cover failure paths. Keep
-  coverage at or above 90%.
+  fixtures `api_client`, `user`, `auth_client`, `token_client`. Cover failure
+  paths. Keep coverage at or above 90%.
 
 - **R12 Imports:** `make lint` enforces numbered import contracts (README
   "Import rules"); refer to them by ID:
@@ -102,7 +105,7 @@ rules take the next number, and a removed rule's number is never reused.
 
 - **R13 New app:** follow the checklist in README "Apps": replace generated
   `models.py` / `views.py` with packages, delete generated `tests.py`, add to
-  `INSTALLED_APPS`, URLs under `api/<app>/`, create `tests/<app>/`, and add
+  `INSTALLED_APPS`, URLs under `api/v1/<app>/`, create `tests/<app>/`, and add
   the app to `[tool.importlinter]` in `pyproject.toml` (`root_packages` and
   every list commented `# apps`), and to `source_paths` in `[tool.mutmut]`.
   Decide which models get history (R16).
@@ -149,12 +152,22 @@ rules take the next number, and a removed rule's number is never reused.
   we don't own (Django's, libraries', automatic many-to-many links) through a
   proxy model in our app. Don't disable, edit or delete history; event tables
   are append-only.
+- **R17 API authentication:** OAuth 2.1 bearer tokens from this server
+  (django-oauth-toolkit; README "API authentication"). Never accept tokens in
+  URLs, cookies for the API outside `dev.py`, or tokens issued for another
+  resource. Scopes (`core.permissions`) limit what a token may do; they never
+  replace the services' permission checks. A view whose writes need more than
+  `registry:write` sets `write_scope`. Don't weaken the `OAUTH2_PROVIDER`
+  security settings (PKCE, rotation, `COMPLIANT_BCP_RFC9700_*`) or track
+  token and grant tables in history. Test scopes and authentication with
+  `token_client`.
 
 ## Ask before
 
 - `make db-reset` or anything else that deletes database data.
-- Changing anything under README "Not decided yet" (API authentication,
-  versioning, CORS, deployment, login by email).
+- Changing anything under README "Not decided yet" (deployment, single sign-on,
+  machine clients, login by email), or the decisions in README "API
+  authentication", "CORS" and API versioning.
 - Moving or renaming `users.models.user.EmailRequiredUserManager`
   (migrations import it by path).
 - Removing a constraint, lowering the coverage, diff-coverage or mutation

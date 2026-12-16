@@ -11,6 +11,7 @@ class HealthView(APIView):
 
     permission_classes = [AllowAny]
     authentication_classes = []
+    versioning_class = None  # infrastructure, outside /api/v1/
 
     @extend_schema(
         responses=inline_serializer("Health", fields={"status": serializers.CharField()}),

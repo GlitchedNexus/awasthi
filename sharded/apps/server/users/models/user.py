@@ -64,3 +64,13 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return self.username
+
+    @property
+    def is_reviewer(self) -> bool:
+        """Whether the user may decide on applications (the "Reviewers" role)."""
+        return self.has_perm("approvals.decide")
+
+    @property
+    def is_org_admin(self) -> bool:
+        """Whether the user may manage any team (the "Org admins" role)."""
+        return self.has_perm("teams.manage_any_team")

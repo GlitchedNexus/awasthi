@@ -6,13 +6,17 @@ Unit tests mirror the source tree: ``<app>/<path>/<module>.py`` is tested in
 "Tests", for the full conventions (fixtures, factories, database).
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from rest_framework.test import APIClient
 
-from tests.users.factories import UserFactory
+from tests.users.factories import OAuthClientFactory, UserFactory, issue_token
 from users.models import User
+
+# token_client(scope) -> a client sending a bearer token with that scope.
+TokenClient = Callable[[str], APIClient]
 
 FEATURES_DIR = Path(__file__).parent / "features"
 
@@ -45,3 +49,21 @@ def auth_client(user: User) -> APIClient:
     client = APIClient()
     client.force_authenticate(user=user)
     return client
+
+
+@pytest.fixture
+def token_client(user: User) -> TokenClient:
+    """Makes DRF test clients that send a real bearer token for ``user``.
+
+    Pass a space-separated scope, e.g. ``token_client("registry:read")``. Use
+    it to test authentication and scopes;
+    ``auth_client`` (no token, so no scope limits) suits everything else.
+    """
+
+    def make(scope: str) -> APIClient:
+        token = issue_token(user=user, scope=scope, application=OAuthClientFactory.create())
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        return client
+
+    return make

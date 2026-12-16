@@ -73,7 +73,10 @@ def test_refusal_is_shown_as_a_form_error(client: Client) -> None:
     # Staff who may add decisions in the admin but aren't reviewers.
     staff = UserFactory.create(is_staff=True)
     staff.user_permissions.add(
-        *Permission.objects.filter(codename__in=["add_approvaldecision", "view_application"])
+        *Permission.objects.filter(
+            content_type__app_label__in=["approvals", "registry"],
+            codename__in=["add_approvaldecision", "view_application"],
+        )
     )
     client.force_login(staff)
     application = ApplicationFactory.create(status=ApplicationStatus.SUBMITTED)

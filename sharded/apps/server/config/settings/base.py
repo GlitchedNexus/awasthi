@@ -50,17 +50,23 @@ INSTALLED_APPS = [
     "pgtrigger",
     "pghistory",
     "pghistory.admin",
+    "corsheaders",
     # Local
     "core",
     "users",
     "teams",
     "registry",
     "approvals",
+    # After our apps, so templates in them override its own (the consent page,
+    # users/templates/oauth2_provider/authorize.html).
+    "oauth2_provider",
 ]
 
 AUTH_USER_MODEL = "users.User"
 
 MIDDLEWARE = [
+    # First, so CORS headers are added to every response, errors included.
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -133,7 +139,19 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    # OAuth 2.1 bearer tokens only (README "API authentication").
+    "DEFAULT_AUTHENTICATION_CLASSES": ["core.authentication.OAuth2Authentication"],
+    # Signed in, and the token has the scope the request needs (core.permissions).
+    # A view that sets its own permission_classes keeps both (tests/test_project.py).
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+        "core.permissions.HasTokenScope",
+    ],
+    # /api/v1/... is included under the "v1" namespace (config/urls.py).
+    "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.NamespaceVersioning",
+    "ALLOWED_VERSIONS": ["v1"],
+    # The version the OpenAPI docs describe unless asked for another.
+    "DEFAULT_VERSION": "v1",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
     # Also answers core.exceptions.ServiceError, which services raise.
@@ -149,7 +167,63 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Sharded server API.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Strip the version too, so operations are tagged by app ("users"), not "v1".
+    "SCHEMA_PATH_PREFIX": r"/api(/v[0-9]+)?",
 }
+
+# ---------------------------------------------------------------------------
+# OAuth 2.1 (django-oauth-toolkit): this server issues the API's tokens
+# ---------------------------------------------------------------------------
+
+# Where the authorization page sends people who aren't signed in.
+LOGIN_URL = "login"
+
+OAUTH2_PROVIDER = {
+    # What a token lets a client do for its user, on top of the user's own
+    # permissions. The names are also in core.permissions; keep them in step.
+    "SCOPES": {
+        "registry:read": "See teams and applications, as you can",
+        "registry:write": "Change teams and applications you manage, as you",
+        "registry:review": "Record review decisions (approve, reject, suspend...) as you",
+    },
+    # Read-only unless the client asks for more; never review by default.
+    "DEFAULT_SCOPES": ["registry:read"],
+    "READ_SCOPE": "registry:read",
+    "WRITE_SCOPE": "registry:write",
+    # Short-lived access tokens; refresh tokens rotate, and reusing an old one
+    # revokes the whole family (a sign it was stolen).
+    "ACCESS_TOKEN_EXPIRE_SECONDS": 15 * 60,
+    "REFRESH_TOKEN_EXPIRE_SECONDS": 30 * 24 * 60 * 60,
+    "ROTATE_REFRESH_TOKEN": True,
+    "REFRESH_TOKEN_REUSE_PROTECTION": True,
+    "PKCE_REQUIRED": True,
+    "ALLOWED_REDIRECT_URI_SCHEMES": ["https"],
+    "ALLOWED_SCHEMES": ["https"],
+    "OAUTH2_PROTECTED_RESOURCE_NAME": "Sharded API",
+    # RFC 9700 (OAuth security best practice), ahead of DOT 4.0's defaults:
+    # no implicit or password grants, S256 PKCE only, tokens only in the
+    # Authorization header, "iss" in authorization responses, tokens stored
+    # hashed, and `check --deploy` errors (not warnings) on unsafe settings.
+    "COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PASSWORD_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_METHOD": True,
+    "COMPLIANT_BCP_RFC9700_ACCESS_TOKEN_TRANSPORT": True,
+    "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": True,
+    "COMPLIANT_BCP_RFC9700_TOKEN_STORAGE": True,
+    "COMPLIANT_BCP_RFC9700_REFRESH_TOKEN": True,
+    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_SCHEME": True,
+    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_MATCHING": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_REQUIRED": True,
+}
+
+# ---------------------------------------------------------------------------
+# CORS: the web app runs on another origin
+# ---------------------------------------------------------------------------
+
+# Origins (scheme://host[:port]) whose pages may call the API, e.g. the web
+# app's. No credentials: requests carry a bearer token, not cookies.
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
+CORS_URLS_REGEX = r"^/(api|o)/|^/\.well-known/"
 
 # --- Approvals ----------------------------------------------------------------
 

@@ -1,0 +1,40 @@
+{% comment %}
+Consent page for the OAuth authorization step (replaces django-oauth-toolkit's).
+Shown when an app or agent asks to act for the signed-in user. Recording review
+decisions gets its own warning: it is the scope that approves things.
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Allow access · Sharded</title>
+</head>
+<body>
+  <main>
+    {% if not error %}
+      <form id="authorizationForm" method="post">
+        <h1>Allow {{ application.name }} to use Sharded as {{ user.get_username }}?</h1>
+        {% csrf_token %}
+        {% for field in form %}{% if field.is_hidden %}{{ field }}{% endif %}{% endfor %}
+        <p>It will be able to:</p>
+        <ul>
+          {% for description in scopes_descriptions %}<li>{{ description }}</li>{% endfor %}
+        </ul>
+        {% if "registry:review" in scopes %}
+          <p role="alert"><strong>This includes approving, rejecting and suspending
+            applications in your name.</strong> Only allow it for an agent you trust
+            to make review decisions.</p>
+        {% endif %}
+        <p>It can never do more than you can yourself.</p>
+        {{ form.non_field_errors }}
+        <button type="submit">Cancel</button>
+        <button type="submit" name="allow" value="Authorize">Allow</button>
+      </form>
+    {% else %}
+      <h1>This app can't be authorized</h1>
+      <p>{{ error.error }}: {{ error.description }}</p>
+    {% endif %}
+  </main>
+</body>
+</html>

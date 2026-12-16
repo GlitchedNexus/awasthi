@@ -6,6 +6,7 @@ Django + Django REST framework API, backed by PostgreSQL.
 |---|---|
 | Python and dependencies | [uv](https://docs.astral.sh/uv/) (Python 3.14, pinned in `.python-version`) |
 | Web framework | Django 6.1, Django REST framework |
+| API authentication | django-oauth-toolkit (OAuth 2.1: this server issues and checks tokens), django-cors-headers |
 | API docs | drf-spectacular (OpenAPI 3) |
 | Database | PostgreSQL 18 in Docker (`compose.yaml`), psycopg 3, django-pgtrigger (triggers declared on models), django-pghistory (change history) |
 | Formatting and linting | ruff |
@@ -37,6 +38,9 @@ make dev                # http://127.0.0.1:8000
 | URL | What |
 |---|---|
 | `/api/health/` | Liveness check (public) |
+| `/api/v1/...` | The API, version 1 (needs a bearer token; see "API authentication") |
+| `/o/authorize/`, `/o/token/` | OAuth 2.1 authorization server |
+| `/accounts/login/` | Sign-in page for the OAuth authorization step |
 | `/api/docs/` | Swagger UI |
 | `/api/redoc/` | ReDoc |
 | `/api/schema/` | Raw OpenAPI schema |
@@ -87,15 +91,21 @@ apps/server/
     models/               # abstract bases only (TimeStampedModel); no tables
     validators.py         # shared validators (validate_dns_label)
     history.py            # track_history: change history for a model
+    authentication.py     # OAuth2Authentication: bearer tokens, 401 challenges, history context
+    permissions.py        # HasTokenScope and the scope names
+    schema.py             # how the OpenAPI schema describes authentication
     views/
       __init__.py         # re-exports every view
       health.py
     urls.py
-  users/                  # custom User model
+  users/                  # custom User model; /api/v1/users/ (me)
     models/
       __init__.py         # re-exports every model
       user.py
       auth_history.py     # proxies that record history of Django's auth tables (roles, permissions)
+      oauth_history.py    # proxy that records history of registered OAuth clients
+    serializers/  views/  urls.py
+    templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
@@ -180,8 +190,9 @@ Each Django app is a top-level package in `apps/server`. To add one:
    `services/` once the app has business logic (see "Services"), and delete
    the generated `tests.py`: tests live in `tests/<name>/`.
 3. Add `"<name>"` to the `# Local` section of `INSTALLED_APPS` in `base.py`.
-4. If it has endpoints, give it a `urls.py` and include it in `config/urls.py`
-   under `api/<name>/`.
+4. If it has endpoints, give it a `urls.py` with `app_name = "<name>"` and add
+   it to `api_v1` in `config/urls.py` (served at `api/v1/<name>/`; reversed as
+   `"v1:<name>:<url name>"`).
 5. Create `tests/<name>/__init__.py` and its test modules.
 6. Register it with the import rules in `pyproject.toml`
    (`[tool.importlinter]`): add it to `root_packages` and to every contract
@@ -269,12 +280,14 @@ update that changes a recorded field, and every delete.
 - **Who and where**: `pghistory.middleware.HistoryMiddleware` attaches the
   logged-in user's id and the URL to every change made in a request. Scripts
   and the shell can set their own: `with pghistory.context(user=..., reason=...):`.
-  DRF logs users in after middleware runs, so API requests will need their own
-  context once API authentication is decided.
+  DRF authenticates after middleware runs, so `core.authentication` adds the
+  API user, and the OAuth client acting for them (`client`, `client_id`), to
+  that context: history shows "alice, through Claude".
 - **History can't be changed or deleted**: each event table has
   `<app>_<model>event_no_update` / `_no_delete` triggers.
 - **Tracked**: `Team`, `TeamMembership`, `Application`, `User` (without
-  `password` and `last_login`), and Django's auth tables: who is in which
+  `password` and `last_login`), registered OAuth clients (without
+  `client_secret`; tokens and grants aren't tracked), and Django's auth tables: who is in which
   group, who has which permission directly, groups themselves, and what each
   group grants. `ApprovalDecision` isn't: decisions can't change, so the table
   is its own history. Nor are sessions (they hold login data), the admin log,
@@ -325,8 +338,9 @@ update that changes a recorded field, and every delete.
 - Create users with `create_user()`, never `User.objects.create()` or by
   setting `user.password`: only the manager hashes the password.
 - **Don't delete users; deactivate them**: untick "Active" in the admin
-  (`is_active = False`). They can no longer log in, and records that point to
-  them stay. Deleting a user with team memberships fails anyway
+  (`is_active = False`). They can no longer log in, their API tokens stop
+  working on the next request (`core.authentication` checks), and records that
+  point to them stay. Deleting a user with team memberships fails anyway
   (`on_delete=PROTECT`).
 - **Roles are groups**, created by migrations: "Reviewers" (decide on
   applications, `approvals.decide`) and "Org admins" (manage any team,
@@ -346,10 +360,18 @@ update that changes a recorded field, and every delete.
 
 ### API (Django REST framework)
 
-- All endpoints live under `/api/`.
+- Endpoints live under `/api/v1/<app>/`: URL-path versioning, DRF's
+  `NamespaceVersioning` (`request.version` is `"v1"`). Infrastructure stays
+  unversioned: `/api/health/`, `/api/schema|docs|redoc/`, `/o/`, `/.well-known/`.
+  A breaking change gets a new version beside the old one.
 - Defaults, set in `REST_FRAMEWORK` in `base.py`:
-  - **Authentication required.** Public endpoints must opt out explicitly with
-    `permission_classes = [AllowAny]` (see `core/views.py`).
+  - **A bearer token is required** (see "API authentication"). Public endpoints
+    must opt out explicitly with `permission_classes = [AllowAny]` (see
+    `core/views/health.py`).
+  - **The token must have the request's scope** (`core.permissions.HasTokenScope`).
+    A view that sets `permission_classes` replaces the defaults, so keep them:
+    `[*api_settings.DEFAULT_PERMISSION_CLASSES, IsReviewer]`
+    (`tests/test_project.py` checks every `/api/v1/` view).
   - Page-number pagination, 50 per page.
   - JSON only; the clickable browsable API is enabled in `dev.py` only.
 - Every endpoint must appear correctly in the OpenAPI docs. When
@@ -357,6 +379,57 @@ update that changes a recorded field, and every delete.
   without a serializer, or an action whose input and output serializers
   differ), describe it with `@extend_schema`. Run `make schema` to check for
   warnings.
+
+### API authentication
+
+OAuth 2.1, with this server as both the authorization server
+([django-oauth-toolkit](https://django-oauth-toolkit.readthedocs.io/), under
+`/o/`) and the resource server. The same tokens serve the web app and, later,
+users' agents over MCP, which requires OAuth 2.1.
+
+- **Clients** are registered in the admin ("Django OAuth Toolkit →
+  Applications"). The web app is a *public* client with the *authorization
+  code* grant and its exact redirect URIs (https only outside `dev.py`).
+- **Signing in**: the client sends the browser to `/o/authorize/` with S256
+  PKCE (required; `plain` and no PKCE are refused). The user signs in at
+  `/accounts/login/` (a session on this origin, used only for this step),
+  allows the client on the consent page, and the client exchanges the code at
+  `/o/token/`. Access tokens last 15 minutes; refresh tokens rotate, and
+  reusing an old one revokes the whole family.
+- **Calling the API**: `Authorization: Bearer <token>`, never in the URL. No
+  cookies, so no CSRF, and the web app's domain doesn't matter.
+- **Scopes** limit what a client may do for its user. The user's own
+  permissions still apply on top (services check them):
+
+  | Scope | Lets a client | Needed by |
+  |---|---|---|
+  | `registry:read` | see what the user can see | every read |
+  | `registry:write` | change teams and applications the user manages | writes, unless the view sets `write_scope` |
+  | `registry:review` | record review decisions as the user | views with `write_scope = REVIEW_SCOPE` |
+
+  Clients get `registry:read` unless they ask for more. The consent page warns
+  before granting `registry:review`.
+- **Refusals** follow RFC 6750 and RFC 9728, so clients can find their way:
+  no or a bad token gets `401` with `WWW-Authenticate: Bearer ...,
+  resource_metadata="<origin>/.well-known/oauth-protected-resource/api"`; a
+  missing scope gets `403` with `error="insufficient_scope", scope="..."`.
+- **Discovery**: `/.well-known/oauth-protected-resource/api` (the API's
+  metadata: resource `<origin>/api`, authorization server, scopes) and
+  `/.well-known/oauth-authorization-server` (endpoints, S256 only).
+- **Audience** (RFC 8707): a token issued for another resource (such as the
+  future MCP endpoint) isn't accepted by the API.
+- **Deactivated users'** tokens stop working at once.
+- **Stored hashed**: tokens are kept as checksums, and the RFC 9700 security
+  settings (`COMPLIANT_BCP_RFC9700_*`) are all on.
+- **Development**: `dev.py` also accepts the session from `/accounts/login/`,
+  so the browsable API works; session requests aren't limited by scopes.
+
+### CORS
+
+The web app runs on another origin. `CORS_ALLOWED_ORIGINS` (environment,
+comma-separated) lists the origins whose pages may call `/api/`, `/o/` and
+`/.well-known/` from a browser. Credentials (cookies) aren't allowed: the
+bearer token is the credential.
 
 ### Serializers
 
@@ -699,7 +772,8 @@ tests/features/
   |---|---|
   | `api_client` | Unauthenticated DRF `APIClient` |
   | `user` | A saved user |
-  | `auth_client` | `APIClient` logged in as `user`. Most API tests want this |
+  | `auth_client` | `APIClient` logged in as `user`, without a token, so scopes don't limit it. Most API tests want this |
+  | `token_client` | `token_client("registry:read")`: an `APIClient` sending a real bearer token for `user` with those scopes. For testing authentication and scopes |
 
   Put a fixture in the lowest `conftest.py` that needs it.
 - Build test data with factories, not hand-written `create()` calls. Call
@@ -792,10 +866,8 @@ with the field error), not found (404). Public endpoints
 
 Don't introduce these without agreeing on them first:
 
-- **API authentication** (session, token or JWT). Until then, use
-  `auth_client` (`force_authenticate`) in tests.
-- **API versioning** (e.g. `/api/v1/`).
-- **CORS** for a separate frontend.
 - **Production server and deployment** (gunicorn/uvicorn, static files,
-  Dockerfile).
+  Dockerfile). The MCP endpoint (planned) will need an ASGI server.
+- **Single sign-on** (an identity provider in front of `/accounts/login/`).
+- **Machine clients** (CI, bots): client credentials and machine users.
 - **Login by email** instead of username.
