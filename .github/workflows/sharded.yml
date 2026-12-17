@@ -1,0 +1,82 @@
+name: Sharded
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "sharded/**"
+      - ".github/workflows/sharded.yml"
+  push:
+    branches: [main, sharded]
+    paths:
+      - "sharded/**"
+      - ".github/workflows/sharded.yml"
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same PR or branch supersedes the running check.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    # The first run without a mutmut cache tests every mutant.
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: sharded/apps/server
+    env:
+      # `make coverage-diff` compares against the PR's target branch.
+      DIFF_BASE: origin/${{ github.base_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # coverage-diff needs the target branch's history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: sharded/apps/server
+          enable-cache: true
+      # Fails if uv.lock is out of date with pyproject.toml.
+      - run: uv sync --locked
+      # mutmut reruns only mutants whose code, tests or config changed since
+      # the results it finds in mutants/, so keep them between runs.
+      - uses: actions/cache@v6
+        with:
+          path: sharded/apps/server/mutants
+          key: mutmut-${{ runner.os }}-${{ github.sha }}
+          restore-keys: mutmut-${{ runner.os }}-
+      # Lint, mypy, migrations, tests on Postgres (docker compose), diff
+      # coverage and mutation testing: README "Commands".
+      - run: make check
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: sharded/apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          working-directory: sharded/apps/web
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile
+      # Format, lint, import rules and type check.
+      - run: vp check
+      - run: vp test
+      - run: vp run build

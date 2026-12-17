@@ -74,6 +74,14 @@ variables override it, including ones passed to make, e.g.
 | `make db-logs` / `make db-shell` | Follow Postgres logs / open `psql` |
 | `make db-reset` | **Delete all local data**, then start a fresh database |
 
+CI (`.github/workflows/sharded.yml` at the root of the git repository) runs
+`uv sync --locked` and `make check` on every pull request to `main` and every
+push to `main` or `sharded` that touches `sharded/`, with Postgres from
+`compose.yaml` and no `.env` (settings fall back to their defaults).
+`coverage-diff` compares against the pull request's target branch (`main` on
+pushes), and mutmut's `mutants/` results are cached between runs, so only
+mutants affected by a change run again.
+
 ## Project layout
 
 ```
