@@ -53,7 +53,7 @@ pnpm test:browser
 
 Rebuild Storybook after source changes. Chromium reads the built catalog and runs axe against the default story of each component or its first example, plus every pattern and template, in both themes. All three engines exercise project creation, account and team changes, calendar selection, context menus, keyboard dismissal and focus restoration. Run just these journeys with `pnpm test:browser --grep @cross-browser`. These scans cover the rendered examples. Continue checking other interaction states and assistive technology manually.
 
-Visual tests compare the dashboard, setup, density and typography settings at 390px and 1280px in both themes. The reference images live in `test/browser/snapshots/`. Use macOS on Apple silicon and the pinned browser for comparisons because font rendering varies by platform. For an intentional visual change, inspect the failure diff first, run `pnpm update:snapshots`, review the changed PNGs, then rerun `pnpm test:browser`. CI uploads failures and traces for seven days. Use `pnpm exec playwright show-trace path/to/trace.zip` to inspect a trace.
+Visual tests compare the dashboard, setup, density, typography settings and workspace details at 390px and 1280px in both themes. The reference images live in `test/browser/snapshots/`. Use macOS on Apple silicon and the pinned browser for comparisons because font rendering varies by platform. For an intentional visual change, inspect the failure diff first, run `pnpm update:snapshots`, review the changed PNGs, then rerun `pnpm test:browser`. CI uploads failures and traces for seven days. Use `pnpm exec playwright show-trace path/to/trace.zip` to inspect a trace.
 
 ## Application templates
 
@@ -61,10 +61,36 @@ Open **Templates → Studio → Setup** to name a workspace, choose its density 
 
 Under **Templates → Membership**, **Sign In** uses read-only demonstration credentials and the displayed sample code. **Account Settings** lets you save or discard display and notification preferences. **Team Management** lets you add demo members, change roles and remove members. Use the navigation menu to switch views. Changes last until reload. These stories illustrate interface behavior only. They have no authentication service, persistent accounts or access enforcement.
 
+## Sharded quick start
+
+From the repository root, build Zai before adding the local package to the web app. The last two commands change the consuming app and are for the person integrating it.
+
+```sh
+(cd zai && pnpm install --frozen-lockfile && pnpm build)
+cd sharded/apps/web
+vp add zai@file:../../../zai
+```
+
+Keep the relative dependency and the app lockfile together. Build Zai first in CI too. Rebuild after changing Zai and refresh the app’s local dependency if its installed copy is stale.
+
+In the web app’s global CSS, declare the layer order before imports. Include Tailwind only once.
+
+```css
+@layer theme, base, zai, components, utilities;
+@import "tailwindcss";
+@import "zai/fonts.css";
+@import "zai/styles.css";
+@import "zai/tailwind.css";
+```
+
+Start with **Patterns → Workspace details → Overview** in Storybook. It shows how to combine a dismissible Banner, Avatar and AvatarGroup, a DescriptionList, an Accordion with a JSON CodeBlock, and Kbd labels. Give avatars meaningful names, group members stable IDs and description terms unique names. Match each AccordionTrigger’s `headingLevel` to the page outline. Tab between controls and use Enter or Space to toggle a section. Kbd only displays the key name. Register shortcuts in the app.
+
+Use a Client Component for interactive examples. Keep router state, saved preferences and data fetching in the app. To persist the navigation panel, pass `open` and `onOpenChange` to NavigationShell and store the preference in the app. Use `defaultOpen` for an initial preference only. The `labels` prop accepts `openNavigation`, `closeNavigation` and `main`.
+
 ## Use from an app
 
 1. Install and build Zai before installing a sibling app that uses it.
-2. Add `zai` as a pnpm file dependency. For an app at `sharded/apps/web`, the command is `pnpm add zai@file:../../../zai`. Use the path relative to the app's package directory. After rebuilding Zai, run `pnpm install --force` in the app to refresh the local copy.
+2. Add `zai` as a pnpm file dependency. Use the path relative to the app's package directory. After rebuilding Zai, run `pnpm install --force` in the app to refresh the local copy.
 3. Import `zai/styles.css` once in the app entry point or, for Next.js App Router, in the root layout. Load your app's reset and global styles separately.
 4. Import components from `zai`. In a Next.js App Router app, pass event handlers and other client-only props from a Client Component.
 
@@ -165,6 +191,8 @@ export function AssetControls() {
 ### Calendar and range selection
 
 `Calendar` uses React DayPicker. Choose `mode="single"`, `"multiple"` or `"range"`. Use local calendar dates, and set `defaultMonth` for a predictable starting view. Pass `disabled` to exclude dates. Give the calendar a name with `aria-label`. Supply `selected` and `onSelect` together for controlled selection.
+
+Pass a calendar locale object to `DateRangePicker` to localize month names and the formatted range. Set `dir="rtl"` for right-to-left content and supply `labels` for `placeholder`, `apply`, `clear` and `cancel`. See **Date Range Picker → Right To Left**.
 
 `DateRangePicker` opens a calendar from a labelled button. Choose the first and last dates, then press **Apply**. **Clear** commits `null`. Escape or **Cancel** discards the draft. Pass `disabledDays` to block dates and ranges across them. Use `value` and `onValueChange` for controlled selections. The consuming app decides how to serialize the dates.
 
@@ -345,7 +373,7 @@ export function Projects({ rows, create }: { rows: Project[]; create: () => void
 }
 ```
 
-- **DataTable** uses a visually hidden caption for its accessible name. Supply stable, unique row and column IDs. A column with `compare` cycles through ascending, descending and original order. Omit `selection` for a read-only table. For selectable rows, supply a distinct `getRowLabel` for each checkbox. Select all affects only the supplied rows and skips rows marked by `selection.isDisabled`. The app owns filtering, pagination and selection state.
+- **DataTable** uses a visually hidden caption for its accessible name. Supply stable, unique row and column IDs. A column with `compare` cycles through ascending, descending and original order. Omit `selection` for a read-only table. For selectable rows, supply a distinct `getRowLabel` for each checkbox. Use `filterRow` to filter before sorting and `hiddenColumnIds` to hide optional columns. Keep at least one data column visible. Select all affects only matching enabled rows and preserves other selections. Translate checkboxes with `selection.selectAllLabel` and `selection.selectRowLabel`. The app owns pagination and selection state.
 - **CommandMenu** opens with its trigger, ⌘K or Ctrl+K. Type to filter, use the arrow keys to highlight an item and press Enter to run it. Escape dismisses the dialog. Give each command a unique ID and descriptive label. Use `shortcut={false}` for additional menus or when the app handles the shortcut.
 - **Badge** uses short text with a neutral, info, success or danger tone. Always include the status in words.
 - **EmptyState** renders an `h2` with optional `description` and `actions`. Explain why the view is empty and offer a useful next action when available.

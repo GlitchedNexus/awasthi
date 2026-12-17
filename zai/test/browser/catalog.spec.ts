@@ -52,6 +52,7 @@ for (const theme of ["light", "dark"] as const) {
       "templates-studio--setup",
       "foundations-density--comparison",
       "patterns-settings--typography",
+      "patterns-workspace-details--overview",
     ]) {
       for (const width of [390, 1280]) {
         test(`@visual ${id} ${width}`, async ({ page }) => {
@@ -162,4 +163,36 @@ test("@cross-browser Sign in, edit preferences and manage members", async ({ pag
   await button("Account").click();
   await expect(display).toHaveValue("Morgan");
   await expect(topics).toContainText("Comments");
+});
+
+test("@cross-browser Explore workspace details by keyboard", async ({ page }) => {
+  await open(page, "patterns-workspace-details--overview", "light");
+  await page.getByRole("button", { name: "Dismiss announcement" }).click();
+  await expect(page.getByText(/Invitations expire/)).toHaveCount(0);
+  const config = page.getByRole("button", { name: "Configuration" });
+  await config.press("Enter");
+  await expect(config).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Tab");
+  const keys = page.getByRole("button", { name: "Keyboard shortcuts" });
+  await expect(keys).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(keys).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Ctrl", { exact: true })).toBeVisible();
+});
+test("@cross-browser Filter builds and hide a column", async ({ page }) => {
+  await open(page, "components-data-table--filter-and-columns", "dark");
+  await page.getByRole("checkbox", { name: "Failed only" }).click();
+  await expect(page.getByRole("row")).toHaveCount(2);
+  await expect(page.getByText("Signal")).toBeVisible();
+  await page.getByRole("checkbox", { name: "Show duration" }).click();
+  await expect(page.getByRole("columnheader", { name: "Duration" })).toHaveCount(0);
+});
+test("@cross-browser Dismiss an Arabic date range calendar", async ({ page }) => {
+  await open(page, "components-date-range-picker--right-to-left", "light");
+  const trigger = page.getByRole("button", { name: /الفترة/ });
+  await trigger.click();
+  await expect(page.locator(".zai-range-popup")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("button", { name: "تطبيق" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });

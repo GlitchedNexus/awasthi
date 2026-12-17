@@ -13,6 +13,9 @@ import { withClassName } from "../../class-name";
 
 export type DateRangePickerProps = {
   label: string;
+  locale?: ComponentProps<typeof Calendar>["locale"];
+  dir?: "ltr" | "rtl";
+  labels?: { placeholder?: string; apply?: string; clear?: string; cancel?: string };
   value?: DateRange | null;
   defaultValue?: DateRange;
   onValueChange?: (range: DateRange | null) => void;
@@ -24,6 +27,9 @@ export type DateRangePickerProps = {
 export type { DateRange };
 export function DateRangePicker({
   label,
+  locale,
+  dir,
+  labels,
   value,
   defaultValue,
   onValueChange,
@@ -41,7 +47,7 @@ export function DateRangePicker({
     onValueChange?.(range);
     setOpen(false);
   }
-  const format = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
+  const format = new Intl.DateTimeFormat(locale?.code ?? "en-US", { dateStyle: "medium" });
   return (
     <PopoverRoot
       open={open}
@@ -53,6 +59,7 @@ export function DateRangePicker({
       <PopoverTrigger
         render={
           <Button
+            dir={dir}
             variant="secondary"
             {...triggerProps}
             className={withClassName("zai-range-trigger", triggerProps?.className)}
@@ -60,17 +67,19 @@ export function DateRangePicker({
           />
         }
       >
-        {label}
+        {label}{" "}
         <span>
           {current?.from && current.to
             ? format.formatRange(current.from, current.to)
-            : "Select dates"}
+            : (labels?.placeholder ?? "Select dates")}
         </span>
       </PopoverTrigger>
-      <PopoverContent className="zai-range-popup">
+      <PopoverContent dir={dir} className="zai-range-popup">
         <PopoverTitle>{label}</PopoverTitle>
         <Calendar
           mode="range"
+          locale={locale}
+          dir={dir}
           resetOnSelect
           defaultMonth={current?.from ?? defaultMonth}
           selected={draft}
@@ -86,12 +95,14 @@ export function DateRangePicker({
               if (draft?.to) commit(draft);
             }}
           >
-            Apply
+            {labels?.apply ?? "Apply"}
           </Button>
           <Button size="sm" variant="secondary" onClick={() => commit(null)}>
-            Clear
+            {labels?.clear ?? "Clear"}
           </Button>
-          <PopoverClose render={<Button size="sm" variant="secondary" />}>Cancel</PopoverClose>
+          <PopoverClose render={<Button size="sm" variant="secondary" />}>
+            {labels?.cancel ?? "Cancel"}
+          </PopoverClose>
         </div>
       </PopoverContent>
     </PopoverRoot>

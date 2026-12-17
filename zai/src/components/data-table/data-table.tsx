@@ -13,6 +13,8 @@ export type DataTableColumn<Row> = {
 };
 
 export type DataTableSelection<Row> = {
+  selectAllLabel?: string;
+  selectRowLabel?: (name: string) => string;
   selectedIds: readonly string[];
   onChange: (ids: string[]) => void;
   getRowLabel: (row: Row) => string;
@@ -22,6 +24,8 @@ export type DataTableSelection<Row> = {
 export type DataTableProps<Row> = Omit<ComponentProps<"table">, "children"> & {
   caption: string;
   columns: readonly DataTableColumn<Row>[];
+  hiddenColumnIds?: readonly string[];
+  filterRow?: (row: Row) => boolean;
   rows: readonly Row[];
   getRowId: (row: Row) => string;
   selection?: DataTableSelection<Row>;
@@ -32,8 +36,10 @@ type Sort = { id: string; direction: "ascending" | "descending" };
 
 export function DataTable<Row>({
   caption,
-  columns,
-  rows,
+  columns: allColumns,
+  rows: allRows,
+  hiddenColumnIds,
+  filterRow,
   getRowId,
   selection,
   empty = "No results",
@@ -41,6 +47,10 @@ export function DataTable<Row>({
   ...props
 }: DataTableProps<Row>) {
   const [sort, setSort] = useState<Sort>();
+  const columns = hiddenColumnIds
+    ? allColumns.filter((column) => !hiddenColumnIds.includes(column.id))
+    : allColumns;
+  const rows = filterRow ? allRows.filter(filterRow) : allRows;
   const compare = columns.find((column) => column.id === sort?.id)?.compare;
   const displayed = compare
     ? [...rows].sort((a, b) => (sort?.direction === "descending" ? compare(b, a) : compare(a, b)))
@@ -75,7 +85,7 @@ export function DataTable<Row>({
             {selection && (
               <th scope="col" className="zai-table-check">
                 <Checkbox
-                  aria-label="Select all rows"
+                  aria-label={selection.selectAllLabel ?? "Select all rows"}
                   disabled={!enabledIds.length}
                   checked={count > 0 && count === enabledIds.length}
                   indeterminate={count > 0 && count < enabledIds.length}
@@ -121,7 +131,10 @@ export function DataTable<Row>({
                 {selection && (
                   <td className="zai-table-check">
                     <Checkbox
-                      aria-label={`Select ${selection.getRowLabel(row)}`}
+                      aria-label={
+                        selection.selectRowLabel?.(selection.getRowLabel(row)) ??
+                        `Select ${selection.getRowLabel(row)}`
+                      }
                       checked={selected.has(id)}
                       disabled={selection.isDisabled?.(row)}
                       onCheckedChange={(checked) => toggle([id], checked)}

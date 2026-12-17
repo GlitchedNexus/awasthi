@@ -49,3 +49,25 @@ test("switching pages replaces the tabs and renders standalone content without a
   await user.click(screen.getByRole("button", { name: "Files" }));
   expect(screen.getByRole("tabpanel")).toHaveTextContent("All files");
 });
+
+test("allows an app to control navigation visibility and labels", async () => {
+  const user = userEvent.setup();
+  let requested = false;
+  const props = {
+    logo: "Atlas",
+    pages,
+    labels: { openNavigation: "Ouvrir", main: "Accueil" },
+    onOpenChange: (next: boolean) => {
+      requested = next;
+    },
+  };
+  const { rerender } = render(<NavigationShell {...props} open={false} />);
+  const toggle = screen.getByRole("button", { name: "Ouvrir" });
+  await user.click(toggle);
+  expect(requested).toBe(true);
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  rerender(<NavigationShell {...props} open />);
+  expect(screen.getByRole("navigation", { name: "Accueil" })).toBeVisible();
+  await user.keyboard("{Escape}");
+  expect(requested).toBe(false);
+});

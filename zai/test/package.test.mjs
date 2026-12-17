@@ -5,6 +5,16 @@ import { resolve, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import {
+  AccordionRoot,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionPanel,
+  Avatar,
+  AvatarGroup,
+  Banner,
+  DescriptionList,
+  Kbd,
+  CodeBlock,
   Card,
   Grid,
   Stack,
@@ -645,4 +655,42 @@ await test("release preparation previews, updates and refuses empty follow-up re
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
+});
+
+test("workspace details render on the server with escaped code and accessible initials", () => {
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(Banner, null, "Workspace ready"),
+      createElement(Avatar, { name: "Sam Lee" }),
+      createElement(AvatarGroup, { members: [{ id: "alex", name: "Alex Chen" }] }),
+      createElement(DescriptionList, {
+        items: [{ term: "Shortcut", description: createElement(Kbd, null, "K") }],
+      }),
+      createElement(
+        AccordionRoot,
+        { defaultValue: ["config"] },
+        createElement(
+          AccordionItem,
+          { value: "config" },
+          createElement(AccordionTrigger, null, "Configuration"),
+          createElement(
+            AccordionPanel,
+            null,
+            createElement(CodeBlock, {
+              label: "Config",
+              language: "json",
+              code: '{"value":"<unsafe>"}',
+            }),
+          ),
+        ),
+      ),
+    ),
+  );
+  assert.match(html, /aria-label="Sam Lee"/);
+  assert.match(html, /Alex Chen/);
+  assert.match(html, /&lt;unsafe&gt;/);
+  assert.match(html, /Workspace ready/);
+  assert.match(html, /<kbd/);
 });

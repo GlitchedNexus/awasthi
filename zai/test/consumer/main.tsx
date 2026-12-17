@@ -1,4 +1,14 @@
 import {
+  AccordionRoot,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionPanel,
+  Avatar,
+  AvatarGroup,
+  Banner,
+  DescriptionList,
+  Kbd,
+  CodeBlock,
   Calendar,
   DateRangePicker,
   ContextMenuRoot,
@@ -83,6 +93,18 @@ function Report() {
 if (root) {
   createRoot(root).render(
     <main>
+      <Banner>Workspace ready</Banner>
+      <Avatar name="Sam Lee" />
+      <AvatarGroup members={[{ id: "alex", name: "Alex Chen" }]} />
+      <DescriptionList items={[{ term: "Shortcut", description: <Kbd>K</Kbd> }]} />
+      <AccordionRoot>
+        <AccordionItem value="config">
+          <AccordionTrigger>Configuration</AccordionTrigger>
+          <AccordionPanel>
+            <CodeBlock label="Config" language="json" code="{}" />
+          </AccordionPanel>
+        </AccordionItem>
+      </AccordionRoot>
       <Calendar mode="single" />
       <DateRangePicker label="Dates" />
       <ContextMenuRoot>

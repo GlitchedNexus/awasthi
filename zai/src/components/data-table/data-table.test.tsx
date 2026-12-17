@@ -76,3 +76,31 @@ test("empty results keep a named table, disable bulk selection and show the supp
   );
   expect(screen.getByRole("heading", { name: "No projects" })).toBeVisible();
 });
+
+test("bulk selection preserves filtered rows and hides optional cells", async () => {
+  const user = userEvent.setup();
+  let ids: string[] = [];
+  render(
+    <DataTable
+      caption="Projects"
+      rows={projects}
+      columns={[...columns, { id: "owner", header: "Owner", cell: () => "Sam" }]}
+      hiddenColumnIds={["owner"]}
+      filterRow={(row) => row === "Atlas"}
+      getRowId={(row) => row}
+      selection={{
+        selectedIds: ["Willow"],
+        onChange: (next) => {
+          ids = next;
+        },
+        getRowLabel: (row) => row,
+        selectAllLabel: "Tout sélectionner",
+        selectRowLabel: (name) => "Choisir " + name,
+      }}
+    />,
+  );
+  expect(screen.queryByText(/Owner|Sam|Willow/)).toBeNull();
+  expect(screen.getByRole("checkbox", { name: "Choisir Atlas" })).toBeEnabled();
+  await user.click(screen.getByRole("checkbox", { name: "Tout sélectionner" }));
+  expect(ids).toEqual(["Willow", "Atlas"]);
+});

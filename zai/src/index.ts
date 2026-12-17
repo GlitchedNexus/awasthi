@@ -202,3 +202,21 @@ export {
   type DateRangePickerProps,
   type DateRange,
 } from "./components/date-range-picker/date-range-picker";
+export {
+  AccordionRoot,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionPanel,
+  type AccordionItemProps,
+  type AccordionTriggerProps,
+  type AccordionPanelProps,
+} from "./components/accordion/accordion";
+export { Avatar, type AvatarProps } from "./components/avatar/avatar";
+export { AvatarGroup, type AvatarGroupProps } from "./components/avatar-group/avatar-group";
+export { Kbd, type KbdProps } from "./components/kbd/kbd";
+export { Banner, type BannerProps } from "./components/banner/banner";
+export {
+  DescriptionList,
+  type DescriptionListProps,
+} from "./components/description-list/description-list";
+export { CodeBlock, type CodeBlockProps } from "./components/code-block/code-block";

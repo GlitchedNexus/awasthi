@@ -60,9 +60,16 @@
     "tree"
   ],
   "preview": [
+    "accordion",
+    "avatar",
+    "avatar-group",
+    "banner",
     "calendar",
+    "code-block",
     "context-menu",
     "date-range-picker",
+    "description-list",
+    "kbd",
     "multi-select",
     "password-input",
     "pin-input",
