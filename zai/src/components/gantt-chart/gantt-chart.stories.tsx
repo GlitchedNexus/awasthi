@@ -44,6 +44,8 @@ function Plan({ initialZoom = "week" }: { initialZoom?: GanttZoom }) {
 }
 
 const meta = {
+  id: "components-gantt-chart",
+  title: "Data Visualization/Gantt Chart",
   component: GanttChart,
   render: () => <Plan />,
 } satisfies Meta;

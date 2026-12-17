@@ -1,0 +1,12 @@
+.zai-avatar {
+  @apply inline-grid size-10 shrink-0 place-items-center overflow-hidden bg-zai-surface-raised align-middle font-zai-mono text-zai-sm text-zai-text;
+}
+.zai-avatar[data-size="sm"] {
+  @apply size-8 text-zai-xs;
+}
+.zai-avatar[data-size="lg"] {
+  @apply size-12 text-zai-lg;
+}
+.zai-avatar-image {
+  @apply size-full object-cover;
+}

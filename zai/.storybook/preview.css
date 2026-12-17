@@ -118,3 +118,43 @@
 .shell-example :is(h1, p) {
   margin: 0;
 }
+
+.zai-brand-banner {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  background: var(--zai-color-action);
+  color: var(--zai-color-on-action);
+}
+.zai-brand-banner .zai-display {
+  padding: clamp(1rem, 4vw, 4rem);
+  font-size: clamp(2rem, 8vw, 7rem);
+}
+.zai-brand .zai-metadata {
+  font-size: var(--zai-text-xs);
+}
+
+.zai-template {
+  padding-block: var(--zai-gutter);
+}
+.zai-setup {
+  max-inline-size: 38rem;
+}
+
+.zai-project-owner {
+  display: none;
+}
+.zai-projects td:first-child {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 36rem) {
+  .zai-projects :is(td, th):nth-child(2) {
+    display: none;
+  }
+  .zai-project-owner {
+    display: block;
+    font-size: var(--zai-text-xs);
+  }
+  .zai-projects :is(td, th) {
+    padding-inline: var(--zai-space);
+  }
+}

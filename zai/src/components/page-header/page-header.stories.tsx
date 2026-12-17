@@ -3,9 +3,12 @@ import { PageHeader } from "./page-header";
 import { Button } from "../button/button";
 import { BreadcrumbItem, Breadcrumbs } from "../breadcrumbs/breadcrumbs";
 
-const meta = { component: PageHeader, args: { title: "Projects" } } satisfies Meta<
-  typeof PageHeader
->;
+const meta = {
+  id: "components-page-header",
+  title: "Layout/Page Header",
+  component: PageHeader,
+  args: { title: "Projects" },
+} satisfies Meta<typeof PageHeader>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

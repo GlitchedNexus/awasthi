@@ -1,0 +1,9 @@
+.zai-banner.zai-alert {
+  @apply w-full items-center border-s-0 border-b px-zai-gutter;
+}
+.zai-banner .zai-alert-action {
+  @apply flex items-center gap-2;
+}
+.zai-banner .zai-alert-icon {
+  margin-block-start: 0;
+}

@@ -1,3 +1,4 @@
+import { Checkbox, Stack } from "../../index";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "./data-table";
@@ -70,3 +71,28 @@ export default meta;
 export const Default: StoryObj<typeof meta> = {};
 export const Selectable: StoryObj<typeof meta> = { args: { selectable: true } };
 export const Empty: StoryObj<typeof meta> = { args: { empty: true } };
+
+function FilteredBuilds() {
+  const [failed, setFailed] = useState(false);
+  const [duration, setDuration] = useState(true);
+  return (
+    <Stack>
+      <label htmlFor="build-failed">
+        <Checkbox id="build-failed" checked={failed} onCheckedChange={setFailed} /> Failed only
+      </label>
+      <label htmlFor="build-duration">
+        <Checkbox id="build-duration" checked={duration} onCheckedChange={setDuration} /> Show
+        duration
+      </label>
+      <DataTable
+        caption="Build history"
+        columns={columns}
+        rows={builds}
+        getRowId={(row) => row.id}
+        hiddenColumnIds={duration ? [] : ["duration"]}
+        filterRow={(row) => !failed || !row.success}
+      />
+    </Stack>
+  );
+}
+export const FilterAndColumns: StoryObj<typeof meta> = { render: () => <FilteredBuilds /> };

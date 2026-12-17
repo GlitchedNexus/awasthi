@@ -35,10 +35,10 @@
      for color-blind readers; scripts/check-colors.mjs validates it. */
   --zai-chart-1: light-dark(var(--zai-blue-650), var(--zai-blue-600));
   --zai-chart-2: light-dark(var(--zai-orange-500), var(--zai-orange-450));
-  --zai-chart-3: light-dark(var(--zai-berry-600), var(--zai-berry-600));
-  --zai-chart-4: light-dark(var(--zai-green-500), var(--zai-green-450));
+  --zai-chart-3: light-dark(var(--zai-berry-650), var(--zai-berry-600));
+  --zai-chart-4: light-dark(var(--zai-green-550), var(--zai-green-450));
   --zai-chart-5: light-dark(var(--zai-violet-650), var(--zai-violet-600));
-  --zai-chart-6: light-dark(var(--zai-yellow-400), var(--zai-yellow-450));
+  --zai-chart-6: light-dark(var(--zai-yellow-500), var(--zai-yellow-450));
   --zai-chart-7: light-dark(var(--zai-red-600), var(--zai-red-600));
   --zai-chart-8: light-dark(var(--zai-jade-500), var(--zai-jade-450));
   --zai-chart-other: light-dark(var(--zai-gray-400), var(--zai-gray-400));
@@ -88,6 +88,11 @@
   --zai-weight-medium: 500;
   --zai-text-xs: 0.75rem;
   --zai-duration: 120ms;
+  --zai-duration-panel: calc(2 * var(--zai-duration));
+  --zai-ease-out: ease-out;
+  --zai-shadow-raised: 0 2px 6px light-dark(#0001, #0005);
+  --zai-gutter: clamp(1rem, 3vw, 2rem);
+  --zai-content-width: 72rem;
   --zai-text-sm: 0.875rem;
   --zai-text-md: 1rem;
   --zai-text-lg: 1.125rem;
@@ -100,6 +105,22 @@
   --zai-radius-panel: 0;
   --zai-z-overlay: 40;
   --zai-z-popover: 50;
+}
+
+:root,
+[data-zai-density="default"] {
+  --zai-control-height: calc(var(--zai-space) * 10);
+  --zai-panel-padding: calc(var(--zai-space) * 4);
+}
+
+[data-zai-density="compact"] {
+  --zai-control-height: calc(var(--zai-space) * 8);
+  --zai-panel-padding: calc(var(--zai-space) * 3);
+}
+
+[data-zai-density="comfortable"] {
+  --zai-control-height: calc(var(--zai-space) * 12);
+  --zai-panel-padding: calc(var(--zai-space) * 6);
 }
 
 [data-zai-theme="light"] {

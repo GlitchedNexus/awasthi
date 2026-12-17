@@ -1,4 +1,31 @@
 import {
+  AccordionRoot,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionPanel,
+  Avatar,
+  AvatarGroup,
+  Banner,
+  DescriptionList,
+  Kbd,
+  CodeBlock,
+  Calendar,
+  DateRangePicker,
+  ContextMenuRoot,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  MultiSelect,
+  Stepper,
+  PasswordInput,
+  PinInput,
+  FieldRoot,
+  FieldLabel,
+  NumberInput,
+  SearchInput,
+  Slider,
+  ToggleGroup,
+  ToggleGroupItem,
   Badge,
   Button,
   CopyButton,
@@ -66,6 +93,46 @@ function Report() {
 if (root) {
   createRoot(root).render(
     <main>
+      <Banner>Workspace ready</Banner>
+      <Avatar name="Sam Lee" />
+      <AvatarGroup members={[{ id: "alex", name: "Alex Chen" }]} />
+      <DescriptionList items={[{ term: "Shortcut", description: <Kbd>K</Kbd> }]} />
+      <AccordionRoot>
+        <AccordionItem value="config">
+          <AccordionTrigger>Configuration</AccordionTrigger>
+          <AccordionPanel>
+            <CodeBlock label="Config" language="json" code="{}" />
+          </AccordionPanel>
+        </AccordionItem>
+      </AccordionRoot>
+      <Calendar mode="single" />
+      <DateRangePicker label="Dates" />
+      <ContextMenuRoot>
+        <ContextMenuTrigger>Project</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Pin</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenuRoot>
+      <Stepper steps={["Profile", "Confirm"]} current={1} />
+      <MultiSelect
+        triggerProps={{ "aria-label": "Channels" }}
+        options={[{ label: "Web", value: "web" }]}
+      />
+      <PasswordInput aria-label="Password" />
+      <FieldRoot>
+        <FieldLabel>Code</FieldLabel>
+        <PinInput />
+      </FieldRoot>
+      <SearchInput aria-label="Find assets" />
+      <NumberInput aria-label="Copies" min={1} defaultValue={1} />
+      <Slider
+        label="Width"
+        defaultValue={[10, 90]}
+        onValueChange={(values) => values.map(Math.round)}
+      />
+      <ToggleGroup aria-label="File types" multiple>
+        <ToggleGroupItem value="image">Images</ToggleGroupItem>
+      </ToggleGroup>
       <PageHeader title="Workspace" actions={<CommandMenu commands={commands} />} />
       <DataTable
         caption="Projects"

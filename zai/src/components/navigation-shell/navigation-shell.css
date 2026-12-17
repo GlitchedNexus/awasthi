@@ -7,33 +7,18 @@
   line-height: var(--zai-leading-display);
   overflow-wrap: anywhere;
 }
-.zai-shell-toggle,
-.zai-shell-nav button {
-  @apply cursor-pointer border-0 bg-transparent text-zai-text;
-  font: inherit;
-}
 .zai-shell-toggle {
+  @apply cursor-pointer border-0 bg-transparent text-zai-text;
   @apply grid size-9 shrink-0 place-items-center p-0;
+  font: inherit;
 }
 .zai-shell-toggle .zai-icon {
   font-size: 1.5rem;
 }
-.zai-shell-toggle:hover,
-.zai-shell-nav button:hover {
+.zai-shell-toggle:hover {
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
-.zai-shell-nav {
-  @apply grid gap-1 p-2 text-zai-sm;
-}
-.zai-shell-nav button {
-  @apply px-3 py-2 text-start font-zai-medium tracking-tight uppercase;
-  overflow-wrap: anywhere;
-}
-.zai-shell-nav button[aria-current] {
-  @apply bg-zai-action text-zai-on-action;
-}
-.zai-shell-toggle:focus-visible,
-.zai-shell-nav button:focus-visible {
+.zai-shell-toggle:focus-visible {
   outline: var(--zai-focus-ring);
   outline-offset: var(--zai-focus-offset);
 }
@@ -61,9 +46,14 @@
   .zai-shell-toggle {
     @apply size-11;
   }
-  .zai-shell-nav button,
   .zai-shell .zai-layout-header .zai-tabs-tab {
     @apply min-h-11;
+  }
+}
+
+@media (max-width: 24rem) {
+  .zai-shell .zai-layout-header .zai-tabs-tab {
+    @apply min-w-11 px-2;
   }
 }
 

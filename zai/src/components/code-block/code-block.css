@@ -1,0 +1,23 @@
+.zai-code-block {
+  @apply m-0 min-w-0 border border-solid border-zai-divider bg-zai-surface text-zai-text;
+}
+.zai-code-block figcaption {
+  @apply flex flex-wrap items-center justify-between gap-2 bg-zai-surface-raised px-3 py-1 font-zai text-zai-sm;
+  overflow-wrap: anywhere;
+}
+.zai-code-block pre {
+  @apply m-0 overflow-x-auto p-zai-panel text-zai-sm;
+  line-height: var(--zai-line-height);
+}
+.zai-code-block code {
+  @apply font-zai-mono;
+}
+.zai-code-block [data-token="key"] {
+  @apply text-zai-info;
+}
+.zai-code-block [data-token="string"] {
+  @apply text-zai-success;
+}
+.zai-code-block [data-token="literal"] {
+  @apply text-zai-warning;
+}

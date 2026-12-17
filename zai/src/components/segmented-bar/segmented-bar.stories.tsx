@@ -11,6 +11,8 @@ const bytes = (value: number) =>
   }).format(value);
 
 const meta = {
+  id: "components-segmented-bar",
+  title: "Data Visualization/Segmented Bar",
   component: SegmentedBar,
   render: (args) => (
     <div style={{ maxInlineSize: "32rem" }}>

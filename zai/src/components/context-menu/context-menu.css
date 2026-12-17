@@ -1,0 +1,4 @@
+.zai-context-trigger:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}

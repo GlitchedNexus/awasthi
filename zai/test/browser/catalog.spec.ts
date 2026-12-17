@@ -1,0 +1,198 @@
+import { test, expect, type Page } from "@playwright/test";
+import axe from "axe-core";
+import { readFileSync } from "node:fs";
+
+type Theme = "light" | "dark";
+type Entry = { id: string; title: string; type: string };
+const { entries } = JSON.parse(readFileSync("storybook-static/index.json", "utf8")) as {
+  entries: Record<string, Entry>;
+};
+const examples = new Map<string, string>();
+for (const { id, type, title } of Object.values(entries)) {
+  if (type !== "story") continue;
+  const key = title.startsWith("Templates/") || title.startsWith("Patterns/") ? id : title;
+  if (!examples.has(key) || id.endsWith("--default")) examples.set(key, id);
+}
+
+async function open(page: Page, id: string, theme: Theme) {
+  // The test runs axe explicitly. Avoid a concurrent scan by the Storybook addon.
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}&audit=playwright`);
+  await expect(page.locator("html")).toHaveAttribute("data-zai-theme", theme);
+  await expect(page.locator("#storybook-root > :first-child")).toBeAttached();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+}
+
+async function audit(page: Page, selector = "#storybook-root") {
+  await page.addScriptTag({ content: axe.source });
+  const issues = await page.evaluate(async (root) => {
+    const engine = (window as typeof window & { axe: typeof axe }).axe;
+    const report = await engine.run(root);
+    return report.violations.map(({ id, nodes }) => ({
+      id,
+      targets: nodes.map((node) => node.target),
+      reason: nodes[0]?.failureSummary,
+    }));
+  }, selector);
+  expect(issues).toEqual([]);
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test.describe(theme, () => {
+    test.use({ colorScheme: theme });
+    for (const id of examples.values()) {
+      test(`@a11y ${id}`, async ({ page }) => {
+        await open(page, id, theme);
+        await audit(page);
+      });
+    }
+    for (const id of [
+      "templates-studio--dashboard",
+      "templates-studio--setup",
+      "foundations-density--comparison",
+      "patterns-settings--typography",
+      "patterns-workspace-details--overview",
+    ]) {
+      for (const width of [390, 1280]) {
+        test(`@visual ${id} ${width}`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 840 });
+          await open(page, id, theme);
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+          ).toBeLessThanOrEqual(width);
+          if (id === "templates-studio--dashboard") {
+            const table = page.locator(".zai-table-scroll");
+            expect(
+              await table.evaluate((element) => element.scrollWidth <= element.clientWidth),
+            ).toBe(true);
+          }
+          await expect(page).toHaveScreenshot(`${id}-${theme}-${width}.png`, { fullPage: true });
+        });
+      }
+    }
+  });
+}
+
+test("@cross-browser Set up a workspace and manage a project", async ({ page }) => {
+  await open(page, "templates-studio--setup", "light");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Continue").click();
+  await expect(page.getByLabel("Workspace name")).toBeFocused();
+  await page.getByLabel("Workspace name").fill("North studio");
+  await button("Continue").click();
+  await expect(page.getByRole("heading", { name: "Choose a density" })).toBeFocused();
+  await page.getByRole("radio", { name: "Compact" }).check();
+  await button("Continue").click();
+  await button("Back").click();
+  await expect(page.getByRole("radio", { name: "Compact" })).toBeChecked();
+  await button("Continue").click();
+  await button("Open workspace").click();
+  await expect(page.getByText("North studio")).toBeVisible();
+  await button("New project").click();
+  await expect(page.getByLabel("Project name")).toBeFocused();
+  await audit(page, '[role="dialog"]');
+  await page.keyboard.press("Escape");
+  await expect(button("New project")).toBeFocused();
+  await button("New project").click();
+  await page.getByLabel("Project name").fill("Atlas");
+  await button("Create project").click();
+  await page.getByRole("searchbox").fill("Atlas");
+  await expect(page.getByText("1 of 6 projects")).toBeVisible();
+  await button("Finish Atlas").click();
+  await button("Active").click();
+  await expect(page.getByText(/No matches/)).toBeVisible();
+  await button("Active").click();
+  await button("Reopen Atlas").click();
+  await button("Start over").click();
+  await expect(page.getByLabel("Workspace name")).toHaveValue("");
+});
+
+test("@cross-browser Navigate the calendar and dismiss overlays by keyboard", async ({ page }) => {
+  await open(page, "components-date-range-picker--default", "light");
+  const trigger = page.getByRole("button", { name: /Reporting period/ });
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const start = page.getByRole("button", { name: /October 1,/ });
+  await start.press("Enter");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(trigger).toContainText("2026");
+  await trigger.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await open(page, "components-context-menu--default", "dark");
+  const target = page.locator(".zai-context-trigger");
+  await target.press("Shift+F10");
+  await expect(page.getByRole("menuitem", { name: "Pin" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(target).toBeFocused();
+  await target.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Pin" }).click();
+  await expect(target).toContainText("Pinned");
+});
+
+test("@cross-browser Sign in, edit preferences and manage members", async ({ page }) => {
+  await open(page, "templates-membership--sign-in", "light");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Show password").click();
+  await button("Hide password").click();
+  await button("Continue").click();
+  await page.locator(".zai-pin-slot").first().focus();
+  await page.keyboard.type("123456");
+  await button("Verify").click();
+  const display = page.getByLabel("Display name");
+  await display.fill("Morgan");
+  const topics = page.getByRole("combobox", { name: /Notification topics/ });
+  await topics.press("Enter");
+  await page.getByRole("option", { name: "Comments" }).click();
+  await page.keyboard.press("Escape");
+  await button("Save changes").click();
+  await expect(page.getByRole("status")).toContainText("Saved");
+  await button("Open navigation").click();
+  await button("Team").click();
+  await page.getByLabel("Member name").fill("Alex");
+  await button("Add member").click();
+  await page.getByRole("combobox", { name: /Role for Alex/ }).click();
+  await page.getByRole("option", { name: "Editor" }).click();
+  await expect(page.getByRole("status")).toContainText("Role updated");
+  await button("Remove Alex").click();
+  await expect(page.getByRole("status")).toContainText("Alex removed");
+  await button("Account").click();
+  await expect(display).toHaveValue("Morgan");
+  await expect(topics).toContainText("Comments");
+});
+
+test("@cross-browser Explore workspace details by keyboard", async ({ page }) => {
+  await open(page, "patterns-workspace-details--overview", "light");
+  await page.getByRole("button", { name: "Dismiss announcement" }).click();
+  await expect(page.getByText(/Invitations expire/)).toHaveCount(0);
+  const config = page.getByRole("button", { name: "Configuration" });
+  await config.press("Enter");
+  await expect(config).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Tab");
+  const keys = page.getByRole("button", { name: "Keyboard shortcuts" });
+  await expect(keys).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(keys).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("Ctrl", { exact: true })).toBeVisible();
+});
+test("@cross-browser Filter builds and hide a column", async ({ page }) => {
+  await open(page, "components-data-table--filter-and-columns", "dark");
+  await page.getByRole("checkbox", { name: "Failed only" }).click();
+  await expect(page.getByRole("row")).toHaveCount(2);
+  await expect(page.getByText("Signal")).toBeVisible();
+  await page.getByRole("checkbox", { name: "Show duration" }).click();
+  await expect(page.getByRole("columnheader", { name: "Duration" })).toHaveCount(0);
+});
+test("@cross-browser Dismiss an Arabic date range calendar", async ({ page }) => {
+  await open(page, "components-date-range-picker--right-to-left", "light");
+  const trigger = page.getByRole("button", { name: /الفترة/ });
+  await trigger.click();
+  await expect(page.locator(".zai-range-popup")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("button", { name: "تطبيق" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});

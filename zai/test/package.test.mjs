@@ -1,7 +1,50 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import {
+  AccordionRoot,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionPanel,
+  Avatar,
+  AvatarGroup,
+  Banner,
+  DescriptionList,
+  Kbd,
+  CodeBlock,
+  Card,
+  Grid,
+  Stack,
+  Separator,
+  DatePicker,
+  FileUpload,
+  SheetRoot,
+  SheetTrigger,
+  Container,
+  Sidebar,
+  Toolbar,
+  ToolbarButton,
+  SplitPane,
+  Calendar,
+  DateRangePicker,
+  ContextMenuRoot,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  MultiSelect,
+  Stepper,
+  PasswordInput,
+  PinInput,
+  FieldRoot,
+  FieldLabel,
+  NumberInput,
+  SearchInput,
+  Slider,
+  ToggleGroup,
+  ToggleGroupItem,
   Badge,
   CommandMenu,
   DataTable,
@@ -83,6 +126,12 @@ await test("the public component entry keeps its client boundary and renders on 
 
 await test("the CSS export includes compiled component styles and central tokens", () => {
   const css = readFileSync(new URL(import.meta.resolve("zai/styles.css")), "utf8");
+  assert.match(css, /\.zai-layout-header\{[^}]*min-block-size:3rem/);
+  assert.match(css, /\.zai-layout-header\{[^}]*min-block-size:calc\(3\.25rem \+ 1px\)/);
+  assert.match(
+    css,
+    /@media[^{}]*24rem[^{}]*\{\.zai-shell \.zai-layout-header \.zai-tabs-tab\{[^}]*padding-inline:calc\(var\(--zai-space\) \* 2\)/,
+  );
   assert.match(css, /\.zai-dialog\b/);
   for (const selector of [
     "zai-textarea",
@@ -94,6 +143,28 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-toast",
     "zai-tooltip",
     "zai-badge",
+    "zai-card",
+    "zai-grid",
+    "zai-stack",
+    "zai-separator",
+    "zai-date-picker",
+    "zai-file-upload",
+    "zai-sheet",
+    "zai-container",
+    "zai-sidebar",
+    "zai-toolbar",
+    "zai-split-pane",
+    "zai-calendar",
+    "zai-range-trigger",
+    "zai-context-trigger",
+    "zai-stepper",
+    "zai-multi-select",
+    "zai-password",
+    "zai-pin-input",
+    "zai-number-input",
+    "zai-toggle-group",
+    "zai-slider",
+    "zai-search-input",
     "zai-page-header",
     "zai-empty-state",
     "zai-command-menu",
@@ -120,7 +191,7 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-tree-table",
     "zai-gantt",
   ]) {
-    assert.ok(css.includes(`.${selector}`));
+    assert.ok(css.includes(`.${selector}`), `Missing packaged style for .${selector}`);
   }
   assert.match(css, /--zai-color-divider:/);
   assert.match(css, /--zai-color-action:/);
@@ -388,4 +459,245 @@ await test("the Gantt chart renders the same schedule on the server with a fixed
   assert.match(html, /Duration 5 days/);
   assert.match(html, /data-dependency="draft&gt;review"/);
   assert.match(html, />Today</);
+});
+
+await test("layout and form components render from the package on the server", () => {
+  const html = renderToString(
+    createElement(
+      Grid,
+      null,
+      createElement(
+        Card,
+        null,
+        createElement(
+          Stack,
+          null,
+          createElement(DatePicker, { "aria-label": "Publish date" }),
+          createElement(Separator),
+          createElement(FileUpload, { "aria-label": "Cover" }),
+          createElement(SheetRoot, null, createElement(SheetTrigger, null, "Details")),
+        ),
+      ),
+    ),
+  );
+  assert.match(html, /type="date"/);
+  assert.match(html, /type="file"/);
+  assert.match(html, /role="separator"/);
+  assert.match(html, /Details/);
+});
+
+await test("workspace components expose navigation, actions and a resizable divider on the server", () => {
+  const html = renderToString(
+    createElement(
+      Container,
+      null,
+      createElement(SplitPane, {
+        label: "Library",
+        defaultSize: 35,
+        primary: createElement(
+          Sidebar,
+          { "aria-label": "Library" },
+          createElement("a", { href: "/files" }, "Files"),
+        ),
+        secondary: createElement(
+          Toolbar,
+          { "aria-label": "Actions" },
+          createElement(ToolbarButton, null, "Print"),
+        ),
+      }),
+    ),
+  );
+  assert.match(html, /<nav/);
+  assert.match(html, /role="toolbar"/);
+  assert.match(html, /aria-valuenow="35"/);
+  assert.match(html, /Print/);
+});
+
+await test("density and motion tokens are included in the published styles", () => {
+  const css = readFileSync(new URL(import.meta.resolve("zai/styles.css")), "utf8");
+  for (const mode of ["compact", "default", "comfortable"]) {
+    assert.ok(css.includes(`data-zai-density=${mode}`));
+  }
+  for (const token of [
+    "control-height",
+    "panel-padding",
+    "duration-panel",
+    "ease-out",
+    "shadow-raised",
+    "gutter",
+    "content-width",
+  ]) {
+    assert.ok(css.includes(`--zai-${token}:`));
+  }
+});
+
+await test("the built controls render searchable, numeric, range and toggle inputs on the server", () => {
+  const html = renderToString(
+    createElement(
+      "form",
+      null,
+      createElement(SearchInput, { "aria-label": "Search" }),
+      createElement(NumberInput, { "aria-label": "Copies", defaultValue: 3 }),
+      createElement(Slider, { label: "Width", defaultValue: [10, 20] }),
+      createElement(
+        ToggleGroup,
+        { "aria-label": "Types", defaultValue: ["pdf"] },
+        createElement(ToggleGroupItem, { value: "pdf" }, "PDF"),
+      ),
+    ),
+  );
+  assert.match(html, /type="search"/);
+  assert.match(html, /value="3"/);
+  assert.equal(html.match(/type="range"/g)?.length, 2);
+  assert.match(html, /aria-pressed="true"/);
+});
+
+await test("the public logo is a text-free square SVG", () => {
+  const svg = readFileSync(new URL(import.meta.resolve("zai/logo.svg")), "utf8");
+  assert.match(svg, /viewBox="0 0 64 64"/);
+  assert.match(svg, /<path\b/);
+  assert.doesNotMatch(svg, /<(text|image|foreignObject)\b/i);
+});
+
+await test("standalone token exports cover every theme, density and custom property", async () => {
+  const css = readFileSync(new URL(import.meta.resolve("zai/tokens.css")), "utf8");
+  assert.doesNotMatch(css, /\.zai-|@import/);
+  const keys = [...new Set([...css.matchAll(/(--zai-[\w-]+):/g)].map((match) => match[1]))].sort(
+    (a, b) => a.localeCompare(b),
+  );
+  const { default: tokens } = await import("zai/tokens.json", { with: { type: "json" } });
+  for (const scheme of ["light", "dark"]) {
+    for (const [mode, units] of Object.entries({ compact: 8, default: 10, comfortable: 12 })) {
+      const values = tokens[scheme][mode];
+      assert.deepEqual(
+        Object.keys(values).sort((a, b) => a.localeCompare(b)),
+        keys,
+      );
+      assert.doesNotMatch(JSON.stringify(values), /var\(|light-dark\(/);
+      assert.equal(values["--zai-control-height"], `calc(0.25rem * ${units})`);
+      assert.equal(
+        values["--zai-color-background"],
+        values[scheme === "light" ? "--zai-gray-0" : "--zai-gray-975"],
+      );
+    }
+  }
+  assert.notEqual(
+    tokens.light.default["--zai-shadow-raised"],
+    tokens.dark.default["--zai-shadow-raised"],
+  );
+});
+
+await test("calendar, navigation and access controls render without a browser", () => {
+  const html = renderToString(
+    createElement(
+      "div",
+      null,
+      createElement(Calendar, { mode: "single", defaultMonth: new Date(2026, 9, 1) }),
+      createElement(DateRangePicker, { label: "Period" }),
+      createElement(
+        ContextMenuRoot,
+        null,
+        createElement(ContextMenuTrigger, null, "Project"),
+        createElement(ContextMenuContent, null, createElement(ContextMenuItem, null, "Pin")),
+      ),
+      createElement(Stepper, { steps: ["Profile", "Confirm"], current: 0 }),
+      createElement(MultiSelect, {
+        options: [{ value: "app", label: "Application" }],
+        placeholder: "Channels",
+      }),
+      createElement(PasswordInput, { "aria-label": "Password" }),
+      createElement(
+        FieldRoot,
+        null,
+        createElement(FieldLabel, null, "Code"),
+        createElement(PinInput, { length: 4 }),
+      ),
+    ),
+  );
+  assert.match(html, /October 2026/);
+  assert.match(html, /Period/);
+  assert.match(html, /Project/);
+  assert.match(html, /aria-current="step"/);
+  assert.match(html, /Channels/);
+  assert.match(html, /type="password"/);
+  assert.equal(html.match(/zai-pin-slot/g)?.length, 4);
+});
+
+await test("each component family has exactly one maturity classification", () => {
+  const catalog = JSON.parse(readFileSync("src/maturity.json", "utf8"));
+  const entry = readFileSync("src/index.ts", "utf8");
+  const families = [
+    ...new Set(
+      Array.from(entry.matchAll(/from "\.\/components\/([\w-]+)\//g), (match) => match[1]),
+    ),
+  ];
+  const compare = (a, b) => a.localeCompare(b);
+  assert.deepEqual(
+    [...catalog.established, ...catalog.preview].sort(compare),
+    families.sort(compare),
+  );
+});
+
+await test("release preparation previews, updates and refuses empty follow-up releases", () => {
+  const temp = mkdtempSync(join(tmpdir(), "zai-release-"));
+  const run = (...args) =>
+    spawnSync(process.execPath, [resolve("scripts/prepare-release.mjs"), ...args], {
+      cwd: temp,
+      encoding: "utf8",
+    });
+  try {
+    const pkg = join(temp, "package.json");
+    const log = join(temp, "CHANGELOG.md");
+    writeFileSync(pkg, JSON.stringify({ name: "demo", version: "1.2.3" }));
+    writeFileSync(
+      log,
+      "# Changes\n\n## Unreleased\n\n- New controls\n\n## 1.2.3 — 2026-01-01\n\n- Earlier changes\n",
+    );
+    assert.match(run("minor").stdout, /1\.3\.0/);
+    assert.match(readFileSync(pkg, "utf8"), /1\.2\.3/);
+    assert.equal(run("minor", "--write").status, 0);
+    assert.equal(JSON.parse(readFileSync(pkg, "utf8")).version, "1.3.0");
+    assert.match(readFileSync(log, "utf8"), /## 1\.3\.0 .*\n\n- New controls/);
+    assert.notEqual(run("patch", "--write").status, 0);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+test("workspace details render on the server with escaped code and accessible initials", () => {
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(Banner, null, "Workspace ready"),
+      createElement(Avatar, { name: "Sam Lee" }),
+      createElement(AvatarGroup, { members: [{ id: "alex", name: "Alex Chen" }] }),
+      createElement(DescriptionList, {
+        items: [{ term: "Shortcut", description: createElement(Kbd, null, "K") }],
+      }),
+      createElement(
+        AccordionRoot,
+        { defaultValue: ["config"] },
+        createElement(
+          AccordionItem,
+          { value: "config" },
+          createElement(AccordionTrigger, null, "Configuration"),
+          createElement(
+            AccordionPanel,
+            null,
+            createElement(CodeBlock, {
+              label: "Config",
+              language: "json",
+              code: '{"value":"<unsafe>"}',
+            }),
+          ),
+        ),
+      ),
+    ),
+  );
+  assert.match(html, /aria-label="Sam Lee"/);
+  assert.match(html, /Alex Chen/);
+  assert.match(html, /&lt;unsafe&gt;/);
+  assert.match(html, /Workspace ready/);
+  assert.match(html, /<kbd/);
 });

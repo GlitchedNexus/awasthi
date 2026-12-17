@@ -1,0 +1,7 @@
+.zai-container {
+  @apply box-border mx-auto w-full min-w-0 px-zai-gutter;
+  max-inline-size: var(--zai-content-width);
+}
+.zai-container[data-fluid] {
+  max-inline-size: none;
+}

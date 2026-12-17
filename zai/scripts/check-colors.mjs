@@ -6,8 +6,7 @@
 //   must differ by OKLab ΔE×100 ≥ 8 under protanopia and deuteranopia (6 to 8 only warns),
 //   and by ≥ 15 for full-color vision. The first three must pass against each other too, for
 //   charts where any two series can touch. Each series sits in the mode's lightness band with
-//   enough chroma; one below 3:1 against the surface warns, because charts then rely on
-//   their labels and table view.
+//   enough chroma; each must clear 3:1 against its surface.
 // - Scales: lightness moves in one direction from low to high, and from the midpoint outward.
 import { readFileSync } from "node:fs";
 import { contrast, cvdDeltaE, deltaE, mixOver, oklch } from "./color-math.mjs";
@@ -108,10 +107,10 @@ for (const mode of ["light", "dark"]) {
     );
     const against = contrast(hex, t["color-surface"]);
     record(
-      against >= 3 ? "pass" : "warn",
+      against >= 3 ? "pass" : "fail",
       mode,
       "Series contrast",
-      `${label(index)} ${against.toFixed(2)}:1 on the surface${against >= 3 ? "" : ": charts must show labels or a table view"}`,
+      `${label(index)} ${against.toFixed(2)}:1 on the surface (needs 3:1)`,
     );
   });
   const pairs = [...series.slice(1).map((_, index) => [index, index + 1]), [0, 2]];

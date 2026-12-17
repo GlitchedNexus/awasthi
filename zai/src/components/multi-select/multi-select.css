@@ -1,0 +1,4 @@
+.zai-multi-select .zai-select-value {
+  @apply whitespace-normal text-start;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,9 @@
+.zai-search {
+  @apply relative flex min-w-0 items-center text-zai-text-muted;
+}
+.zai-search > .zai-icon {
+  @apply pointer-events-none absolute start-1 text-zai-md;
+}
+.zai-input.zai-search-input {
+  @apply min-w-0 ps-7;
+}

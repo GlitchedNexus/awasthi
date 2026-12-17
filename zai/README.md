@@ -12,7 +12,9 @@ pnpm storybook
 pnpm verify
 ```
 
-Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and system modes. Open **Components → Navigation Shell → Expanded** for a workspace with a sortable table, row selection, and searchable commands.
+Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and system modes. Open **Layout → Navigation Shell → Expanded** for a workspace with a sortable table, row selection, and searchable commands.
+
+The catalog groups stories under **Brand**, **Foundations**, **Layout**, **Components**, **Data Visualization**, **Patterns** and **Templates**. When moving an existing story, keep its original metadata `id` so bookmarked stories and docs keep working.
 
 Each component has a folder under `src/components/` for its implementation, styles, and any tests or stories that cover it. The Field examples and tests also cover Input.
 
@@ -27,10 +29,68 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 `pnpm verify` runs the same checks as the **Verify Zai** CI job. See [AGENTS.md](AGENTS.md) for the numbered contribution rules.
 
+## Size budgets and releases
+
+After the package and sample consumer builds, `pnpm check:size` measures gzip output and fails if the JavaScript entry exceeds 38 KiB, the stylesheet exceeds 14 KiB or the consumer's combined JavaScript exceeds 228 KiB. The consumer includes dependencies such as React and the calendar. `pnpm verify` runs this check. Review the build diff before adjusting the limits in `scripts/check-size.mjs`.
+
+Open **Foundations → Maturity → Catalog** to look up component families. Register each family once in `src/maturity.json`. Package tests compare the catalog with the public entry point.
+
+- **Preview** components can change in a minor release. Note changes and migration steps in the changelog.
+- **Established** components follow semantic versioning. Document a replacement and deprecate an API before removing it in a major release.
+
+Add release notes to **Unreleased** in [CHANGELOG.md](CHANGELOG.md). Run `pnpm release:prepare minor` to preview the next version and dated notes. Use `patch` for fixes or `major` for breaking changes. Append `--write` to update the local package version and move the pending notes under the new heading. Review the diff, run verification and commit both files together. This command leaves publishing and tagging to the maintainer.
+
+## Browser checks
+
+The **Zai browser checks** CI job runs Chromium, Firefox and WebKit through Playwright on macOS 15. The separate Ubuntu verification job still checks the package and builds Storybook. Run the following from `zai/` with Python 3 available for the loopback server.
+
+```sh
+pnpm exec playwright install chromium --only-shell
+pnpm exec playwright install firefox webkit
+pnpm build:storybook
+pnpm test:browser
+```
+
+Rebuild Storybook after source changes. Chromium reads the built catalog and runs axe against the default story of each component or its first example, plus every pattern and template, in both themes. All three engines exercise project creation, account and team changes, calendar selection, context menus, keyboard dismissal and focus restoration. Run just these journeys with `pnpm test:browser --grep @cross-browser`. These scans cover the rendered examples. Continue checking other interaction states and assistive technology manually.
+
+Visual tests compare the dashboard, setup, density, typography settings and workspace details at 390px and 1280px in both themes. The reference images live in `test/browser/snapshots/`. Use macOS on Apple silicon and the pinned browser for comparisons because font rendering varies by platform. For an intentional visual change, inspect the failure diff first, run `pnpm update:snapshots`, review the changed PNGs, then rerun `pnpm test:browser`. CI uploads failures and traces for seven days. Use `pnpm exec playwright show-trace path/to/trace.zip` to inspect a trace.
+
+## Application templates
+
+Open **Templates → Studio → Setup** to name a workspace, choose its density and review it before opening the dashboard. **Templates → Studio → Dashboard** starts directly in a sample studio. Create projects, search by name or owner, filter by status, sort columns and finish or reopen projects. These examples in [src/templates](src/templates) use local React state. Reloading resets the data. Copy the compositions into an app and connect its own routing and persistence.
+
+Under **Templates → Membership**, **Sign In** uses read-only demonstration credentials and the displayed sample code. **Account Settings** lets you save or discard display and notification preferences. **Team Management** lets you add demo members, change roles and remove members. Use the navigation menu to switch views. Changes last until reload. These stories illustrate interface behavior only. They have no authentication service, persistent accounts or access enforcement.
+
+## Sharded quick start
+
+From the repository root, build Zai before adding the local package to the web app. The last two commands change the consuming app and are for the person integrating it.
+
+```sh
+(cd zai && pnpm install --frozen-lockfile && pnpm build)
+cd sharded/apps/web
+vp add zai@file:../../../zai
+```
+
+Keep the relative dependency and the app lockfile together. Build Zai first in CI too. Rebuild after changing Zai and refresh the app’s local dependency if its installed copy is stale.
+
+In the web app’s global CSS, declare the layer order before imports. Include Tailwind only once.
+
+```css
+@layer theme, base, zai, components, utilities;
+@import "tailwindcss";
+@import "zai/fonts.css";
+@import "zai/styles.css";
+@import "zai/tailwind.css";
+```
+
+Start with **Patterns → Workspace details → Overview** in Storybook. It shows how to combine a dismissible Banner, Avatar and AvatarGroup, a DescriptionList, an Accordion with a JSON CodeBlock, and Kbd labels. Give avatars meaningful names, group members stable IDs and description terms unique names. Match each AccordionTrigger’s `headingLevel` to the page outline. Tab between controls and use Enter or Space to toggle a section. Kbd only displays the key name. Register shortcuts in the app.
+
+Use a Client Component for interactive examples. Keep router state, saved preferences and data fetching in the app. To persist the navigation panel, pass `open` and `onOpenChange` to NavigationShell and store the preference in the app. Use `defaultOpen` for an initial preference only. The `labels` prop accepts `openNavigation`, `closeNavigation` and `main`.
+
 ## Use from an app
 
 1. Install and build Zai before installing a sibling app that uses it.
-2. Add `zai` as a pnpm file dependency. For an app at `sharded/apps/web`, the command is `pnpm add zai@file:../../../zai`. Use the path relative to the app's package directory. After rebuilding Zai, run `pnpm install --force` in the app to refresh the local copy.
+2. Add `zai` as a pnpm file dependency. Use the path relative to the app's package directory. After rebuilding Zai, run `pnpm install --force` in the app to refresh the local copy.
 3. Import `zai/styles.css` once in the app entry point or, for Next.js App Router, in the root layout. Load your app's reset and global styles separately.
 4. Import components from `zai`. In a Next.js App Router app, pass event handlers and other client-only props from a Client Component.
 
@@ -87,6 +147,101 @@ export function ProjectSettings() {
 }
 ```
 
+### Search, numeric values and toggles
+
+Open **Patterns → Search and filtering → Asset Library** to combine a query with file type filters. **Patterns → Settings → Typography** pairs precise numeric entry and a stepped slider with a live preview.
+
+- Give `SearchInput` a visible `FieldLabel`. It preserves native search semantics and the input ref. Keep filtering, fetching and debouncing in the app.
+- Pair `NumberInput` with a `FieldLabel`. Use `min`, `max` and `step` for bounds and increments. `onValueChange` receives a number or `null` when cleared. Use `incrementLabel` and `decrementLabel` to distinguish multiple steppers.
+- Give `ToggleGroup` an accessible name and each `ToggleGroupItem` a unique value. Both single and multiple selection use arrays. Single selection permits clearing. Use a radio group for a required form choice. Arrow keys move focus and Space toggles the focused item.
+- Give `Slider` a visible `label`. Pass a number for a single handle or an ordered pair for a range. Use `getThumbLabel` to customize handle names. Use `onValueChange` for live updates and `onValueCommitted` for work that should wait until editing ends.
+
+```tsx
+import {
+  FieldLabel,
+  FieldRoot,
+  NumberInput,
+  SearchInput,
+  Slider,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "zai";
+
+export function AssetControls() {
+  return (
+    <>
+      <FieldRoot>
+        <FieldLabel>Search assets</FieldLabel>
+        <SearchInput name="query" placeholder="Title or ID" />
+      </FieldRoot>
+      <ToggleGroup aria-label="Formats" multiple defaultValue={["svg"]}>
+        <ToggleGroupItem value="svg">SVG</ToggleGroupItem>
+        <ToggleGroupItem value="png">PNG</ToggleGroupItem>
+      </ToggleGroup>
+      <FieldRoot>
+        <FieldLabel>Copies</FieldLabel>
+        <NumberInput name="copies" min={1} max={10} defaultValue={1} />
+      </FieldRoot>
+      <Slider label="Width (px)" min={100} max={2000} step={100} defaultValue={[400, 1200]} />
+    </>
+  );
+}
+```
+
+### Calendar and range selection
+
+`Calendar` uses React DayPicker. Choose `mode="single"`, `"multiple"` or `"range"`. Use local calendar dates, and set `defaultMonth` for a predictable starting view. Pass `disabled` to exclude dates. Give the calendar a name with `aria-label`. Supply `selected` and `onSelect` together for controlled selection.
+
+Pass a calendar locale object to `DateRangePicker` to localize month names and the formatted range. Set `dir="rtl"` for right-to-left content and supply `labels` for `placeholder`, `apply`, `clear` and `cancel`. See **Date Range Picker → Right To Left**.
+
+`DateRangePicker` opens a calendar from a labelled button. Choose the first and last dates, then press **Apply**. **Clear** commits `null`. Escape or **Cancel** discards the draft. Pass `disabledDays` to block dates and ranges across them. Use `value` and `onValueChange` for controlled selections. The consuming app decides how to serialize the dates.
+
+```tsx
+import { Calendar, DateRangePicker } from "zai";
+
+<>
+  <Calendar mode="single" aria-label="Delivery day" disabled={{ dayOfWeek: [0, 6] }} />
+  <DateRangePicker label="Report dates" defaultMonth={new Date(2026, 9, 1)} />
+</>;
+```
+
+### Membership and navigation controls
+
+- Use `FieldRoot` and `FieldLabel` around `MultiSelect`, `PasswordInput` and `PinInput`. Use `FieldError` for validation. Give each multi-select option a unique string value. The form receives repeated entries under its `name`.
+- `PasswordInput` starts concealed and defaults to `autoComplete="current-password"`. Use `new-password` for a new password. `PinInput` accepts numeric codes by default and preserves leading zeroes. Use `mask` to obscure the characters.
+- `Stepper` takes unique step names and a zero-based `current` index. Supplying `onStepChange` makes completed steps buttons. Label the sequence with `aria-label`.
+- Compose `ContextMenuRoot`, `ContextMenuTrigger`, `ContextMenuContent` and `ContextMenuItem`. Name the content with `aria-label`. Right-click, long-press or focus the trigger and press Shift + F10. Keep essential actions available outside the context menu too.
+
+```tsx
+import { FieldRoot, FieldLabel, MultiSelect, PinInput, Stepper } from "zai";
+
+<>
+  <Stepper steps={["Profile", "Verify"]} current={1} aria-label="Setup" />
+  <FieldRoot>
+    <FieldLabel>Verification code</FieldLabel>
+    <PinInput name="code" length={6} required />
+  </FieldRoot>
+  <FieldRoot>
+    <FieldLabel>Topics</FieldLabel>
+    <MultiSelect name="topics" options={[{ value: "projects", label: "Projects" }]} />
+  </FieldRoot>
+</>;
+```
+
+## Standalone tokens
+
+`pnpm build` generates two framework-independent exports from the palette and semantic declarations. The full `zai/styles.css` already includes the same tokens.
+
+- Import `zai/tokens.css` for only the CSS custom properties, theme selectors and density overrides. Font files are available separately through `zai/fonts.css`.
+- Import `zai/tokens.json` for a map keyed by theme, density and CSS property name. Each combination includes the full palette and semantic values. References and `light-dark()` are resolved. Lengths and expressions such as `calc()`, `clamp()` and `color-mix()` remain CSS strings.
+
+```js
+import tokens from "zai/tokens.json" with { type: "json" };
+
+const background = tokens.dark.compact["--zai-color-background"];
+const padding = tokens.light.default["--zai-panel-padding"];
+```
+
 ## Theme
 
 [`src/styles/tokens.css`](src/styles/tokens.css) holds the shared identity. Each color token picks a step of the color scales for light mode first and dark mode second. Edit values here to update every app. The same file holds the chart colors, typography, spacing, corner radii, elevation, and overlay levels. [`src/styles/tailwind.css`](src/styles/tailwind.css) maps these tokens to Tailwind utility names.
@@ -103,6 +258,12 @@ Apps using Tailwind v4 can add this to their Tailwind input CSS and keep the usu
 ```
 
 This adds utilities such as `bg-zai-surface`, `text-zai-text`, `border-zai-border`, and `rounded-zai-control`. Apps that need a theme adjustment can override a `--zai-*` variable in app CSS loaded after `zai/styles.css`.
+
+## Logo
+
+[Lattice](src/brand/zai.svg) is Zai’s text-free mark. Its interwoven bars follow the 4px spacing grid. Import `zai/logo.svg` through an SVG asset loader. Keep its square proportions and transparent background. Use `alt="Zai"` when the mark stands alone and `alt=""` beside the visible name.
+
+The standalone SVG uses ink (`#151513`). For a theme-aware mark, use it as a CSS mask with `var(--zai-color-text)`. For expressive applications, switch the fill to `--zai-color-ultramarine`, `--zai-color-berry` or `--zai-color-jade`. See **Brand → Identity → Overview** in Storybook for each treatment in light and dark mode.
 
 ## Design guide
 
@@ -218,7 +379,7 @@ export function Projects({ rows, create }: { rows: Project[]; create: () => void
 }
 ```
 
-- **DataTable** uses a visually hidden caption for its accessible name. Supply stable, unique row and column IDs. A column with `compare` cycles through ascending, descending and original order. Omit `selection` for a read-only table. For selectable rows, supply a distinct `getRowLabel` for each checkbox. Select all affects only the supplied rows and skips rows marked by `selection.isDisabled`. The app owns filtering, pagination and selection state.
+- **DataTable** uses a visually hidden caption for its accessible name. Supply stable, unique row and column IDs. A column with `compare` cycles through ascending, descending and original order. Omit `selection` for a read-only table. For selectable rows, supply a distinct `getRowLabel` for each checkbox. Use `filterRow` to filter before sorting and `hiddenColumnIds` to hide optional columns. Keep at least one data column visible. Select all affects only matching enabled rows and preserves other selections. Translate checkboxes with `selection.selectAllLabel` and `selection.selectRowLabel`. The app owns pagination and selection state.
 - **CommandMenu** opens with its trigger, ⌘K or Ctrl+K. Type to filter, use the arrow keys to highlight an item and press Enter to run it. Escape dismisses the dialog. Give each command a unique ID and descriptive label. Use `shortcut={false}` for additional menus or when the app handles the shortcut.
 - **Badge** uses short text with a neutral, info, success or danger tone. Always include the status in words.
 - **EmptyState** renders an `h2` with optional `description` and `actions`. Explain why the view is empty and offer a useful next action when available.
@@ -260,7 +421,7 @@ export function Reports() {
 
 ## Charts and figures
 
-Open **Components → Chart → Dashboard Layout** in Storybook to see the charts together. Every chart is built on its own SVG with d3 scales and uses the chart colors from `tokens.css`.
+Open **Data Visualization → Chart → Dashboard Layout** in Storybook to see the charts together. Every chart is built on its own SVG with d3 scales and uses the chart colors from `tokens.css`.
 
 ```tsx
 import { BarChart, LineChart, StatTile } from "zai";
@@ -373,3 +534,116 @@ export function Plan({ tasks, today }: { tasks: Task[]; today: Date }) {
 - **Zoom.** `zoom` is `"day"`, `"week"`, `"month"` or `"quarter"`. Day zoom shades weekends.
 - **Details.** Hovering or focusing a row shows its dates, duration, progress and dependencies in a tooltip, and focus scrolls the bar into view.
 - **Surface.** Sticky columns and the header paint `--zai-tree-surface`, which defaults to the page background. Set it to the color behind the chart when it sits on a card. The same applies to `TreeTable`.
+
+## Brand foundations and layout
+
+Open **Brand → Identity → Overview** in Storybook for the typographic name treatment, colour accents, spacing, voice, icons and motion. **Review release** opens a working sheet example.
+
+Use `Grid` for responsive columns. Each track defaults to a minimum of 16rem and shrinks to fit narrower containers. Use `Stack` to space children in a column or a wrapping row. Both accept a numeric `gap` in multiples of `--zai-space` (4px by default). A `Card` groups content visually. Give the content a meaningful heading. Use `Separator` for a thematic break and `aria-hidden` for decorative rules.
+
+```tsx
+import { Card, Grid, Separator, Stack } from "zai";
+
+<Grid minWidth="14rem" gap={4}>
+  <Card>
+    <Stack>
+      <h2>Identity</h2>
+      <Separator />
+      <span>Logos and colour references</span>
+    </Stack>
+  </Card>
+  <Card variant="filled">
+    <h2>Photography</h2>
+  </Card>
+</Grid>;
+```
+
+## Sheets, dates and files
+
+Use a `SheetTitle` to name each modal panel and include a visible `SheetClose`. The default edge is right. Set `side="left"` on `SheetContent` for the opposite edge.
+
+```tsx
+import {
+  Button,
+  DatePicker,
+  FieldLabel,
+  FieldRoot,
+  FileUpload,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetRoot,
+  SheetTitle,
+  SheetTrigger,
+} from "zai";
+
+<SheetRoot>
+  <SheetTrigger render={<Button />}>Review release</SheetTrigger>
+  <SheetContent>
+    <SheetTitle>Campaign artwork</SheetTitle>
+    <SheetDescription>Choose a release date and cover.</SheetDescription>
+    <FieldRoot>
+      <FieldLabel>Release date</FieldLabel>
+      <DatePicker name="release" min="2026-01-01" />
+    </FieldRoot>
+    <label htmlFor="cover">Cover image</label>
+    <FileUpload id="cover" name="cover" accept="image/png,image/jpeg" />
+    <SheetClose render={<Button />}>Close</SheetClose>
+  </SheetContent>
+</SheetRoot>;
+```
+
+`DatePicker` uses the browser's date control. Values, `min` and `max` use YYYY-MM-DD. Pair two labelled pickers for ranges, as shown in **Date Picker → Range**.
+
+`FileUpload` uses native file selection and drag-and-drop where supported. Associate a visible label using `htmlFor` and `id`. Use `multiple` for batches and `onFilesChange` to receive a `File[]`. The app handles validation, uploads and progress. **File Upload → Image Preview** demonstrates a local preview with sample progress.
+
+## Workspace foundations
+
+Open **Patterns → Workspace → Library** in Storybook. Choose a guideline, toggle the preview or resize the divider. Use the Storybook density menu to preview a different scale. **Foundations → Density → Comparison** shows all three together.
+
+Set `data-zai-density` on the document root for the whole app, including overlays rendered into the body. Set it on a subtree for a local override. At the default root font size, the scale is as follows.
+
+| Density     | Minimum control height | Card padding |
+| ----------- | ---------------------- | ------------ |
+| compact     | 32px                   | 12px         |
+| default     | 40px                   | 16px         |
+| comfortable | 48px                   | 24px         |
+
+Density adjusts default buttons, toolbar actions, inputs, select triggers, block skeletons and cards. Explicit small and large button sizes and the navigation header stay stable.
+
+- Use `--zai-gutter` for responsive page margins and `--zai-panel-padding` inside panels.
+- Use outlined or filled cards for ordinary groups. Use `variant="raised"` for a subtle shadow. Reserve `--zai-shadow-overlay` for overlays.
+- Use `--zai-duration` for short feedback and `--zai-duration-panel` with `--zai-ease-out` for panel movement. Enable transitions inside `prefers-reduced-motion: no-preference`.
+
+### Workspace components
+
+`Container` centers content up to 72rem including gutters. Pass `fluid` for the full available width. `Sidebar` is a navigation landmark. Supply a name and direct links or buttons, mark the active item with `aria-current="page"`, and handle routing in the app.
+
+```tsx
+import { Container, Sidebar, SplitPane, Toolbar, ToolbarButton } from "zai";
+
+<Container>
+  <SplitPane
+    label="Library"
+    defaultSize={35}
+    primary={
+      <Sidebar aria-label="Library">
+        <a href="/files" aria-current="page">
+          Files
+        </a>
+        <a href="/archive">Archive</a>
+      </Sidebar>
+    }
+    secondary={
+      <Toolbar aria-label="File actions">
+        <ToolbarButton onClick={rename}>Rename</ToolbarButton>
+        <ToolbarButton onClick={archive}>Archive</ToolbarButton>
+      </Toolbar>
+    }
+  />
+</Container>;
+```
+
+Name the toolbar and use `ToolbarButton` for arrow-key navigation. Set `orientation="vertical"` for up and down navigation. Give icon-only buttons an accessible name.
+
+Name the divider after the primary pane. Drag it or focus it and use Left and Right to resize in five percentage point steps. Home and End select the limits of 15% and 85%. The primary pane starts on the right in RTL layouts. Use `size` with `onSizeChange` for a controlled split or `defaultSize` for an initial percentage.

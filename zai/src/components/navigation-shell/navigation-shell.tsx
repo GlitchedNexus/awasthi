@@ -1,6 +1,7 @@
 import { Fragment, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { MenuIcon } from "lucide-react";
+import { Sidebar } from "../sidebar/sidebar";
 import { BaseLayout } from "../base-layout/base-layout";
 import { Icon } from "../icon/icon";
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from "../tabs/tabs";
@@ -16,6 +17,9 @@ export type NavigationPage = {
 export type NavigationShellProps = {
   logo: ReactNode;
   pages: readonly NavigationPage[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  labels?: { openNavigation?: string; closeNavigation?: string; main?: string };
   defaultOpen?: boolean;
   pageId?: string;
   tabId?: string;
@@ -26,13 +30,21 @@ export type NavigationShellProps = {
 export function NavigationShell({
   logo,
   pages,
+  open: controlledOpen,
+  onOpenChange,
+  labels,
   defaultOpen = false,
   pageId,
   tabId,
   onPageChange,
   onTabChange,
 }: NavigationShellProps) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const open = controlledOpen ?? internalOpen;
+  function setOpen(next: boolean) {
+    if (controlledOpen === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  }
   const [selectedPage, setSelectedPage] = useState<string>();
   const [selection, setSelection] = useState<{ page: string; tab: string }>();
   const sidebarId = useId();
@@ -81,7 +93,11 @@ export function NavigationShell({
                 type="button"
                 ref={toggle}
                 className="zai-shell-toggle"
-                aria-label={open ? "Close navigation" : "Open navigation"}
+                aria-label={
+                  open
+                    ? (labels?.closeNavigation ?? "Close navigation")
+                    : (labels?.openNavigation ?? "Open navigation")
+                }
                 aria-expanded={open}
                 aria-controls={sidebarId}
                 onClick={() => setOpen(!open)}
@@ -102,7 +118,7 @@ export function NavigationShell({
           </>
         }
         sidebar={
-          <nav aria-label="Main" className="zai-shell-nav">
+          <Sidebar aria-label={labels?.main ?? "Main"} className="zai-shell-nav">
             {pages.map((item) => (
               <button
                 key={item.id}
@@ -113,7 +129,7 @@ export function NavigationShell({
                 {item.label}
               </button>
             ))}
-          </nav>
+          </Sidebar>
         }
         pageLayout={
           activeTab ? (

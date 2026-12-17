@@ -1,0 +1,10 @@
+.zai-card {
+  @apply box-border min-w-0 rounded-zai-panel border border-solid border-zai-divider bg-zai-surface p-zai-panel font-zai text-zai-text;
+  overflow-wrap: anywhere;
+}
+.zai-card[data-variant="filled"] {
+  @apply border-transparent bg-zai-surface-raised;
+}
+.zai-card[data-variant="raised"] {
+  @apply shadow-zai-raised;
+}

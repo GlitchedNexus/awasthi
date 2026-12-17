@@ -1,6 +1,6 @@
 .zai-button {
   @apply box-border inline-flex cursor-pointer items-center justify-center rounded-zai-control border border-solid border-transparent gap-2 px-5 font-zai-medium;
-  min-block-size: calc(var(--zai-space) * 10);
+  min-block-size: var(--zai-control-height);
 }
 
 .zai-button[data-size="sm"] {

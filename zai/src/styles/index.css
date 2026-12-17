@@ -43,6 +43,35 @@
 @import "../components/heatmap/heatmap.css" layer(zai);
 @import "../components/tree/tree.css" layer(zai);
 @import "../components/gantt-chart/gantt-chart.css" layer(zai);
+@import "../components/card/card.css" layer(zai);
+@import "../components/stack/stack.css" layer(zai);
+@import "../components/grid/grid.css" layer(zai);
+@import "../components/separator/separator.css" layer(zai);
+@import "../components/date-picker/date-picker.css" layer(zai);
+@import "../components/sheet/sheet.css" layer(zai);
+@import "../components/file-upload/file-upload.css" layer(zai);
+@import "../components/container/container.css" layer(zai);
+@import "../components/sidebar/sidebar.css" layer(zai);
+@import "../components/toolbar/toolbar.css" layer(zai);
+@import "../components/split-pane/split-pane.css" layer(zai);
+@import "../components/number-input/number-input.css" layer(zai);
+@import "../components/toggle-group/toggle-group.css" layer(zai);
+@import "../components/search-input/search-input.css" layer(zai);
+@import "../components/slider/slider.css" layer(zai);
+@import "../components/password-input/password-input.css" layer(zai);
+@import "../components/pin-input/pin-input.css" layer(zai);
+@import "../components/multi-select/multi-select.css" layer(zai);
+@import "../components/context-menu/context-menu.css" layer(zai);
+@import "../components/stepper/stepper.css" layer(zai);
+@import "../components/calendar/calendar.css" layer(zai);
+@import "../components/date-range-picker/date-range-picker.css" layer(zai);
+@import "../components/accordion/accordion.css" layer(zai);
+@import "../components/avatar/avatar.css" layer(zai);
+@import "../components/avatar-group/avatar-group.css" layer(zai);
+@import "../components/kbd/kbd.css" layer(zai);
+@import "../components/banner/banner.css" layer(zai);
+@import "../components/description-list/description-list.css" layer(zai);
+@import "../components/code-block/code-block.css" layer(zai);
 @reference "tailwindcss";
 
 @theme inline {
@@ -87,7 +116,7 @@
 
   :is(.zai-input, .zai-select-trigger) {
     @apply box-border w-full rounded-zai-control border-0 border-b border-solid border-zai-border bg-transparent px-0;
-    min-block-size: calc(var(--zai-space) * 10);
+    min-block-size: var(--zai-control-height);
   }
 
   :where(.zai-input, .zai-select-trigger, .zai-checkbox, .zai-radio, .zai-switch):hover:not(

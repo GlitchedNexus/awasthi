@@ -8,6 +8,8 @@ type Month = (typeof signupsBySource)[number];
 const ms = (value: number) => `${value} ms`;
 
 const meta = {
+  id: "components-line-chart",
+  title: "Data Visualization/Line Chart",
   component: LineChart,
   parameters: { layout: "padded" },
   render: (args) => (
