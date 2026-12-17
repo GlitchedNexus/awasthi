@@ -74,6 +74,14 @@ variables override it, including ones passed to make, e.g.
 | `make db-logs` / `make db-shell` | Follow Postgres logs / open `psql` |
 | `make db-reset` | **Delete all local data**, then start a fresh database |
 
+CI (`.github/workflows/sharded.yml` at the root of the git repository) runs
+`uv sync --locked` and `make check` on every pull request to `main` and every
+push to `main` or `sharded` that touches `sharded/`, with Postgres from
+`compose.yaml` and no `.env` (settings fall back to their defaults).
+`coverage-diff` compares against the pull request's target branch (`main` on
+pushes), and mutmut's `mutants/` results are cached between runs, so only
+mutants affected by a change run again.
+
 ## Project layout
 
 ```
@@ -439,12 +447,14 @@ users' agents over MCP (see "MCP"), which requires OAuth 2.1.
   Applications"). The web app is a *public* client with the *authorization
   code* grant and its exact redirect URIs.
 - **Redirect URIs** must be https, except back to the user's own machine
-  (`127.0.0.1`, `::1`), where plain http is allowed on any port:
-  command-line agents receive the code on a port they pick at sign-in
-  (RFC 8252), and a local web app runs on `http://127.0.0.1:5173`. Not
-  `localhost`: a name can resolve elsewhere (RFC 8252 section 8.3). Any other
-  http redirect is refused at sign-in (`core.oauth2_validator`), even if it
-  was registered.
+  (`127.0.0.1`, `::1`, `localhost`), where plain http is allowed on any
+  port: command-line agents receive the code on a port they pick at sign-in
+  (RFC 8252), and a local web app runs on `http://127.0.0.1:5173`.
+  `localhost` is permitted but not recommended by RFC 8252 (section 8.3: a
+  name can resolve elsewhere); it's allowed because many command-line agents
+  sign in through `http://localhost:<port>/callback` and can't be told
+  otherwise. Any other http redirect is refused at sign-in
+  (`core.oauth2_validator`), even if it was registered.
 - **Signing in**: the client sends the browser to `/o/authorize/` with S256
   PKCE (required; `plain` and no PKCE are refused). The user signs in at
   `/accounts/login/` (a session on this origin, used only for this step),
