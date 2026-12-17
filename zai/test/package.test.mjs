@@ -83,6 +83,8 @@ await test("the public component entry keeps its client boundary and renders on 
 
 await test("the CSS export includes compiled component styles and central tokens", () => {
   const css = readFileSync(new URL(import.meta.resolve("zai/styles.css")), "utf8");
+  assert.match(css, /\.zai-layout-header\{[^}]*min-block-size:3rem/);
+  assert.match(css, /\.zai-layout-header\{[^}]*min-block-size:calc\(3\.25rem \+ 1px\)/);
   assert.match(css, /\.zai-dialog\b/);
   for (const selector of [
     "zai-textarea",
