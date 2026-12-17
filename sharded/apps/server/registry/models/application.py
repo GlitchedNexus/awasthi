@@ -10,6 +10,7 @@ from core.history import track_history
 from core.models import TimeStampedModel
 from core.validators import DNS_LABEL_PATTERN, validate_dns_label
 from teams.models import Team, TeamMembership
+from users.models import User
 
 # The code becomes the application's Kubernetes namespace. 50 rather than 63
 # leaves room for a "-<environment>" suffix later.
@@ -75,6 +76,15 @@ EDITABLE_FIELDS: dict[str, frozenset[str]] = {
 # Applications that are over: they need no contact.
 CLOSED_STATUSES = frozenset({_S.REJECTED, _S.DECOMMISSIONED})
 
+# Applications that were approved at some point: the catalog everyone may see.
+# The rest (drafts, reviews in progress, rejections) only the owning team,
+# reviewers and org admins see (``ApplicationQuerySet.visible_to``).
+CATALOG_STATUSES = frozenset({_S.APPROVED, _S.SUSPENDED, _S.DECOMMISSIONED})
+
+# What the owning team's managers can do to an application (registry.services);
+# Application.team_actions() says which of them its status allows.
+TEAM_ACTIONS = ("edit", "submit", "withdraw", "decommission", "delete")
+
 
 class ApplicationQuerySet(models.QuerySet["Application"]):
     def needing_contact(self) -> ApplicationQuerySet:
@@ -87,6 +97,43 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
             team=OuterRef("owner_team"), user=OuterRef("technical_contact"), user__is_active=True
         )
         return self.exclude(status__in=CLOSED_STATUSES).exclude(Exists(contact_is_active_member))
+
+    def visible_to(self, user: User) -> ApplicationQuerySet:
+        """The applications ``user`` may see.
+
+        Everyone sees the catalog (``CATALOG_STATUSES``); the owning team's
+        members, reviewers and org admins also see the rest.
+        """
+        if user.is_reviewer or user.is_org_admin:
+            return self.all()
+        in_owner_team = TeamMembership.objects.filter(team=OuterRef("owner_team"), user=user)
+        return self.filter(Q(status__in=CATALOG_STATUSES) | Q(Exists(in_owner_team)))
+
+    def matching(
+        self,
+        *,
+        status: str | None = None,
+        owner_team: str | None = None,
+        criticality: str | None = None,
+        needs_contact: bool,
+    ) -> ApplicationQuerySet:
+        """Filter by the list filters clients use (``ApplicationFilterSerializer``)."""
+        applications = self
+        if status:
+            applications = applications.filter(status=status)
+        if owner_team:
+            applications = applications.filter(owner_team__slug=owner_team)
+        if criticality:
+            applications = applications.filter(criticality=criticality)
+        if needs_contact:
+            applications = applications.needing_contact()
+        return applications
+
+    def with_can_manage(self, user: User) -> ApplicationQuerySet:
+        """Annotate ``can_manage``: whether ``user`` manages the owning team, in one query."""
+        return self.annotate(
+            can_manage=Exists(Team.objects.managed_by(user).filter(pk=OuterRef("owner_team")))
+        )
 
 
 ApplicationManager = models.Manager.from_queryset(ApplicationQuerySet)
@@ -184,3 +231,18 @@ class Application(TimeStampedModel):
 
     def editable_fields(self) -> frozenset[str]:
         return EDITABLE_FIELDS[self.status]
+
+    def team_actions(self) -> frozenset[str]:
+        """What the owning team's managers may do to it now (``registry.services``).
+
+        Some of ``TEAM_ACTIONS``. Reviewers' outcomes aren't here: they belong
+        to the approvals app.
+        """
+        possible = {
+            "edit": bool(self.editable_fields()),
+            "submit": self.can_move_to(ApplicationStatus.SUBMITTED),
+            "withdraw": self.status == ApplicationStatus.SUBMITTED,
+            "decommission": self.can_move_to(ApplicationStatus.DECOMMISSIONED),
+            "delete": self.status == ApplicationStatus.DRAFT,
+        }
+        return frozenset(action for action, allowed in possible.items() if allowed)

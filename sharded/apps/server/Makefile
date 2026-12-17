@@ -67,9 +67,11 @@ check: lint typecheck migrations-check test coverage-diff mutate
 
 # --- Server ----------------------------------------------------------------
 
-# Development server with auto-reload (config.settings.dev).
+# Development server with auto-reload (config.settings.dev): the API, the
+# admin and the MCP endpoint (/mcp), which needs an ASGI server.
 dev:
-	$(MANAGE) runserver $(HOST):$(PORT)
+	DJANGO_SETTINGS_MODULE=config.settings.dev uv run uvicorn config.asgi:application \
+		--reload --host $(HOST) --port $(PORT)
 
 # Production settings, no reload; needs DJANGO_SECRET_KEY. Not a production
 # server: deploy behind gunicorn/uvicorn instead.

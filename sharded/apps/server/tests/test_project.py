@@ -2,12 +2,15 @@
 
 import os
 import re
+from collections.abc import Iterator
 
 import pgtrigger
 import pytest
 from django.db import connection
-from django.urls import reverse
+from django.urls import URLPattern, URLResolver, get_resolver, reverse
+from rest_framework.settings import api_settings
 from rest_framework.test import APIClient
+from rest_framework.views import APIView
 
 
 def test_openapi_schema_generates(api_client: APIClient) -> None:
@@ -15,7 +18,11 @@ def test_openapi_schema_generates(api_client: APIClient) -> None:
 
     assert response.status_code == 200
     assert response.data["openapi"].startswith("3.")
-    assert "/api/health/" in response.data["paths"]
+    assert {"/api/health/", "/api/v1/users/me/"} <= set(response.data["paths"])
+    # Each operation names the scope its token needs.
+    assert response.data["paths"]["/api/v1/users/me/"]["get"]["security"] == [
+        {"oauth2": ["registry:read"]}
+    ]
 
 
 @pytest.mark.django_db
@@ -45,5 +52,31 @@ def test_database_triggers_match_the_code() -> None:
     }
 
     assert {name for name, status in statuses.items() if status != "INSTALLED"} == set()
-    # 8 tracked models x (3 tracking + 2 append-only) + 2 registry + 2 approvals rules.
-    assert len(statuses) == 44
+    # 9 tracked models x (3 tracking + 2 append-only) + 2 registry + 2 approvals rules.
+    assert len(statuses) == 49
+
+
+def _api_views(
+    patterns: list[URLPattern | URLResolver], prefix: str = ""
+) -> Iterator[tuple[str, type[APIView]]]:
+    """Every DRF view under /api/v1/, with its route."""
+    for pattern in patterns:
+        route = prefix + str(pattern.pattern)
+        if isinstance(pattern, URLResolver):
+            yield from _api_views(pattern.url_patterns, route)
+        elif route.startswith("api/v1/") and hasattr(pattern.callback, "cls"):
+            yield route, pattern.callback.cls
+
+
+API_VIEWS = sorted(_api_views(get_resolver().url_patterns), key=lambda item: item[0])
+
+
+def test_there_are_api_views_to_check() -> None:
+    assert len(API_VIEWS) > 0
+
+
+@pytest.mark.parametrize(("route", "view"), API_VIEWS)
+def test_every_api_view_checks_token_scopes(route: str, view: type[APIView]) -> None:
+    # A view that sets permission_classes replaces the defaults: it must keep
+    # both, e.g. [*api_settings.DEFAULT_PERMISSION_CLASSES, IsReviewer].
+    assert set(api_settings.DEFAULT_PERMISSION_CLASSES) <= set(view.permission_classes), route

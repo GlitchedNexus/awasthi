@@ -6,6 +6,7 @@ Django + Django REST framework API, backed by PostgreSQL.
 |---|---|
 | Python and dependencies | [uv](https://docs.astral.sh/uv/) (Python 3.14, pinned in `.python-version`) |
 | Web framework | Django 6.1, Django REST framework |
+| API authentication | django-oauth-toolkit (OAuth 2.1: this server issues and checks tokens), django-cors-headers |
 | API docs | drf-spectacular (OpenAPI 3) |
 | Database | PostgreSQL 18 in Docker (`compose.yaml`), psycopg 3, django-pgtrigger (triggers declared on models), django-pghistory (change history) |
 | Formatting and linting | ruff |
@@ -37,6 +38,9 @@ make dev                # http://127.0.0.1:8000
 | URL | What |
 |---|---|
 | `/api/health/` | Liveness check (public) |
+| `/api/v1/...` | The API, version 1 (needs a bearer token; see "API authentication") |
+| `/o/authorize/`, `/o/token/` | OAuth 2.1 authorization server |
+| `/accounts/login/` | Sign-in page for the OAuth authorization step |
 | `/api/docs/` | Swagger UI |
 | `/api/redoc/` | ReDoc |
 | `/api/schema/` | Raw OpenAPI schema |
@@ -62,7 +66,7 @@ variables override it, including ones passed to make, e.g.
 | `make coverage-diff` | Fail unless every line changed since `origin/main` is run by a test (`DIFF_BASE=...` to compare elsewhere). Uses the last `make test` |
 | `make mutate` | Mutation testing; fail if any mutant survives (see "Test quality") |
 | `make check` | `lint` + `typecheck` + `migrations-check` + `test` + `coverage-diff` + `mutate`: **what must pass before merging** |
-| `make dev` | Dev server with auto-reload (`config.settings.dev`) |
+| `make dev` | Dev server with auto-reload (`config.settings.dev`): uvicorn serving the API, the admin and `/mcp` |
 | `make run` | Server with production settings, no reload; needs `DJANGO_SECRET_KEY`. Not a production server |
 | `make makemigrations` / `make migrate` | Create / apply migrations |
 | `make schema` | Write and validate `openapi.yaml` |
@@ -80,30 +84,41 @@ apps/server/
       base.py             # everything shared
       dev.py  test.py  prod.py
     urls.py               # root URLconf
-    asgi.py  wsgi.py
+    asgi.py               # Django, and the MCP server at /mcp
+    wsgi.py               # Django only (no /mcp)
   core/                   # cross-cutting code: health check, service errors, shared bases
     exceptions.py         # ServiceError and subclasses, raised by services
     exception_handler.py  # turns them into API responses
     models/               # abstract bases only (TimeStampedModel); no tables
     validators.py         # shared validators (validate_dns_label)
     history.py            # track_history: change history for a model
+    authentication.py     # OAuth2Authentication: bearer tokens, 401 challenges, history context
+    permissions.py        # HasTokenScope and the scope names
+    schema.py             # how the OpenAPI schema describes authentication
     views/
       __init__.py         # re-exports every view
       health.py
     urls.py
-  users/                  # custom User model
+  users/                  # custom User model; /api/v1/users/ (me, me/agents/)
     models/
       __init__.py         # re-exports every model
       user.py
       auth_history.py     # proxies that record history of Django's auth tables (roles, permissions)
+      oauth_history.py    # proxy that records history of registered OAuth clients, and who connected them
+    services/  serializers/  views/  urls.py
+    templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
-    models/  services/  admin.py  migrations/
+    models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/teams/
   registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
-    models/  services/  admin.py  migrations/
+    models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/registry/
   approvals/              # ApprovalDecision: reviewers' decisions, the only way to approve
-    models/  services/  admin.py  migrations/
+    models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/approvals/
+  agents/                 # the MCP server (/mcp): users' agents work through tools; no models
+    tools/                # one module per resource, each listing its TOOLS; base.py: what they share
+    gate.py               # in front of /mcp: origin, token for /mcp, scope per tool
+    server.py             # builds the SDK's app; with_mcp() routes /mcp beside Django
   tests/                  # unit tests mirror the source tree; feature tests in tests/features/
   compose.yaml            # local Postgres
   pyproject.toml          # dependencies and all tool configuration
@@ -180,8 +195,9 @@ Each Django app is a top-level package in `apps/server`. To add one:
    `services/` once the app has business logic (see "Services"), and delete
    the generated `tests.py`: tests live in `tests/<name>/`.
 3. Add `"<name>"` to the `# Local` section of `INSTALLED_APPS` in `base.py`.
-4. If it has endpoints, give it a `urls.py` and include it in `config/urls.py`
-   under `api/<name>/`.
+4. If it has endpoints, give it a `urls.py` with `app_name = "<name>"` and add
+   it to `api_v1` in `config/urls.py` (served at `api/v1/<name>/`; reversed as
+   `"v1:<name>:<url name>"`).
 5. Create `tests/<name>/__init__.py` and its test modules.
 6. Register it with the import rules in `pyproject.toml`
    (`[tool.importlinter]`): add it to `root_packages` and to every contract
@@ -269,12 +285,14 @@ update that changes a recorded field, and every delete.
 - **Who and where**: `pghistory.middleware.HistoryMiddleware` attaches the
   logged-in user's id and the URL to every change made in a request. Scripts
   and the shell can set their own: `with pghistory.context(user=..., reason=...):`.
-  DRF logs users in after middleware runs, so API requests will need their own
-  context once API authentication is decided.
+  DRF authenticates after middleware runs, so `core.authentication` adds the
+  API user, and the OAuth client acting for them (`client`, `client_id`), to
+  that context: history shows "alice, through Claude".
 - **History can't be changed or deleted**: each event table has
   `<app>_<model>event_no_update` / `_no_delete` triggers.
 - **Tracked**: `Team`, `TeamMembership`, `Application`, `User` (without
-  `password` and `last_login`), and Django's auth tables: who is in which
+  `password` and `last_login`), registered OAuth clients (without
+  `client_secret`; tokens and grants aren't tracked), and Django's auth tables: who is in which
   group, who has which permission directly, groups themselves, and what each
   group grants. `ApprovalDecision` isn't: decisions can't change, so the table
   is its own history. Nor are sessions (they hold login data), the admin log,
@@ -325,8 +343,9 @@ update that changes a recorded field, and every delete.
 - Create users with `create_user()`, never `User.objects.create()` or by
   setting `user.password`: only the manager hashes the password.
 - **Don't delete users; deactivate them**: untick "Active" in the admin
-  (`is_active = False`). They can no longer log in, and records that point to
-  them stay. Deleting a user with team memberships fails anyway
+  (`is_active = False`). They can no longer log in, their API tokens stop
+  working on the next request (`core.authentication` checks), and records that
+  point to them stay. Deleting a user with team memberships fails anyway
   (`on_delete=PROTECT`).
 - **Roles are groups**, created by migrations: "Reviewers" (decide on
   applications, `approvals.decide`) and "Org admins" (manage any team,
@@ -346,10 +365,18 @@ update that changes a recorded field, and every delete.
 
 ### API (Django REST framework)
 
-- All endpoints live under `/api/`.
+- Endpoints live under `/api/v1/<app>/`: URL-path versioning, DRF's
+  `NamespaceVersioning` (`request.version` is `"v1"`). Infrastructure stays
+  unversioned: `/api/health/`, `/api/schema|docs|redoc/`, `/o/`, `/.well-known/`.
+  A breaking change gets a new version beside the old one.
 - Defaults, set in `REST_FRAMEWORK` in `base.py`:
-  - **Authentication required.** Public endpoints must opt out explicitly with
-    `permission_classes = [AllowAny]` (see `core/views.py`).
+  - **A bearer token is required** (see "API authentication"). Public endpoints
+    must opt out explicitly with `permission_classes = [AllowAny]` (see
+    `core/views/health.py`).
+  - **The token must have the request's scope** (`core.permissions.HasTokenScope`).
+    A view that sets `permission_classes` replaces the defaults, so keep them:
+    `[*api_settings.DEFAULT_PERMISSION_CLASSES, IsReviewer]`
+    (`tests/test_project.py` checks every `/api/v1/` view).
   - Page-number pagination, 50 per page.
   - JSON only; the clickable browsable API is enabled in `dev.py` only.
 - Every endpoint must appear correctly in the OpenAPI docs. When
@@ -357,6 +384,166 @@ update that changes a recorded field, and every delete.
   without a serializer, or an action whose input and output serializers
   differ), describe it with `@extend_schema`. Run `make schema` to check for
   warnings.
+- **Natural keys in URLs** where a resource has one: `/teams/<slug>/`. Things
+  that only exist inside another resource nest under it, by id:
+  `/teams/<slug>/members/<id>/` (an id from another team is a 404 there).
+- **Who sees what.** Teams and members: everyone signed in. Applications:
+  everyone sees the catalog (`registry.models.application.CATALOG_STATUSES`:
+  approved, suspended, decommissioned); the owning team's members, reviewers
+  and org admins also see drafts, reviews and rejections. A manager method
+  says it once (`Application.objects.visible_to(user)`), and every view and
+  tool starts from it, so something hidden is a 404 just like something that
+  doesn't exist. One leak is accepted: registering a code a hidden draft
+  holds is a 409, because codes are unique. Review decisions
+  (`ApprovalDecision.objects.visible_to`) are stricter: only the owning team,
+  reviewers and org admins see them, even on a catalog application, since a
+  review's comments are between the team and its reviewers.
+- **Reviews**: `POST /approvals/decisions/` records a decision through
+  `decide()`, which moves the application on (`write_scope = REVIEW_SCOPE`).
+  `GET /approvals/queue/` is a reviewer's queue: submitted applications,
+  longest waiting first, without their own teams' (`review_queue()`), each with
+  the `outcomes` they may record.
+- **Lifecycle changes are actions**, not field writes: `status` is read-only,
+  and `POST /applications/<code>/submit/` (`withdraw`, `decommission`) calls
+  the matching service and responds with the application.
+- **Who is asking**: `users.views.signed_in_user(request)` gives the request's
+  `User`, typed, for passing to services.
+- **Say what the user may do.** Output serializers carry a read-only `can`
+  object (`"can": {"manage": true}` on a team; on an application, which of
+  `TEAM_ACTIONS` its status allows, plus `editable_fields`), so clients don't
+  re-implement the rules. It only guides clients: services still check every request.
+- **No query per row.** Lists annotate what they need in one query (e.g.
+  `Team.objects.with_can_manage(user)`, which mirrors `Team.can_be_managed_by`
+  and is tested against it) and `select_related` what they show. Each list's
+  feature tests pin its query count with `django_assert_num_queries` for one
+  and several rows.
+- **List filters** are query parameters validated by a
+  `<Resource>FilterSerializer` (a bad value is a 400 with the field's error),
+  applied in `get_queryset()` and documented with
+  `@extend_schema(parameters=[<Resource>FilterSerializer])`. Free-text search
+  uses DRF's `SearchFilter`. (django-filter isn't used: it has no type
+  information, and its stubs are years behind.)
+- **PATCH is a partial update**, so DRF skips `required`: an input serializer
+  whose field is the whole change checks for it in `validate()` (see
+  `TeamMembershipUpdateSerializer`). There is no `PUT`
+  (`http_method_names`).
+
+### API authentication
+
+OAuth 2.1, with this server as both the authorization server
+([django-oauth-toolkit](https://django-oauth-toolkit.readthedocs.io/), under
+`/o/`) and the resource server. The same tokens serve the web app and, later,
+users' agents over MCP (see "MCP"), which requires OAuth 2.1.
+
+- **Clients** are registered in the admin ("Django OAuth Toolkit →
+  Applications"). The web app is a *public* client with the *authorization
+  code* grant and its exact redirect URIs.
+- **Redirect URIs** must be https, except back to the user's own machine
+  (`127.0.0.1`, `::1`), where plain http is allowed on any port:
+  command-line agents receive the code on a port they pick at sign-in
+  (RFC 8252), and a local web app runs on `http://127.0.0.1:5173`. Not
+  `localhost`: a name can resolve elsewhere (RFC 8252 section 8.3). Any other
+  http redirect is refused at sign-in (`core.oauth2_validator`), even if it
+  was registered.
+- **Signing in**: the client sends the browser to `/o/authorize/` with S256
+  PKCE (required; `plain` and no PKCE are refused). The user signs in at
+  `/accounts/login/` (a session on this origin, used only for this step),
+  allows the client on the consent page, and the client exchanges the code at
+  `/o/token/`. Access tokens last 15 minutes; refresh tokens rotate, and
+  reusing an old one revokes the whole family.
+- **Calling the API**: `Authorization: Bearer <token>`, never in the URL. No
+  cookies, so no CSRF, and the web app's domain doesn't matter.
+- **Connected apps and agents**: `GET /api/v1/users/me/agents/` lists the
+  clients holding a token that still works for the signed-in user
+  (`OAuthClient.objects.connected_to`), with their scopes; `DELETE
+  .../agents/<id>/` disconnects one (`users.services.disconnect_agent`): its
+  tokens and unused codes are revoked, so its next request gets a 401 and it
+  must ask on the consent page again. Disconnecting is a write, so it needs
+  `registry:write`; an agent with that scope could also disconnect the user's
+  other agents (a token can't yet tell the web app from an agent).
+- **Scopes** limit what a client may do for its user. The user's own
+  permissions still apply on top (services check them):
+
+  | Scope | Lets a client | Needed by |
+  |---|---|---|
+  | `registry:read` | see what the user can see | every read |
+  | `registry:write` | change teams and applications the user manages | writes, unless the view sets `write_scope` |
+  | `registry:review` | record review decisions as the user | views with `write_scope = REVIEW_SCOPE` |
+
+  Clients get `registry:read` unless they ask for more. The consent page warns
+  before granting `registry:review`.
+- **Refusals** follow RFC 6750 and RFC 9728, so clients can find their way:
+  no or a bad token gets `401` with `WWW-Authenticate: Bearer ...,
+  resource_metadata="<origin>/.well-known/oauth-protected-resource/api"`; a
+  missing scope gets `403` with `error="insufficient_scope", scope="..."`.
+- **Discovery**: `/.well-known/oauth-protected-resource/api` (the API's
+  metadata: resource `<origin>/api`, authorization server, scopes) and
+  `/.well-known/oauth-authorization-server` (endpoints, S256 only).
+- **Audience** (RFC 8707): a token issued for another resource (such as the
+  MCP endpoint) isn't accepted by the API.
+- **Agents register themselves** with Client ID Metadata Documents
+  (`CIMD_ENABLED`): their `client_id` is an https URL describing them, which
+  this server fetches. Anyone may register, but nothing happens until a user
+  allows the agent, and the consent page shows that URL next to the name the
+  agent chose. Dynamic client registration (RFC 7591) stays off.
+- **Deactivated users'** tokens stop working at once.
+- **Stored hashed**: tokens are kept as checksums, and the RFC 9700 security
+  settings (`COMPLIANT_BCP_RFC9700_*`) are all on.
+- **Development**: `dev.py` also accepts the session from `/accounts/login/`,
+  so the browsable API works; session requests aren't limited by scopes.
+
+### MCP
+
+Users' agents (Claude and other MCP clients) work with the registry at
+`/mcp`: the [Model Context Protocol](https://modelcontextprotocol.io), served by
+the official Python SDK (`mcp`) beside Django in the same ASGI application
+(`config/asgi.py`, `agents.server.with_mcp`). Stateless Streamable HTTP with
+JSON responses: no sessions, so any worker can answer. Connect one in
+development with, e.g., `claude mcp add --transport http sharded
+http://127.0.0.1:8000/mcp`.
+
+- **Signing in** is the OAuth flow above. A client finds it from the `401`'s
+  `resource_metadata` (`/.well-known/oauth-protected-resource/mcp`), registers
+  itself (CIMD), and asks for a token with `resource=<origin>/mcp`.
+- **The gate** (`agents.gate.TokenGate`) checks every request before the SDK
+  sees it:
+  - `Host` against `ALLOWED_HOSTS`, and `Origin`, if sent, against this
+    origin and `CORS_ALLOWED_ORIGINS` (against DNS rebinding);
+  - a token issued **for `/mcp`**: the REST API's tokens, including the web
+    app's (which name no resource), are refused, so a token can't be replayed
+    from one to the other. Deactivated users and disconnected agents are
+    refused like on the API;
+  - each `tools/call`'s scope: a missing one is `403 insufficient_scope`
+    naming it, so the client can ask the user for more.
+- **Tools** (`agents/tools/`) are sync functions over the same services,
+  visibility querysets (`visible_to`) and serializers as the REST views, so
+  rules live in one place and results have the same JSON shapes. A hidden
+  object doesn't exist for a tool either. Errors come back as tool errors the
+  agent can act on (`"code: This code is reserved by Kubernetes."`).
+
+  | Scope | Tools |
+  |---|---|
+  | `registry:read` | `list_applications`, `get_application` (with the decisions the user may see), `list_teams`, `get_team`, `my_review_queue` |
+  | `registry:write` | `register_application`, `update_application`, `submit_application`, `withdraw_application`, `add_team_member`, `change_member_role` |
+  | `registry:review` | `record_decision` (marked destructive: clients confirm it) |
+
+  Deleting, decommissioning and removing members aren't tools: they can't
+  be undone, so people do them in the web app.
+- **History** records changes as the user's, with the agent and the tool:
+  `{"user": ..., "url": "/mcp", "tool": "register_application", "client":
+  "Claude", "client_id": ...}`.
+- **Adding a tool**: a function in `agents/tools/<resource>.py` whose
+  docstring tells the agent what it does, listed in that module's `TOOLS`
+  with its scope and hints (`read_only`, `destructive`, `idempotent`). Test
+  it through `tests/agents/client.py` (`call_tool`), which talks HTTP to the
+  real app.
+
+### CORS
+
+The web app runs on another origin. `CORS_ALLOWED_ORIGINS` (environment,
+comma-separated) lists the origins whose pages may call `/api/`, `/o/` and
+`/.well-known/` from a browser. Credentials (cookies) aren't allowed: the
+bearer token is the credential.
 
 ### Serializers
 
@@ -699,7 +886,8 @@ tests/features/
   |---|---|
   | `api_client` | Unauthenticated DRF `APIClient` |
   | `user` | A saved user |
-  | `auth_client` | `APIClient` logged in as `user`. Most API tests want this |
+  | `auth_client` | `APIClient` logged in as `user`, without a token, so scopes don't limit it. Most API tests want this |
+  | `token_client` | `token_client("registry:read")`: an `APIClient` sending a real bearer token for `user` with those scopes. For testing authentication and scopes |
 
   Put a fixture in the lowest `conftest.py` that needs it.
 - Build test data with factories, not hand-written `create()` calls. Call
@@ -792,10 +980,9 @@ with the field error), not found (404). Public endpoints
 
 Don't introduce these without agreeing on them first:
 
-- **API authentication** (session, token or JWT). Until then, use
-  `auth_client` (`force_authenticate`) in tests.
-- **API versioning** (e.g. `/api/v1/`).
-- **CORS** for a separate frontend.
-- **Production server and deployment** (gunicorn/uvicorn, static files,
-  Dockerfile).
+- **Production server and deployment** (static files, Dockerfile). It must
+  be an ASGI server (e.g. uvicorn) serving `config.asgi:application`: the MCP
+  endpoint isn't in the WSGI application.
+- **Single sign-on** (an identity provider in front of `/accounts/login/`).
+- **Machine clients** (CI, bots): client credentials and machine users.
 - **Login by email** instead of username.

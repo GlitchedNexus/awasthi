@@ -104,7 +104,9 @@ def test_needs_contact_filter_offers_one_choice(admin_client: Client) -> None:
 def test_staff_without_delete_permission_can_list_applications(client: Client) -> None:
     # Django leaves "delete_selected" out for them; removing it must not fail.
     viewer = UserFactory.create(is_staff=True)
-    viewer.user_permissions.add(Permission.objects.get(codename="view_application"))
+    viewer.user_permissions.add(
+        Permission.objects.get(content_type__app_label="registry", codename="view_application")
+    )
     client.force_login(viewer)
     ApplicationFactory.create(code="billing")
 

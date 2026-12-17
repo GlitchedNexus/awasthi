@@ -22,6 +22,25 @@ class TeamQuerySet(models.QuerySet["Team"]):
             Exists(TeamMembership.objects.active_maintainers().filter(team=OuterRef("pk")))
         )
 
+    def managed_by(self, user: User) -> TeamQuerySet:
+        """The teams ``user`` may manage: ``Team.can_be_managed_by(user)`` as a queryset."""
+        # Imported here: team_membership imports this module.
+        from teams.models.team_membership import TeamMembership
+
+        if user.has_perm("teams.manage_any_team"):
+            return self.all()
+        return self.filter(
+            Exists(
+                TeamMembership.objects.active_maintainers().filter(team=OuterRef("pk"), user=user)
+            )
+        )
+
+    def with_can_manage(self, user: User) -> TeamQuerySet:
+        """Annotate ``can_manage``: ``Team.can_be_managed_by(user)`` for every team, in one query."""
+        return self.annotate(
+            can_manage=Exists(Team.objects.managed_by(user).filter(pk=OuterRef("pk")))
+        )
+
 
 TeamManager = models.Manager.from_queryset(TeamQuerySet)
 
