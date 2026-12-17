@@ -40,7 +40,7 @@ jobs:
           # coverage-diff needs the target branch's history.
           fetch-depth: 0
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: sharded/apps/server
           enable-cache: true
