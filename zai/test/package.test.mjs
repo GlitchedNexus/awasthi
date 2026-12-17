@@ -519,3 +519,31 @@ await test("the built controls render searchable, numeric, range and toggle inpu
   assert.equal(html.match(/type="range"/g)?.length, 2);
   assert.match(html, /aria-pressed="true"/);
 });
+
+await test("standalone token exports cover every theme, density and custom property", async () => {
+  const css = readFileSync(new URL(import.meta.resolve("zai/tokens.css")), "utf8");
+  assert.doesNotMatch(css, /\.zai-|@import/);
+  const keys = [...new Set([...css.matchAll(/(--zai-[\w-]+):/g)].map((match) => match[1]))].sort(
+    (a, b) => a.localeCompare(b),
+  );
+  const { default: tokens } = await import("zai/tokens.json", { with: { type: "json" } });
+  for (const scheme of ["light", "dark"]) {
+    for (const [mode, units] of Object.entries({ compact: 8, default: 10, comfortable: 12 })) {
+      const values = tokens[scheme][mode];
+      assert.deepEqual(
+        Object.keys(values).sort((a, b) => a.localeCompare(b)),
+        keys,
+      );
+      assert.doesNotMatch(JSON.stringify(values), /var\(|light-dark\(/);
+      assert.equal(values["--zai-control-height"], `calc(0.25rem * ${units})`);
+      assert.equal(
+        values["--zai-color-background"],
+        values[scheme === "light" ? "--zai-gray-0" : "--zai-gray-975"],
+      );
+    }
+  }
+  assert.notEqual(
+    tokens.light.default["--zai-shadow-raised"],
+    tokens.dark.default["--zai-shadow-raised"],
+  );
+});

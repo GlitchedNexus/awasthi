@@ -28,10 +28,15 @@
     "./tailwind.css": {
       "types": "./src/styles/css.d.ts",
       "default": "./src/styles/tailwind.css"
-    }
+    },
+    "./tokens.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/tokens.css"
+    },
+    "./tokens.json": "./dist/tokens.json"
   },
   "scripts": {
-    "build": "vp pack && tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify",
+    "build": "vp pack && tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify && node scripts/export-tokens.mjs",
     "check": "vp check",
     "palette": "node scripts/generate-palette.mjs",
     "check:colors": "node scripts/generate-palette.mjs --check && node scripts/check-colors.mjs",
@@ -39,7 +44,9 @@
     "test:package": "node --test test/package.test.mjs && tsc -p test/consumer/tsconfig.json && vp build test/consumer --config vite.config.ts",
     "verify": "pnpm check && pnpm check:colors && pnpm test && pnpm build && pnpm test:package && pnpm build:storybook",
     "storybook": "storybook dev -p 6006",
-    "build:storybook": "storybook build"
+    "build:storybook": "storybook build",
+    "test:browser": "playwright test",
+    "update:snapshots": "playwright test --update-snapshots --grep @visual"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",
@@ -50,6 +57,7 @@
     "lucide-react": "^1.91.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.0",
     "@storybook/addon-a11y": "11.0.5",
     "@storybook/addon-docs": "11.0.5",
     "@storybook/react-vite": "11.0.5",
@@ -63,7 +71,9 @@
     "@types/node": "^26.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "axe-core": "4.14.1",
     "jsdom": "^29.0.0",
+    "postcss": "8.5.35",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "storybook": "11.0.5",

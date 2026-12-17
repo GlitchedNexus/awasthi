@@ -34,7 +34,15 @@ const preview: Preview = {
   parameters: {
     options: {
       storySort: {
-        order: ["Brand", "Foundations", "Layout", "components", "Data Visualization", "Patterns"],
+        order: [
+          "Brand",
+          "Foundations",
+          "Layout",
+          "components",
+          "Data Visualization",
+          "Patterns",
+          "Templates",
+        ],
       },
     },
     a11y: { test: "error" },
@@ -49,7 +57,14 @@ const preview: Preview = {
       toolbar: { icon: "contrast", items: ["system", "light", "dark"], dynamicTitle: true },
     },
   },
-  initialGlobals: { theme: "light", density: "default" },
+  initialGlobals: {
+    theme: "light",
+    density: "default",
+    // Let the Playwright suite own the axe run in its dedicated iframe.
+    a11y: {
+      manual: new URLSearchParams(globalThis.location?.search).get("audit") === "playwright",
+    },
+  },
   decorators: [
     (Story, { globals }) => (
       <Theme theme={globals.theme} density={globals.density}>

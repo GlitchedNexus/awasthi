@@ -132,3 +132,29 @@
 .zai-brand .zai-metadata {
   font-size: var(--zai-text-xs);
 }
+
+.zai-template {
+  padding-block: var(--zai-gutter);
+}
+.zai-setup {
+  max-inline-size: 38rem;
+}
+
+.zai-project-owner {
+  display: none;
+}
+.zai-projects td:first-child {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 36rem) {
+  .zai-projects :is(td, th):nth-child(2) {
+    display: none;
+  }
+  .zai-project-owner {
+    display: block;
+    font-size: var(--zai-text-xs);
+  }
+  .zai-projects :is(td, th) {
+    padding-inline: var(--zai-space);
+  }
+}

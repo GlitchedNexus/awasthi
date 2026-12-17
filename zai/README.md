@@ -14,7 +14,7 @@ pnpm verify
 
 Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and system modes. Open **Layout → Navigation Shell → Expanded** for a workspace with a sortable table, row selection, and searchable commands.
 
-The catalog groups stories under **Brand**, **Foundations**, **Layout**, **Components**, **Data Visualization** and **Patterns**. When moving an existing story, keep its original metadata `id` so bookmarked stories and docs keep working.
+The catalog groups stories under **Brand**, **Foundations**, **Layout**, **Components**, **Data Visualization**, **Patterns** and **Templates**. When moving an existing story, keep its original metadata `id` so bookmarked stories and docs keep working.
 
 Each component has a folder under `src/components/` for its implementation, styles, and any tests or stories that cover it. The Field examples and tests also cover Input.
 
@@ -28,6 +28,24 @@ Each component has a folder under `src/components/` for its implementation, styl
 | `pnpm build:storybook`     | Static component catalog in `storybook-static/`                    |
 
 `pnpm verify` runs the same checks as the **Verify Zai** CI job. See [AGENTS.md](AGENTS.md) for the numbered contribution rules.
+
+## Browser checks
+
+The **Zai browser checks** CI job uses Playwright Chromium on macOS 15. The separate Ubuntu verification job still checks the package and builds Storybook. Run the following from `zai/` with Python 3 available for the loopback server.
+
+```sh
+pnpm exec playwright install chromium --only-shell
+pnpm build:storybook
+pnpm test:browser
+```
+
+Rebuild Storybook after source changes. The suite reads the built catalog and runs axe against the default story of each component or its first example, plus every pattern and template, in both themes. It also exercises the setup and project creation flow, including keyboard dismissal and focus restoration. These scans cover the rendered examples. Continue checking other interaction states and assistive technology manually.
+
+Visual tests compare the dashboard, setup, density and typography settings at 390px and 1280px in both themes. The reference images live in `test/browser/snapshots/`. Use macOS on Apple silicon and the pinned browser for comparisons because font rendering varies by platform. For an intentional visual change, inspect the failure diff first, run `pnpm update:snapshots`, review the changed PNGs, then rerun `pnpm test:browser`. CI uploads failures and traces for seven days. Use `pnpm exec playwright show-trace path/to/trace.zip` to inspect a trace.
+
+## Application templates
+
+Open **Templates → Studio → Setup** to name a workspace, choose its density and review it before opening the dashboard. **Templates → Studio → Dashboard** starts directly in a sample studio. Create projects, search by name or owner, filter by status, sort columns and finish or reopen projects. These examples in [src/templates](src/templates) use local React state. Reloading resets the data. Copy the compositions into an app and connect its own routing and persistence.
 
 ## Use from an app
 
@@ -128,6 +146,20 @@ export function AssetControls() {
     </>
   );
 }
+```
+
+## Standalone tokens
+
+`pnpm build` generates two framework-independent exports from the palette and semantic declarations. The full `zai/styles.css` already includes the same tokens.
+
+- Import `zai/tokens.css` for only the CSS custom properties, theme selectors and density overrides. Font files are available separately through `zai/fonts.css`.
+- Import `zai/tokens.json` for a map keyed by theme, density and CSS property name. Each combination includes the full palette and semantic values. References and `light-dark()` are resolved. Lengths and expressions such as `calc()`, `clamp()` and `color-mix()` remain CSS strings.
+
+```js
+import tokens from "zai/tokens.json" with { type: "json" };
+
+const background = tokens.dark.compact["--zai-color-background"];
+const padding = tokens.light.default["--zai-panel-padding"];
 ```
 
 ## Theme
