@@ -126,6 +126,8 @@ function Projects({ complete }: { complete?: boolean }) {
 }
 
 const meta = {
+  id: "components-navigation-shell",
+  title: "Layout/Navigation Shell",
   component: NavigationShell,
   tags: ["!autodocs"],
   parameters: { layout: "fullscreen" },

@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Sidebar } from "../../index";
 import { useState } from "react";
 const meta = {
+  id: "components-sidebar",
+  title: "Layout/Sidebar",
   component: Sidebar,
   args: {
     "aria-label": "Workspace",

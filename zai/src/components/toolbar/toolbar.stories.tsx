@@ -14,9 +14,12 @@ function Tools(props: ToolbarProps) {
     </Toolbar>
   );
 }
-const meta = { component: Toolbar, render: (args) => <Tools {...args} /> } satisfies Meta<
-  typeof Toolbar
->;
+const meta = {
+  id: "components-toolbar",
+  title: "Layout/Toolbar",
+  component: Toolbar,
+  render: (args) => <Tools {...args} />,
+} satisfies Meta<typeof Toolbar>;
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
 export const Vertical: StoryObj<typeof meta> = { args: { orientation: "vertical" } };

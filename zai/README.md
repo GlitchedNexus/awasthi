@@ -12,7 +12,9 @@ pnpm storybook
 pnpm verify
 ```
 
-Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and system modes. Open **Components → Navigation Shell → Expanded** for a workspace with a sortable table, row selection, and searchable commands.
+Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and system modes. Open **Layout → Navigation Shell → Expanded** for a workspace with a sortable table, row selection, and searchable commands.
+
+The catalog groups stories under **Brand**, **Foundations**, **Layout**, **Components**, **Data Visualization** and **Patterns**. When moving an existing story, keep its original metadata `id` so bookmarked stories and docs keep working.
 
 Each component has a folder under `src/components/` for its implementation, styles, and any tests or stories that cover it. The Field examples and tests also cover Input.
 
@@ -82,6 +84,47 @@ export function ProjectSettings() {
           <Radio id="team" value="team" /> Team members
         </label>
       </RadioGroup>
+    </>
+  );
+}
+```
+
+### Search, numeric values and toggles
+
+Open **Patterns → Search and filtering → Asset Library** to combine a query with file type filters. **Patterns → Settings → Typography** pairs precise numeric entry and a stepped slider with a live preview.
+
+- Give `SearchInput` a visible `FieldLabel`. It preserves native search semantics and the input ref. Keep filtering, fetching and debouncing in the app.
+- Pair `NumberInput` with a `FieldLabel`. Use `min`, `max` and `step` for bounds and increments. `onValueChange` receives a number or `null` when cleared. Use `incrementLabel` and `decrementLabel` to distinguish multiple steppers.
+- Give `ToggleGroup` an accessible name and each `ToggleGroupItem` a unique value. Both single and multiple selection use arrays. Single selection permits clearing. Use a radio group for a required form choice. Arrow keys move focus and Space toggles the focused item.
+- Give `Slider` a visible `label`. Pass a number for a single handle or an ordered pair for a range. Use `getThumbLabel` to customize handle names. Use `onValueChange` for live updates and `onValueCommitted` for work that should wait until editing ends.
+
+```tsx
+import {
+  FieldLabel,
+  FieldRoot,
+  NumberInput,
+  SearchInput,
+  Slider,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "zai";
+
+export function AssetControls() {
+  return (
+    <>
+      <FieldRoot>
+        <FieldLabel>Search assets</FieldLabel>
+        <SearchInput name="query" placeholder="Title or ID" />
+      </FieldRoot>
+      <ToggleGroup aria-label="Formats" multiple defaultValue={["svg"]}>
+        <ToggleGroupItem value="svg">SVG</ToggleGroupItem>
+        <ToggleGroupItem value="png">PNG</ToggleGroupItem>
+      </ToggleGroup>
+      <FieldRoot>
+        <FieldLabel>Copies</FieldLabel>
+        <NumberInput name="copies" min={1} max={10} defaultValue={1} />
+      </FieldRoot>
+      <Slider label="Width (px)" min={100} max={2000} step={100} defaultValue={[400, 1200]} />
     </>
   );
 }
@@ -260,7 +303,7 @@ export function Reports() {
 
 ## Charts and figures
 
-Open **Components → Chart → Dashboard Layout** in Storybook to see the charts together. Every chart is built on its own SVG with d3 scales and uses the chart colors from `tokens.css`.
+Open **Data Visualization → Chart → Dashboard Layout** in Storybook to see the charts together. Every chart is built on its own SVG with d3 scales and uses the chart colors from `tokens.css`.
 
 ```tsx
 import { BarChart, LineChart, StatTile } from "zai";
@@ -376,7 +419,7 @@ export function Plan({ tasks, today }: { tasks: Task[]; today: Date }) {
 
 ## Brand foundations and layout
 
-Open **Foundations → Brand → Overview** in Storybook for the typographic name treatment, colour accents, spacing, voice, icons and motion. **Review release** opens a working sheet example.
+Open **Brand → Identity → Overview** in Storybook for the typographic name treatment, colour accents, spacing, voice, icons and motion. **Review release** opens a working sheet example.
 
 Use `Grid` for responsive columns. Each track defaults to a minimum of 16rem and shrinks to fit narrower containers. Use `Stack` to space children in a column or a wrapping row. Both accept a numeric `gap` in multiples of `--zai-space` (4px by default). A `Card` groups content visually. Give the content a meaningful heading. Use `Separator` for a thematic break and `aria-hidden` for decorative rules.
 

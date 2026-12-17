@@ -11,6 +11,8 @@ import { DiffView } from "../diff-view/diff-view";
 import { Timeline, TimelineItem } from "./timeline";
 
 const meta = {
+  id: "components-timeline",
+  title: "Data Visualization/Timeline",
   component: Timeline,
   args: { "aria-label": "Review history", locale: "en-GB", timeZone: "UTC" },
   render: (args) => (

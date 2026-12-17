@@ -11,6 +11,8 @@ const environments = [
 ];
 
 const meta = {
+  id: "components-bar-chart",
+  title: "Data Visualization/Bar Chart",
   component: BarChart,
   parameters: { layout: "padded" },
   render: (args) => (

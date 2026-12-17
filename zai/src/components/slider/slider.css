@@ -1,0 +1,42 @@
+.zai-slider {
+  @apply min-w-0 font-zai text-zai-sm text-zai-text;
+}
+.zai-slider-heading {
+  @apply flex flex-wrap items-baseline justify-between gap-2 font-zai-medium;
+}
+.zai-slider-control {
+  @apply mx-3 flex cursor-pointer touch-none items-center select-none;
+  min-block-size: var(--zai-control-height);
+}
+.zai-slider-track {
+  @apply relative h-1 w-full bg-zai-border;
+}
+.zai-slider-indicator {
+  @apply h-full bg-zai-action;
+}
+.zai-slider-thumb {
+  @apply absolute top-1/2 box-border size-4 border-2 border-solid border-zai-action bg-zai-background;
+}
+.zai-slider-thumb::before {
+  content: "";
+  @apply absolute -inset-2;
+}
+.zai-slider-thumb:focus-within {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}
+.zai-slider[data-disabled] {
+  @apply text-zai-text-muted;
+}
+.zai-slider[data-disabled] .zai-slider-control {
+  @apply cursor-not-allowed opacity-55;
+}
+@media (forced-colors: active) {
+  .zai-slider-track {
+    outline: 1px solid CanvasText;
+  }
+  .zai-slider-indicator {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

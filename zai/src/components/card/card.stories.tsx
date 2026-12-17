@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card, Stack, Badge } from "../../index";
 const meta = {
+  id: "components-card",
+  title: "Layout/Card",
   component: Card,
   args: {
     children: (

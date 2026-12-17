@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Grid, Card } from "../../index";
 const meta = {
+  id: "components-grid",
+  title: "Layout/Grid",
   component: Grid,
   args: {
     children: ["Identity", "Typography", "Photography", "Motion"].map((name) => (

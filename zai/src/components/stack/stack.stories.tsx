@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Stack, Button } from "../../index";
 const meta = {
+  id: "components-stack",
+  title: "Layout/Stack",
   component: Stack,
   args: {
     align: "start",

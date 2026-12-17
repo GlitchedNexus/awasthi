@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BaseLayout } from "./base-layout";
 
 const meta = {
+  id: "components-base-layout",
+  title: "Layout/Base Layout",
   component: BaseLayout,
   parameters: { layout: "fullscreen" },
   tags: ["!autodocs"],

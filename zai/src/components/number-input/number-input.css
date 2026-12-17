@@ -1,0 +1,26 @@
+.zai-number-input {
+  @apply min-w-0;
+}
+.zai-number-group {
+  @apply grid items-stretch gap-2;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.zai-number-value {
+  @apply min-w-0 text-center tabular-nums;
+}
+.zai-number-step {
+  @apply grid cursor-pointer place-items-center border-0 bg-zai-surface-raised p-0 font-zai text-zai-md text-zai-text;
+  inline-size: var(--zai-control-height);
+  min-block-size: var(--zai-control-height);
+  touch-action: manipulation;
+}
+.zai-number-step:hover:not([data-disabled]) {
+  @apply bg-zai-action text-zai-on-action;
+}
+.zai-number-step:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}
+.zai-number-step[data-disabled] {
+  @apply cursor-not-allowed opacity-55;
+}

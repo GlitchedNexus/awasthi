@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Meter } from "./meter";
 
 const meta = {
+  id: "components-meter",
+  title: "Data Visualization/Meter",
   component: Meter,
   render: (args) => (
     <div className="zai-story-preview">

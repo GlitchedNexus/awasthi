@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Separator, Stack } from "../../index";
 const meta = {
+  id: "components-separator",
+  title: "Layout/Separator",
   component: Separator,
   render: (args) => (
     <Stack direction={args.orientation === "vertical" ? "row" : "column"}>

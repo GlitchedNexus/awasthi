@@ -4,6 +4,8 @@ import { StatTile } from "./stat-tile";
 const trend = [120, 132, 128, 141, 150, 149, 162, 158, 171, 168, 179, 184];
 
 const meta = {
+  id: "components-stat-tile",
+  title: "Data Visualization/Stat Tile",
   component: StatTile,
   render: (args) => (
     <div style={{ maxInlineSize: "16rem" }}>

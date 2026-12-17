@@ -32,7 +32,11 @@ function Theme({
 const preview: Preview = {
   tags: ["autodocs"],
   parameters: {
-    options: { storySort: { order: ["Foundations", "components"] } },
+    options: {
+      storySort: {
+        order: ["Brand", "Foundations", "Layout", "components", "Data Visualization", "Patterns"],
+      },
+    },
     a11y: { test: "error" },
   },
   globalTypes: {

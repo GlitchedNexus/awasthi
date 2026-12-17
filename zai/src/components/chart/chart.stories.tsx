@@ -11,6 +11,8 @@ import { ChartFrame, ChartLegend } from "./chart";
 import { deploymentsByWeek, latencyByDay, storageByType } from "./story-data";
 
 const meta = {
+  id: "components-chart",
+  title: "Data Visualization/Chart",
   component: ChartFrame,
   parameters: { layout: "padded" },
   args: {

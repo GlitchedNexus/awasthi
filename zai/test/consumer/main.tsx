@@ -1,4 +1,9 @@
 import {
+  NumberInput,
+  SearchInput,
+  Slider,
+  ToggleGroup,
+  ToggleGroupItem,
   Badge,
   Button,
   CopyButton,
@@ -66,6 +71,16 @@ function Report() {
 if (root) {
   createRoot(root).render(
     <main>
+      <SearchInput aria-label="Find assets" />
+      <NumberInput aria-label="Copies" min={1} defaultValue={1} />
+      <Slider
+        label="Width"
+        defaultValue={[10, 90]}
+        onValueChange={(values) => values.map(Math.round)}
+      />
+      <ToggleGroup aria-label="File types" multiple>
+        <ToggleGroupItem value="image">Images</ToggleGroupItem>
+      </ToggleGroup>
       <PageHeader title="Workspace" actions={<CommandMenu commands={commands} />} />
       <DataTable
         caption="Projects"

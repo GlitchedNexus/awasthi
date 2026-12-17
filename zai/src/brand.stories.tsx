@@ -134,7 +134,8 @@ function Brand() {
   );
 }
 const meta = {
-  title: "Foundations/Brand",
+  id: "foundations-brand",
+  title: "Brand/Identity",
   component: Brand,
   parameters: { layout: "fullscreen" },
   tags: ["!autodocs"],

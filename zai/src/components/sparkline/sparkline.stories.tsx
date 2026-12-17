@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Sparkline } from "./sparkline";
 
 const meta = {
+  id: "components-sparkline",
+  title: "Data Visualization/Sparkline",
   component: Sparkline,
   render: (args) => (
     <div style={{ inlineSize: "10rem" }}>

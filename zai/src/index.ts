@@ -174,3 +174,12 @@ export {
   type ToolbarButtonProps,
 } from "./components/toolbar/toolbar";
 export { SplitPane, type SplitPaneProps } from "./components/split-pane/split-pane";
+export { NumberInput, type NumberInputProps } from "./components/number-input/number-input";
+export {
+  ToggleGroup,
+  ToggleGroupItem,
+  type ToggleGroupProps,
+  type ToggleGroupItemProps,
+} from "./components/toggle-group/toggle-group";
+export { SearchInput, type SearchInputProps } from "./components/search-input/search-input";
+export { Slider, type SliderProps } from "./components/slider/slider";

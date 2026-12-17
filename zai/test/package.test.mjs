@@ -15,6 +15,11 @@ import {
   Toolbar,
   ToolbarButton,
   SplitPane,
+  NumberInput,
+  SearchInput,
+  Slider,
+  ToggleGroup,
+  ToggleGroupItem,
   Badge,
   CommandMenu,
   DataTable,
@@ -124,6 +129,10 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-sidebar",
     "zai-toolbar",
     "zai-split-pane",
+    "zai-number-input",
+    "zai-toggle-group",
+    "zai-slider",
+    "zai-search-input",
     "zai-page-header",
     "zai-empty-state",
     "zai-command-menu",
@@ -150,7 +159,7 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-tree-table",
     "zai-gantt",
   ]) {
-    assert.ok(css.includes(`.${selector}`));
+    assert.ok(css.includes(`.${selector}`), `Missing packaged style for .${selector}`);
   }
   assert.match(css, /--zai-color-divider:/);
   assert.match(css, /--zai-color-action:/);
@@ -488,4 +497,25 @@ await test("density and motion tokens are included in the published styles", () 
   ]) {
     assert.ok(css.includes(`--zai-${token}:`));
   }
+});
+
+await test("the built controls render searchable, numeric, range and toggle inputs on the server", () => {
+  const html = renderToString(
+    createElement(
+      "form",
+      null,
+      createElement(SearchInput, { "aria-label": "Search" }),
+      createElement(NumberInput, { "aria-label": "Copies", defaultValue: 3 }),
+      createElement(Slider, { label: "Width", defaultValue: [10, 20] }),
+      createElement(
+        ToggleGroup,
+        { "aria-label": "Types", defaultValue: ["pdf"] },
+        createElement(ToggleGroupItem, { value: "pdf" }, "PDF"),
+      ),
+    ),
+  );
+  assert.match(html, /type="search"/);
+  assert.match(html, /value="3"/);
+  assert.equal(html.match(/type="range"/g)?.length, 2);
+  assert.match(html, /aria-pressed="true"/);
 });

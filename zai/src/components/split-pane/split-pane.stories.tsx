@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SplitPane, Card } from "../../index";
 const meta = {
+  id: "components-split-pane",
+  title: "Layout/Split Pane",
   component: SplitPane,
   args: {
     label: "Files",

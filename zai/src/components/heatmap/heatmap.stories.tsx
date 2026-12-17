@@ -5,6 +5,8 @@ import { Heatmap } from "./heatmap";
 type Cell = (typeof activityByHour)[number];
 
 const meta = {
+  id: "components-heatmap",
+  title: "Data Visualization/Heatmap",
   component: Heatmap,
   parameters: { layout: "padded" },
   render: (args) => (
