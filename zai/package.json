@@ -42,11 +42,13 @@
     "check:colors": "node scripts/generate-palette.mjs --check && node scripts/check-colors.mjs",
     "test": "vp test run",
     "test:package": "node --test test/package.test.mjs && tsc -p test/consumer/tsconfig.json && vp build test/consumer --config vite.config.ts",
-    "verify": "pnpm check && pnpm check:colors && pnpm test && pnpm build && pnpm test:package && pnpm build:storybook",
+    "verify": "pnpm check && pnpm check:colors && pnpm test && pnpm build && pnpm test:package && pnpm check:size && pnpm build:storybook",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build",
     "test:browser": "playwright test",
-    "update:snapshots": "playwright test --update-snapshots --grep @visual"
+    "update:snapshots": "playwright test --update-snapshots --grep @visual",
+    "check:size": "node scripts/check-size.mjs",
+    "release:prepare": "node scripts/prepare-release.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",
@@ -54,7 +56,8 @@
     "@fontsource-variable/geist-mono": "^5.3.1",
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
-    "lucide-react": "^1.91.0"
+    "lucide-react": "^1.91.0",
+    "react-day-picker": "^9.14.0"
   },
   "devDependencies": {
     "@playwright/test": "1.64.0",

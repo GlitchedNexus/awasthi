@@ -73,7 +73,7 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("Set up a workspace and manage a project", async ({ page }) => {
+test("@cross-browser Set up a workspace and manage a project", async ({ page }) => {
   await open(page, "templates-studio--setup", "light");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await button("Continue").click();
@@ -105,4 +105,61 @@ test("Set up a workspace and manage a project", async ({ page }) => {
   await button("Reopen Atlas").click();
   await button("Start over").click();
   await expect(page.getByLabel("Workspace name")).toHaveValue("");
+});
+
+test("@cross-browser Navigate the calendar and dismiss overlays by keyboard", async ({ page }) => {
+  await open(page, "components-date-range-picker--default", "light");
+  const trigger = page.getByRole("button", { name: /Reporting period/ });
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const start = page.getByRole("button", { name: /October 1,/ });
+  await start.press("Enter");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(trigger).toContainText("2026");
+  await trigger.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await open(page, "components-context-menu--default", "dark");
+  const target = page.locator(".zai-context-trigger");
+  await target.press("Shift+F10");
+  await expect(page.getByRole("menuitem", { name: "Pin" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(target).toBeFocused();
+  await target.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Pin" }).click();
+  await expect(target).toContainText("Pinned");
+});
+
+test("@cross-browser Sign in, edit preferences and manage members", async ({ page }) => {
+  await open(page, "templates-membership--sign-in", "light");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Show password").click();
+  await button("Hide password").click();
+  await button("Continue").click();
+  await page.locator(".zai-pin-slot").first().focus();
+  await page.keyboard.type("123456");
+  await button("Verify").click();
+  const display = page.getByLabel("Display name");
+  await display.fill("Morgan");
+  const topics = page.getByRole("combobox", { name: /Notification topics/ });
+  await topics.press("Enter");
+  await page.getByRole("option", { name: "Comments" }).click();
+  await page.keyboard.press("Escape");
+  await button("Save changes").click();
+  await expect(page.getByRole("status")).toContainText("Saved");
+  await button("Open navigation").click();
+  await button("Team").click();
+  await page.getByLabel("Member name").fill("Alex");
+  await button("Add member").click();
+  await page.getByRole("combobox", { name: /Role for Alex/ }).click();
+  await page.getByRole("option", { name: "Editor" }).click();
+  await expect(page.getByRole("status")).toContainText("Role updated");
+  await button("Remove Alex").click();
+  await expect(page.getByRole("status")).toContainText("Alex removed");
+  await button("Account").click();
+  await expect(display).toHaveValue("Morgan");
+  await expect(topics).toContainText("Comments");
 });

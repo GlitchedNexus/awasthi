@@ -29,23 +29,37 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 `pnpm verify` runs the same checks as the **Verify Zai** CI job. See [AGENTS.md](AGENTS.md) for the numbered contribution rules.
 
+## Size budgets and releases
+
+After the package and sample consumer builds, `pnpm check:size` measures gzip output and fails if the JavaScript entry exceeds 38 KiB, the stylesheet exceeds 14 KiB or the consumer's combined JavaScript exceeds 228 KiB. The consumer includes dependencies such as React and the calendar. `pnpm verify` runs this check. Review the build diff before adjusting the limits in `scripts/check-size.mjs`.
+
+Open **Foundations → Maturity → Catalog** to look up component families. Register each family once in `src/maturity.json`. Package tests compare the catalog with the public entry point.
+
+- **Preview** components can change in a minor release. Note changes and migration steps in the changelog.
+- **Established** components follow semantic versioning. Document a replacement and deprecate an API before removing it in a major release.
+
+Add release notes to **Unreleased** in [CHANGELOG.md](CHANGELOG.md). Run `pnpm release:prepare minor` to preview the next version and dated notes. Use `patch` for fixes or `major` for breaking changes. Append `--write` to update the local package version and move the pending notes under the new heading. Review the diff, run verification and commit both files together. This command leaves publishing and tagging to the maintainer.
+
 ## Browser checks
 
-The **Zai browser checks** CI job uses Playwright Chromium on macOS 15. The separate Ubuntu verification job still checks the package and builds Storybook. Run the following from `zai/` with Python 3 available for the loopback server.
+The **Zai browser checks** CI job runs Chromium, Firefox and WebKit through Playwright on macOS 15. The separate Ubuntu verification job still checks the package and builds Storybook. Run the following from `zai/` with Python 3 available for the loopback server.
 
 ```sh
 pnpm exec playwright install chromium --only-shell
+pnpm exec playwright install firefox webkit
 pnpm build:storybook
 pnpm test:browser
 ```
 
-Rebuild Storybook after source changes. The suite reads the built catalog and runs axe against the default story of each component or its first example, plus every pattern and template, in both themes. It also exercises the setup and project creation flow, including keyboard dismissal and focus restoration. These scans cover the rendered examples. Continue checking other interaction states and assistive technology manually.
+Rebuild Storybook after source changes. Chromium reads the built catalog and runs axe against the default story of each component or its first example, plus every pattern and template, in both themes. All three engines exercise project creation, account and team changes, calendar selection, context menus, keyboard dismissal and focus restoration. Run just these journeys with `pnpm test:browser --grep @cross-browser`. These scans cover the rendered examples. Continue checking other interaction states and assistive technology manually.
 
 Visual tests compare the dashboard, setup, density and typography settings at 390px and 1280px in both themes. The reference images live in `test/browser/snapshots/`. Use macOS on Apple silicon and the pinned browser for comparisons because font rendering varies by platform. For an intentional visual change, inspect the failure diff first, run `pnpm update:snapshots`, review the changed PNGs, then rerun `pnpm test:browser`. CI uploads failures and traces for seven days. Use `pnpm exec playwright show-trace path/to/trace.zip` to inspect a trace.
 
 ## Application templates
 
 Open **Templates → Studio → Setup** to name a workspace, choose its density and review it before opening the dashboard. **Templates → Studio → Dashboard** starts directly in a sample studio. Create projects, search by name or owner, filter by status, sort columns and finish or reopen projects. These examples in [src/templates](src/templates) use local React state. Reloading resets the data. Copy the compositions into an app and connect its own routing and persistence.
+
+Under **Templates → Membership**, **Sign In** uses read-only demonstration credentials and the displayed sample code. **Account Settings** lets you save or discard display and notification preferences. **Team Management** lets you add demo members, change roles and remove members. Use the navigation menu to switch views. Changes last until reload. These stories illustrate interface behavior only. They have no authentication service, persistent accounts or access enforcement.
 
 ## Use from an app
 
@@ -146,6 +160,44 @@ export function AssetControls() {
     </>
   );
 }
+```
+
+### Calendar and range selection
+
+`Calendar` uses React DayPicker. Choose `mode="single"`, `"multiple"` or `"range"`. Use local calendar dates, and set `defaultMonth` for a predictable starting view. Pass `disabled` to exclude dates. Give the calendar a name with `aria-label`. Supply `selected` and `onSelect` together for controlled selection.
+
+`DateRangePicker` opens a calendar from a labelled button. Choose the first and last dates, then press **Apply**. **Clear** commits `null`. Escape or **Cancel** discards the draft. Pass `disabledDays` to block dates and ranges across them. Use `value` and `onValueChange` for controlled selections. The consuming app decides how to serialize the dates.
+
+```tsx
+import { Calendar, DateRangePicker } from "zai";
+
+<>
+  <Calendar mode="single" aria-label="Delivery day" disabled={{ dayOfWeek: [0, 6] }} />
+  <DateRangePicker label="Report dates" defaultMonth={new Date(2026, 9, 1)} />
+</>;
+```
+
+### Membership and navigation controls
+
+- Use `FieldRoot` and `FieldLabel` around `MultiSelect`, `PasswordInput` and `PinInput`. Use `FieldError` for validation. Give each multi-select option a unique string value. The form receives repeated entries under its `name`.
+- `PasswordInput` starts concealed and defaults to `autoComplete="current-password"`. Use `new-password` for a new password. `PinInput` accepts numeric codes by default and preserves leading zeroes. Use `mask` to obscure the characters.
+- `Stepper` takes unique step names and a zero-based `current` index. Supplying `onStepChange` makes completed steps buttons. Label the sequence with `aria-label`.
+- Compose `ContextMenuRoot`, `ContextMenuTrigger`, `ContextMenuContent` and `ContextMenuItem`. Name the content with `aria-label`. Right-click, long-press or focus the trigger and press Shift + F10. Keep essential actions available outside the context menu too.
+
+```tsx
+import { FieldRoot, FieldLabel, MultiSelect, PinInput, Stepper } from "zai";
+
+<>
+  <Stepper steps={["Profile", "Verify"]} current={1} aria-label="Setup" />
+  <FieldRoot>
+    <FieldLabel>Verification code</FieldLabel>
+    <PinInput name="code" length={6} required />
+  </FieldRoot>
+  <FieldRoot>
+    <FieldLabel>Topics</FieldLabel>
+    <MultiSelect name="topics" options={[{ value: "projects", label: "Projects" }]} />
+  </FieldRoot>
+</>;
 ```
 
 ## Standalone tokens

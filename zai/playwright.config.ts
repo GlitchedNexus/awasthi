@@ -2,6 +2,11 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "test/browser",
+  projects: [
+    { name: "chromium", use: { browserName: "chromium" } },
+    { name: "firefox", use: { browserName: "firefox" }, grep: /@cross-browser/ },
+    { name: "webkit", use: { browserName: "webkit" }, grep: /@cross-browser/ },
+  ],
   fullyParallel: true,
   workers: 3,
   forbidOnly: !!process.env.CI,

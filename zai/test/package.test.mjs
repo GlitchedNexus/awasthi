@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import {
   Card,
@@ -15,6 +18,18 @@ import {
   Toolbar,
   ToolbarButton,
   SplitPane,
+  Calendar,
+  DateRangePicker,
+  ContextMenuRoot,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  MultiSelect,
+  Stepper,
+  PasswordInput,
+  PinInput,
+  FieldRoot,
+  FieldLabel,
   NumberInput,
   SearchInput,
   Slider,
@@ -129,6 +144,13 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-sidebar",
     "zai-toolbar",
     "zai-split-pane",
+    "zai-calendar",
+    "zai-range-trigger",
+    "zai-context-trigger",
+    "zai-stepper",
+    "zai-multi-select",
+    "zai-password",
+    "zai-pin-input",
     "zai-number-input",
     "zai-toggle-group",
     "zai-slider",
@@ -546,4 +568,81 @@ await test("standalone token exports cover every theme, density and custom prope
     tokens.light.default["--zai-shadow-raised"],
     tokens.dark.default["--zai-shadow-raised"],
   );
+});
+
+await test("calendar, navigation and access controls render without a browser", () => {
+  const html = renderToString(
+    createElement(
+      "div",
+      null,
+      createElement(Calendar, { mode: "single", defaultMonth: new Date(2026, 9, 1) }),
+      createElement(DateRangePicker, { label: "Period" }),
+      createElement(
+        ContextMenuRoot,
+        null,
+        createElement(ContextMenuTrigger, null, "Project"),
+        createElement(ContextMenuContent, null, createElement(ContextMenuItem, null, "Pin")),
+      ),
+      createElement(Stepper, { steps: ["Profile", "Confirm"], current: 0 }),
+      createElement(MultiSelect, {
+        options: [{ value: "app", label: "Application" }],
+        placeholder: "Channels",
+      }),
+      createElement(PasswordInput, { "aria-label": "Password" }),
+      createElement(
+        FieldRoot,
+        null,
+        createElement(FieldLabel, null, "Code"),
+        createElement(PinInput, { length: 4 }),
+      ),
+    ),
+  );
+  assert.match(html, /October 2026/);
+  assert.match(html, /Period/);
+  assert.match(html, /Project/);
+  assert.match(html, /aria-current="step"/);
+  assert.match(html, /Channels/);
+  assert.match(html, /type="password"/);
+  assert.equal(html.match(/zai-pin-slot/g)?.length, 4);
+});
+
+await test("each component family has exactly one maturity classification", () => {
+  const catalog = JSON.parse(readFileSync("src/maturity.json", "utf8"));
+  const entry = readFileSync("src/index.ts", "utf8");
+  const families = [
+    ...new Set(
+      Array.from(entry.matchAll(/from "\.\/components\/([\w-]+)\//g), (match) => match[1]),
+    ),
+  ];
+  const compare = (a, b) => a.localeCompare(b);
+  assert.deepEqual(
+    [...catalog.established, ...catalog.preview].sort(compare),
+    families.sort(compare),
+  );
+});
+
+await test("release preparation previews, updates and refuses empty follow-up releases", () => {
+  const temp = mkdtempSync(join(tmpdir(), "zai-release-"));
+  const run = (...args) =>
+    spawnSync(process.execPath, [resolve("scripts/prepare-release.mjs"), ...args], {
+      cwd: temp,
+      encoding: "utf8",
+    });
+  try {
+    const pkg = join(temp, "package.json");
+    const log = join(temp, "CHANGELOG.md");
+    writeFileSync(pkg, JSON.stringify({ name: "demo", version: "1.2.3" }));
+    writeFileSync(
+      log,
+      "# Changes\n\n## Unreleased\n\n- New controls\n\n## 1.2.3 — 2026-01-01\n\n- Earlier changes\n",
+    );
+    assert.match(run("minor").stdout, /1\.3\.0/);
+    assert.match(readFileSync(pkg, "utf8"), /1\.2\.3/);
+    assert.equal(run("minor", "--write").status, 0);
+    assert.equal(JSON.parse(readFileSync(pkg, "utf8")).version, "1.3.0");
+    assert.match(readFileSync(log, "utf8"), /## 1\.3\.0 .*\n\n- New controls/);
+    assert.notEqual(run("patch", "--write").status, 0);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 });

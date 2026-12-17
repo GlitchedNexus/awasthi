@@ -183,3 +183,22 @@ export {
 } from "./components/toggle-group/toggle-group";
 export { SearchInput, type SearchInputProps } from "./components/search-input/search-input";
 export { Slider, type SliderProps } from "./components/slider/slider";
+export { PasswordInput, type PasswordInputProps } from "./components/password-input/password-input";
+export { PinInput, type PinInputProps } from "./components/pin-input/pin-input";
+export { MultiSelect, type MultiSelectProps } from "./components/multi-select/multi-select";
+export {
+  ContextMenuRoot,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  type ContextMenuTriggerProps,
+  type ContextMenuContentProps,
+} from "./components/context-menu/context-menu";
+export { Stepper, type StepperProps } from "./components/stepper/stepper";
+export { Calendar, type CalendarProps } from "./components/calendar/calendar";
+export {
+  DateRangePicker,
+  type DateRangePickerProps,
+  type DateRange,
+} from "./components/date-range-picker/date-range-picker";

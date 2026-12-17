@@ -1,4 +1,16 @@
 import {
+  Calendar,
+  DateRangePicker,
+  ContextMenuRoot,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  MultiSelect,
+  Stepper,
+  PasswordInput,
+  PinInput,
+  FieldRoot,
+  FieldLabel,
   NumberInput,
   SearchInput,
   Slider,
@@ -71,6 +83,24 @@ function Report() {
 if (root) {
   createRoot(root).render(
     <main>
+      <Calendar mode="single" />
+      <DateRangePicker label="Dates" />
+      <ContextMenuRoot>
+        <ContextMenuTrigger>Project</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Pin</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenuRoot>
+      <Stepper steps={["Profile", "Confirm"]} current={1} />
+      <MultiSelect
+        triggerProps={{ "aria-label": "Channels" }}
+        options={[{ label: "Web", value: "web" }]}
+      />
+      <PasswordInput aria-label="Password" />
+      <FieldRoot>
+        <FieldLabel>Code</FieldLabel>
+        <PinInput />
+      </FieldRoot>
       <SearchInput aria-label="Find assets" />
       <NumberInput aria-label="Copies" min={1} defaultValue={1} />
       <Slider

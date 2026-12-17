@@ -35,10 +35,10 @@
      for color-blind readers; scripts/check-colors.mjs validates it. */
   --zai-chart-1: light-dark(var(--zai-blue-650), var(--zai-blue-600));
   --zai-chart-2: light-dark(var(--zai-orange-500), var(--zai-orange-450));
-  --zai-chart-3: light-dark(var(--zai-berry-600), var(--zai-berry-600));
-  --zai-chart-4: light-dark(var(--zai-green-500), var(--zai-green-450));
+  --zai-chart-3: light-dark(var(--zai-berry-650), var(--zai-berry-600));
+  --zai-chart-4: light-dark(var(--zai-green-550), var(--zai-green-450));
   --zai-chart-5: light-dark(var(--zai-violet-650), var(--zai-violet-600));
-  --zai-chart-6: light-dark(var(--zai-yellow-400), var(--zai-yellow-450));
+  --zai-chart-6: light-dark(var(--zai-yellow-500), var(--zai-yellow-450));
   --zai-chart-7: light-dark(var(--zai-red-600), var(--zai-red-600));
   --zai-chart-8: light-dark(var(--zai-jade-500), var(--zai-jade-450));
   --zai-chart-other: light-dark(var(--zai-gray-400), var(--zai-gray-400));

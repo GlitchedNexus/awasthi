@@ -68,6 +68,7 @@ jobs:
           run-install: false
       - run: vp install --frozen-lockfile
       - run: pnpm exec playwright install chromium --only-shell
+      - run: pnpm exec playwright install firefox webkit
       - run: pnpm build:storybook
       - run: pnpm test:browser
       - name: Upload browser failures

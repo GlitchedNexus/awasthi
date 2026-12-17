@@ -1,0 +1,31 @@
+.zai-stepper {
+  @apply m-0 flex list-none flex-wrap gap-4 p-0 font-zai text-zai-sm text-zai-text-muted;
+}
+.zai-stepper[data-orientation="vertical"] {
+  @apply flex-col;
+}
+.zai-stepper li,
+.zai-stepper button {
+  @apply flex min-w-0 items-center gap-2;
+  overflow-wrap: anywhere;
+}
+.zai-stepper button {
+  @apply cursor-pointer border-0 bg-transparent p-0 text-zai-text;
+  font: inherit;
+}
+.zai-stepper button:hover {
+  text-decoration: underline;
+}
+.zai-stepper button:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}
+.zai-step-marker {
+  @apply grid size-7 shrink-0 place-items-center bg-zai-surface-raised font-zai-mono;
+}
+.zai-stepper [aria-current] {
+  @apply font-zai-medium text-zai-text;
+}
+.zai-stepper [aria-current] .zai-step-marker {
+  @apply bg-zai-action text-zai-on-action;
+}

@@ -1,0 +1,6 @@
+.zai-pin-input {
+  @apply flex min-w-0 gap-2;
+}
+.zai-input.zai-pin-slot {
+  @apply min-w-0 max-w-10 bg-zai-surface-raised text-center font-zai-mono text-zai-lg;
+}

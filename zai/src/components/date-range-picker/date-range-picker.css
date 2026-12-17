@@ -1,0 +1,12 @@
+.zai-range-trigger {
+  @apply flex-wrap;
+}
+.zai-range-trigger span {
+  @apply font-zai-regular;
+}
+.zai-range-actions {
+  @apply flex flex-wrap gap-2;
+}
+.zai-range-popup {
+  @apply p-3;
+}

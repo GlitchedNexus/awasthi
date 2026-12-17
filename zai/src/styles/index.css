@@ -58,6 +58,13 @@
 @import "../components/toggle-group/toggle-group.css" layer(zai);
 @import "../components/search-input/search-input.css" layer(zai);
 @import "../components/slider/slider.css" layer(zai);
+@import "../components/password-input/password-input.css" layer(zai);
+@import "../components/pin-input/pin-input.css" layer(zai);
+@import "../components/multi-select/multi-select.css" layer(zai);
+@import "../components/context-menu/context-menu.css" layer(zai);
+@import "../components/stepper/stepper.css" layer(zai);
+@import "../components/calendar/calendar.css" layer(zai);
+@import "../components/date-range-picker/date-range-picker.css" layer(zai);
 @reference "tailwindcss";
 
 @theme inline {
