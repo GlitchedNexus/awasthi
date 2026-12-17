@@ -1,0 +1,25 @@
+.zai-file-upload {
+  @apply block box-border w-full min-w-0 cursor-pointer border border-dashed border-zai-border bg-zai-surface p-4 font-zai text-zai-sm text-zai-text;
+}
+.zai-file-upload::file-selector-button {
+  @apply me-3 cursor-pointer border-0 bg-zai-action px-3 py-2 text-zai-on-action;
+  font: inherit;
+  font-weight: var(--zai-weight-medium);
+}
+.zai-file-upload:hover:enabled {
+  border-color: var(--zai-color-text);
+}
+.zai-file-upload:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}
+.zai-file-upload[aria-invalid="true"] {
+  border-color: var(--zai-color-danger);
+}
+.zai-file-upload:disabled,
+.zai-file-upload:disabled::file-selector-button {
+  cursor: not-allowed;
+}
+.zai-file-upload:disabled {
+  opacity: 0.55;
+}

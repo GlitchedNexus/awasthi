@@ -150,3 +150,18 @@ export {
   type GanttLabels,
   type GanttZoom,
 } from "./components/gantt-chart/gantt-chart";
+export { Card, type CardProps } from "./components/card/card";
+export { Stack, type StackProps } from "./components/stack/stack";
+export { Grid, type GridProps } from "./components/grid/grid";
+export { Separator, type SeparatorProps } from "./components/separator/separator";
+export { DatePicker, type DatePickerProps } from "./components/date-picker/date-picker";
+export {
+  SheetRoot,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+  SheetClose,
+  SheetDescription,
+  type SheetContentProps,
+} from "./components/sheet/sheet";
+export { FileUpload, type FileUploadProps } from "./components/file-upload/file-upload";

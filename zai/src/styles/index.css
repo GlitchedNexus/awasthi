@@ -43,6 +43,13 @@
 @import "../components/heatmap/heatmap.css" layer(zai);
 @import "../components/tree/tree.css" layer(zai);
 @import "../components/gantt-chart/gantt-chart.css" layer(zai);
+@import "../components/card/card.css" layer(zai);
+@import "../components/stack/stack.css" layer(zai);
+@import "../components/grid/grid.css" layer(zai);
+@import "../components/separator/separator.css" layer(zai);
+@import "../components/date-picker/date-picker.css" layer(zai);
+@import "../components/sheet/sheet.css" layer(zai);
+@import "../components/file-upload/file-upload.css" layer(zai);
 @reference "tailwindcss";
 
 @theme inline {

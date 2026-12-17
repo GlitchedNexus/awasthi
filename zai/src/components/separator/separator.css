@@ -1,0 +1,8 @@
+.zai-separator {
+  @apply shrink-0 self-stretch bg-zai-divider;
+  block-size: 1px;
+}
+.zai-separator[data-orientation="vertical"] {
+  block-size: auto;
+  inline-size: 1px;
+}

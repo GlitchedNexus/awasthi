@@ -2,6 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  Card,
+  Grid,
+  Stack,
+  Separator,
+  DatePicker,
+  FileUpload,
+  SheetRoot,
+  SheetTrigger,
   Badge,
   CommandMenu,
   DataTable,
@@ -96,6 +104,13 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-toast",
     "zai-tooltip",
     "zai-badge",
+    "zai-card",
+    "zai-grid",
+    "zai-stack",
+    "zai-separator",
+    "zai-date-picker",
+    "zai-file-upload",
+    "zai-sheet",
     "zai-page-header",
     "zai-empty-state",
     "zai-command-menu",
@@ -390,4 +405,29 @@ await test("the Gantt chart renders the same schedule on the server with a fixed
   assert.match(html, /Duration 5 days/);
   assert.match(html, /data-dependency="draft&gt;review"/);
   assert.match(html, />Today</);
+});
+
+await test("layout and form components render from the package on the server", () => {
+  const html = renderToString(
+    createElement(
+      Grid,
+      null,
+      createElement(
+        Card,
+        null,
+        createElement(
+          Stack,
+          null,
+          createElement(DatePicker, { "aria-label": "Publish date" }),
+          createElement(Separator),
+          createElement(FileUpload, { "aria-label": "Cover" }),
+          createElement(SheetRoot, null, createElement(SheetTrigger, null, "Details")),
+        ),
+      ),
+    ),
+  );
+  assert.match(html, /type="date"/);
+  assert.match(html, /type="file"/);
+  assert.match(html, /role="separator"/);
+  assert.match(html, /Details/);
 });

@@ -373,3 +373,65 @@ export function Plan({ tasks, today }: { tasks: Task[]; today: Date }) {
 - **Zoom.** `zoom` is `"day"`, `"week"`, `"month"` or `"quarter"`. Day zoom shades weekends.
 - **Details.** Hovering or focusing a row shows its dates, duration, progress and dependencies in a tooltip, and focus scrolls the bar into view.
 - **Surface.** Sticky columns and the header paint `--zai-tree-surface`, which defaults to the page background. Set it to the color behind the chart when it sits on a card. The same applies to `TreeTable`.
+
+## Brand foundations and layout
+
+Open **Foundations → Brand → Overview** in Storybook for the typographic name treatment, colour accents, spacing, voice, icons and motion. **Review release** opens a working sheet example.
+
+Use `Grid` for responsive columns. Each track defaults to a minimum of 16rem and shrinks to fit narrower containers. Use `Stack` to space children in a column or a wrapping row. Both accept a numeric `gap` in multiples of `--zai-space` (4px by default). A `Card` groups content visually. Give the content a meaningful heading. Use `Separator` for a thematic break and `aria-hidden` for decorative rules.
+
+```tsx
+import { Card, Grid, Separator, Stack } from "zai";
+
+<Grid minWidth="14rem" gap={4}>
+  <Card>
+    <Stack>
+      <h2>Identity</h2>
+      <Separator />
+      <span>Logos and colour references</span>
+    </Stack>
+  </Card>
+  <Card variant="filled">
+    <h2>Photography</h2>
+  </Card>
+</Grid>;
+```
+
+## Sheets, dates and files
+
+Use a `SheetTitle` to name each modal panel and include a visible `SheetClose`. The default edge is right. Set `side="left"` on `SheetContent` for the opposite edge.
+
+```tsx
+import {
+  Button,
+  DatePicker,
+  FieldLabel,
+  FieldRoot,
+  FileUpload,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetRoot,
+  SheetTitle,
+  SheetTrigger,
+} from "zai";
+
+<SheetRoot>
+  <SheetTrigger render={<Button />}>Review release</SheetTrigger>
+  <SheetContent>
+    <SheetTitle>Campaign artwork</SheetTitle>
+    <SheetDescription>Choose a release date and cover.</SheetDescription>
+    <FieldRoot>
+      <FieldLabel>Release date</FieldLabel>
+      <DatePicker name="release" min="2026-01-01" />
+    </FieldRoot>
+    <label htmlFor="cover">Cover image</label>
+    <FileUpload id="cover" name="cover" accept="image/png,image/jpeg" />
+    <SheetClose render={<Button />}>Close</SheetClose>
+  </SheetContent>
+</SheetRoot>;
+```
+
+`DatePicker` uses the browser's date control. Values, `min` and `max` use YYYY-MM-DD. Pair two labelled pickers for ranges, as shown in **Date Picker → Range**.
+
+`FileUpload` uses native file selection and drag-and-drop where supported. Associate a visible label using `htmlFor` and `id`. Use `multiple` for batches and `onFilesChange` to receive a `File[]`. The app handles validation, uploads and progress. **File Upload → Image Preview** demonstrates a local preview with sample progress.
