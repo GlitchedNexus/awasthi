@@ -552,6 +552,13 @@ await test("the built controls render searchable, numeric, range and toggle inpu
   assert.match(html, /aria-pressed="true"/);
 });
 
+await test("the public logo is a text-free square SVG", () => {
+  const svg = readFileSync(new URL(import.meta.resolve("zai/logo.svg")), "utf8");
+  assert.match(svg, /viewBox="0 0 64 64"/);
+  assert.match(svg, /<path\b/);
+  assert.doesNotMatch(svg, /<(text|image|foreignObject)\b/i);
+});
+
 await test("standalone token exports cover every theme, density and custom property", async () => {
   const css = readFileSync(new URL(import.meta.resolve("zai/tokens.css")), "utf8");
   assert.doesNotMatch(css, /\.zai-|@import/);

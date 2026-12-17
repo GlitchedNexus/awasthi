@@ -30,26 +30,31 @@ function Brand() {
       <section>
         <h2>Identity</h2>
         <Stack gap={4}>
-          <span
-            aria-hidden="true"
-            style={{
-              width: 96,
-              height: 96,
-              display: "block",
-              backgroundColor: "var(--zai-color-text)",
-              mask: `url("${new URL("./brand/zai.svg", import.meta.url).href}") center / contain no-repeat`,
-            }}
-          />
+          <Stack direction="row" align="center" gap={6} wrap>
+            {["text", "ultramarine", "berry", "jade"].map((color) => (
+              <span
+                key={color}
+                aria-hidden="true"
+                style={{
+                  width: color === "text" ? 96 : 40,
+                  aspectRatio: "1",
+                  backgroundColor: `var(--zai-color-${color})`,
+                  mask: `url("${new URL("./brand/zai.svg", import.meta.url).href}") center / contain no-repeat`,
+                }}
+              />
+            ))}
+          </Stack>
+          <div>
+            Lattice is Zai’s mark. Its interwoven bars follow the 4px grid. Use the neutral mark in
+            working areas and reserve ultramarine, berry and jade for expressive applications.
+          </div>
           <div className="zai-brand-banner">
             <span className="zai-display">Zai</span>
             {(["berry", "ultramarine", "jade"] as const).map((name) => (
               <div key={name} style={{ backgroundColor: `var(--zai-color-${name})` }} />
             ))}
           </div>
-          <div>
-            Set the Zai name in uppercase Geist Medium. Give it clear space on every side. Use
-            berry, ultramarine and jade for expressive accents. Keep working surfaces neutral.
-          </div>
+          <div>Set the Zai name in uppercase Geist Medium. Give it clear space on every side.</div>
         </Stack>
       </section>
       <section>

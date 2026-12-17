@@ -16,4 +16,6 @@
 
 ### Changed
 
+- Adopted Lattice as the Zai mark at the existing `zai/logo.svg` export.
+
 - Adjusted the third, fourth and sixth light-mode chart colours to improve contrast and colour separation.
