@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <path fill="#1b4efb" d="M8 48V25L48 2l16 9.2v23.1L42 47V28.4Z"/>
+  <path fill="#fd1f81" transform="rotate(120 48 48)" d="M8 48V25L48 2l16 9.2v23.1L42 47V28.4Z"/>
+  <path fill="#008a6f" transform="rotate(240 48 48)" d="M8 48V25L48 2l16 9.2v23.1L42 47V28.4Z"/>
+</svg>

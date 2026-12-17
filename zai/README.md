@@ -259,6 +259,10 @@ Apps using Tailwind v4 can add this to their Tailwind input CSS and keep the usu
 
 This adds utilities such as `bg-zai-surface`, `text-zai-text`, `border-zai-border`, and `rounded-zai-control`. Apps that need a theme adjustment can override a `--zai-*` variable in app CSS loaded after `zai/styles.css`.
 
+## Logo
+
+Use the [standalone SVG](src/brand/zai.svg) or import `zai/logo.svg` through an SVG asset loader. Keep its square proportions and transparent background. Use `alt="Zai"` when the mark stands alone and `alt=""` beside the visible name.
+
 ## Design guide
 
 Open **Foundations → Design guide → Overview** in Storybook. Switch between light, dark and system in the toolbar.

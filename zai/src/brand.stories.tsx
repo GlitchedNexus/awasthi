@@ -30,6 +30,12 @@ function Brand() {
       <section>
         <h2>Identity</h2>
         <Stack gap={4}>
+          <img
+            src={new URL("./brand/zai.svg", import.meta.url).href}
+            width={96}
+            height={96}
+            alt="Zai"
+          />
           <div className="zai-brand-banner">
             <span className="zai-display">Zai</span>
             {(["berry", "ultramarine", "jade"] as const).map((name) => (

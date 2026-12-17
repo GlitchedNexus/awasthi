@@ -4,6 +4,7 @@
   "private": true,
   "files": [
     "dist",
+    "src/brand/zai.svg",
     "src/styles/css.d.ts",
     "src/styles/fonts.css",
     "src/styles/tailwind.css"
@@ -33,6 +34,7 @@
       "types": "./src/styles/css.d.ts",
       "default": "./dist/tokens.css"
     },
+    "./logo.svg": "./src/brand/zai.svg",
     "./tokens.json": "./dist/tokens.json"
   },
   "scripts": {
