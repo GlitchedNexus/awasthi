@@ -15,3 +15,4 @@ const meta = {
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
 export const Filled: StoryObj<typeof meta> = { args: { variant: "filled" } };
+export const Raised: StoryObj<typeof meta> = { args: { variant: "raised" } };

@@ -435,3 +435,54 @@ import {
 `DatePicker` uses the browser's date control. Values, `min` and `max` use YYYY-MM-DD. Pair two labelled pickers for ranges, as shown in **Date Picker → Range**.
 
 `FileUpload` uses native file selection and drag-and-drop where supported. Associate a visible label using `htmlFor` and `id`. Use `multiple` for batches and `onFilesChange` to receive a `File[]`. The app handles validation, uploads and progress. **File Upload → Image Preview** demonstrates a local preview with sample progress.
+
+## Workspace foundations
+
+Open **Patterns → Workspace → Library** in Storybook. Choose a guideline, toggle the preview or resize the divider. Use the Storybook density menu to preview a different scale. **Foundations → Density → Comparison** shows all three together.
+
+Set `data-zai-density` on the document root for the whole app, including overlays rendered into the body. Set it on a subtree for a local override. At the default root font size, the scale is as follows.
+
+| Density     | Minimum control height | Card padding |
+| ----------- | ---------------------- | ------------ |
+| compact     | 32px                   | 12px         |
+| default     | 40px                   | 16px         |
+| comfortable | 48px                   | 24px         |
+
+Density adjusts default buttons, toolbar actions, inputs, select triggers, block skeletons and cards. Explicit small and large button sizes and the navigation header stay stable.
+
+- Use `--zai-gutter` for responsive page margins and `--zai-panel-padding` inside panels.
+- Use outlined or filled cards for ordinary groups. Use `variant="raised"` for a subtle shadow. Reserve `--zai-shadow-overlay` for overlays.
+- Use `--zai-duration` for short feedback and `--zai-duration-panel` with `--zai-ease-out` for panel movement. Enable transitions inside `prefers-reduced-motion: no-preference`.
+
+### Workspace components
+
+`Container` centers content up to 72rem including gutters. Pass `fluid` for the full available width. `Sidebar` is a navigation landmark. Supply a name and direct links or buttons, mark the active item with `aria-current="page"`, and handle routing in the app.
+
+```tsx
+import { Container, Sidebar, SplitPane, Toolbar, ToolbarButton } from "zai";
+
+<Container>
+  <SplitPane
+    label="Library"
+    defaultSize={35}
+    primary={
+      <Sidebar aria-label="Library">
+        <a href="/files" aria-current="page">
+          Files
+        </a>
+        <a href="/archive">Archive</a>
+      </Sidebar>
+    }
+    secondary={
+      <Toolbar aria-label="File actions">
+        <ToolbarButton onClick={rename}>Rename</ToolbarButton>
+        <ToolbarButton onClick={archive}>Archive</ToolbarButton>
+      </Toolbar>
+    }
+  />
+</Container>;
+```
+
+Name the toolbar and use `ToolbarButton` for arrow-key navigation. Set `orientation="vertical"` for up and down navigation. Give icon-only buttons an accessible name.
+
+Name the divider after the primary pane. Drag it or focus it and use Left and Right to resize in five percentage point steps. Home and End select the limits of 15% and 85%. The primary pane starts on the right in RTL layouts. Use `size` with `onSizeChange` for a controlled split or `defaultSize` for an initial percentage.

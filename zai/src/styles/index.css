@@ -50,6 +50,10 @@
 @import "../components/date-picker/date-picker.css" layer(zai);
 @import "../components/sheet/sheet.css" layer(zai);
 @import "../components/file-upload/file-upload.css" layer(zai);
+@import "../components/container/container.css" layer(zai);
+@import "../components/sidebar/sidebar.css" layer(zai);
+@import "../components/toolbar/toolbar.css" layer(zai);
+@import "../components/split-pane/split-pane.css" layer(zai);
 @reference "tailwindcss";
 
 @theme inline {
@@ -94,7 +98,7 @@
 
   :is(.zai-input, .zai-select-trigger) {
     @apply box-border w-full rounded-zai-control border-0 border-b border-solid border-zai-border bg-transparent px-0;
-    min-block-size: calc(var(--zai-space) * 10);
+    min-block-size: var(--zai-control-height);
   }
 
   :where(.zai-input, .zai-select-trigger, .zai-checkbox, .zai-radio, .zai-switch):hover:not(

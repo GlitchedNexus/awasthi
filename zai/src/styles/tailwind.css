@@ -44,6 +44,12 @@
   --text-zai-display: var(--zai-text-display);
   --tracking-zai-display: var(--zai-tracking-display);
   --leading-zai-display: var(--zai-leading-display);
+  --ease-zai-out: var(--zai-ease-out);
+  --shadow-zai-raised: var(--zai-shadow-raised);
+  --spacing-zai-gutter: var(--zai-gutter);
+  --spacing-zai-panel: var(--zai-panel-padding);
+  --spacing-zai-control: var(--zai-control-height);
+  --container-zai-content: var(--zai-content-width);
   --spacing-zai: var(--zai-space);
   --radius-zai-control: var(--zai-radius-control);
   --radius-zai-panel: var(--zai-radius-panel);

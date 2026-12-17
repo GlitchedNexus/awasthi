@@ -13,7 +13,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .zai-sheet {
-    transition: transform calc(2 * var(--zai-duration)) ease-out;
+    transition: transform var(--zai-duration-panel) var(--zai-ease-out);
   }
   .zai-sheet:is([data-starting-style], [data-ending-style]) {
     transform: translateX(100%);

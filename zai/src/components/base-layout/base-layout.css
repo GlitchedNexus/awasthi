@@ -44,10 +44,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .zai-layout-sidebar {
-    transition: inline-size calc(2 * var(--zai-duration)) ease-out;
+    transition: inline-size var(--zai-duration-panel) var(--zai-ease-out);
   }
   .zai-layout-drawer {
-    transition: transform calc(2 * var(--zai-duration)) ease-out;
+    transition: transform var(--zai-duration-panel) var(--zai-ease-out);
   }
 }
 

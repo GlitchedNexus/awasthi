@@ -10,7 +10,7 @@
 }
 
 .zai-skeleton[data-variant="block"] {
-  block-size: calc(var(--zai-space) * 10);
+  block-size: var(--zai-control-height);
 }
 
 .zai-skeleton[data-variant="circle"] {

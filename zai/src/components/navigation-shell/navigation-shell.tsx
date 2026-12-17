@@ -1,6 +1,7 @@
 import { Fragment, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { MenuIcon } from "lucide-react";
+import { Sidebar } from "../sidebar/sidebar";
 import { BaseLayout } from "../base-layout/base-layout";
 import { Icon } from "../icon/icon";
 import { TabsRoot, TabsList, TabsTab, TabsPanel } from "../tabs/tabs";
@@ -102,7 +103,7 @@ export function NavigationShell({
           </>
         }
         sidebar={
-          <nav aria-label="Main" className="zai-shell-nav">
+          <Sidebar aria-label="Main" className="zai-shell-nav">
             {pages.map((item) => (
               <button
                 key={item.id}
@@ -113,7 +114,7 @@ export function NavigationShell({
                 {item.label}
               </button>
             ))}
-          </nav>
+          </Sidebar>
         }
         pageLayout={
           activeTab ? (

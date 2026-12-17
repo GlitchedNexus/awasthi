@@ -165,3 +165,12 @@ export {
   type SheetContentProps,
 } from "./components/sheet/sheet";
 export { FileUpload, type FileUploadProps } from "./components/file-upload/file-upload";
+export { Container, type ContainerProps } from "./components/container/container";
+export { Sidebar, type SidebarProps } from "./components/sidebar/sidebar";
+export {
+  Toolbar,
+  ToolbarButton,
+  type ToolbarProps,
+  type ToolbarButtonProps,
+} from "./components/toolbar/toolbar";
+export { SplitPane, type SplitPaneProps } from "./components/split-pane/split-pane";

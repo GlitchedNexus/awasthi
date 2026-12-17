@@ -1,0 +1,27 @@
+.zai-sidebar {
+  @apply grid min-w-0 content-start gap-1 p-2 font-zai text-zai-sm;
+}
+.zai-sidebar > :is(a, button) {
+  @apply box-border block min-w-0 cursor-pointer border-0 bg-transparent px-3 py-2 text-start text-zai-text tracking-tight uppercase no-underline;
+  font: inherit;
+  font-weight: var(--zai-weight-medium);
+  overflow-wrap: anywhere;
+}
+.zai-sidebar > :is(a, button):hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.zai-sidebar > :is(a, button)[aria-current]:not([aria-current="false"]) {
+  @apply bg-zai-action text-zai-on-action;
+}
+.zai-sidebar > button:disabled {
+  @apply cursor-not-allowed opacity-55;
+}
+.zai-sidebar > :is(a, button):focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}
+@media (max-width: 48rem), (pointer: coarse) {
+  .zai-sidebar > :is(a, button) {
+    @apply min-h-11;
+  }
+}

@@ -88,6 +88,11 @@
   --zai-weight-medium: 500;
   --zai-text-xs: 0.75rem;
   --zai-duration: 120ms;
+  --zai-duration-panel: calc(2 * var(--zai-duration));
+  --zai-ease-out: ease-out;
+  --zai-shadow-raised: 0 2px 6px light-dark(#0001, #0005);
+  --zai-gutter: clamp(1rem, 3vw, 2rem);
+  --zai-content-width: 72rem;
   --zai-text-sm: 0.875rem;
   --zai-text-md: 1rem;
   --zai-text-lg: 1.125rem;
@@ -100,6 +105,22 @@
   --zai-radius-panel: 0;
   --zai-z-overlay: 40;
   --zai-z-popover: 50;
+}
+
+:root,
+[data-zai-density="default"] {
+  --zai-control-height: calc(var(--zai-space) * 10);
+  --zai-panel-padding: calc(var(--zai-space) * 4);
+}
+
+[data-zai-density="compact"] {
+  --zai-control-height: calc(var(--zai-space) * 8);
+  --zai-panel-padding: calc(var(--zai-space) * 3);
+}
+
+[data-zai-density="comfortable"] {
+  --zai-control-height: calc(var(--zai-space) * 12);
+  --zai-panel-padding: calc(var(--zai-space) * 6);
 }
 
 [data-zai-theme="light"] {

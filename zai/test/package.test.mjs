@@ -10,6 +10,11 @@ import {
   FileUpload,
   SheetRoot,
   SheetTrigger,
+  Container,
+  Sidebar,
+  Toolbar,
+  ToolbarButton,
+  SplitPane,
   Badge,
   CommandMenu,
   DataTable,
@@ -93,6 +98,10 @@ await test("the CSS export includes compiled component styles and central tokens
   const css = readFileSync(new URL(import.meta.resolve("zai/styles.css")), "utf8");
   assert.match(css, /\.zai-layout-header\{[^}]*min-block-size:3rem/);
   assert.match(css, /\.zai-layout-header\{[^}]*min-block-size:calc\(3\.25rem \+ 1px\)/);
+  assert.match(
+    css,
+    /@media[^{}]*24rem[^{}]*\{\.zai-shell \.zai-layout-header \.zai-tabs-tab\{[^}]*padding-inline:calc\(var\(--zai-space\) \* 2\)/,
+  );
   assert.match(css, /\.zai-dialog\b/);
   for (const selector of [
     "zai-textarea",
@@ -111,6 +120,10 @@ await test("the CSS export includes compiled component styles and central tokens
     "zai-date-picker",
     "zai-file-upload",
     "zai-sheet",
+    "zai-container",
+    "zai-sidebar",
+    "zai-toolbar",
+    "zai-split-pane",
     "zai-page-header",
     "zai-empty-state",
     "zai-command-menu",
@@ -430,4 +443,49 @@ await test("layout and form components render from the package on the server", (
   assert.match(html, /type="file"/);
   assert.match(html, /role="separator"/);
   assert.match(html, /Details/);
+});
+
+await test("workspace components expose navigation, actions and a resizable divider on the server", () => {
+  const html = renderToString(
+    createElement(
+      Container,
+      null,
+      createElement(SplitPane, {
+        label: "Library",
+        defaultSize: 35,
+        primary: createElement(
+          Sidebar,
+          { "aria-label": "Library" },
+          createElement("a", { href: "/files" }, "Files"),
+        ),
+        secondary: createElement(
+          Toolbar,
+          { "aria-label": "Actions" },
+          createElement(ToolbarButton, null, "Print"),
+        ),
+      }),
+    ),
+  );
+  assert.match(html, /<nav/);
+  assert.match(html, /role="toolbar"/);
+  assert.match(html, /aria-valuenow="35"/);
+  assert.match(html, /Print/);
+});
+
+await test("density and motion tokens are included in the published styles", () => {
+  const css = readFileSync(new URL(import.meta.resolve("zai/styles.css")), "utf8");
+  for (const mode of ["compact", "default", "comfortable"]) {
+    assert.ok(css.includes(`data-zai-density=${mode}`));
+  }
+  for (const token of [
+    "control-height",
+    "panel-padding",
+    "duration-panel",
+    "ease-out",
+    "shadow-raised",
+    "gutter",
+    "content-width",
+  ]) {
+    assert.ok(css.includes(`--zai-${token}:`));
+  }
 });
