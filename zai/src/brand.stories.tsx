@@ -30,11 +30,15 @@ function Brand() {
       <section>
         <h2>Identity</h2>
         <Stack gap={4}>
-          <img
-            src={new URL("./brand/zai.svg", import.meta.url).href}
-            width={96}
-            height={96}
-            alt="Zai"
+          <span
+            aria-hidden="true"
+            style={{
+              width: 96,
+              height: 96,
+              display: "block",
+              backgroundColor: "var(--zai-color-text)",
+              mask: `url("${new URL("./brand/zai.svg", import.meta.url).href}") center / contain no-repeat`,
+            }}
           />
           <div className="zai-brand-banner">
             <span className="zai-display">Zai</span>

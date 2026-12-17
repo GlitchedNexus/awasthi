@@ -261,7 +261,7 @@ This adds utilities such as `bg-zai-surface`, `text-zai-text`, `border-zai-borde
 
 ## Logo
 
-Use the [standalone SVG](src/brand/zai.svg) or import `zai/logo.svg` through an SVG asset loader. Keep its square proportions and transparent background. Use `alt="Zai"` when the mark stands alone and `alt=""` beside the visible name.
+Use the [standalone SVG](src/brand/zai.svg) or import `zai/logo.svg` through an SVG asset loader. The standalone mark uses charcoal (`#545454`). For dark backgrounds, use the SVG as a CSS mask with a light foreground color, as shown in the Brand story. Keep its square proportions and transparent background. Use `alt="Zai"` when the mark stands alone and `alt=""` beside the visible name.
 
 ## Design guide
 
