@@ -60,3 +60,15 @@ export const storageByType = [
   { id: "archives", label: "Archives", value: 64_000_000 },
   { id: "other", label: "Other", value: 18_000_000, color: "other" as const },
 ];
+
+export const builds = Array.from({ length: 60 }, (_, index) => {
+  const files = 4 + ((index * 17) % 97);
+  const seconds = Math.round(10 + files * 0.48 + ((index * 13) % 31) + 8 * Math.sin(index));
+  return { name: `Build #${7420 + index}`, files, seconds };
+});
+export const queueChanges = [
+  { step: "Opened", change: 32 },
+  { step: "Fixed", change: -24 },
+  { step: "Reopened", change: 8 },
+  { step: "Closed", change: -15 },
+];

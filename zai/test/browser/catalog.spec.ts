@@ -53,6 +53,7 @@ for (const theme of ["light", "dark"] as const) {
       "foundations-density--comparison",
       "patterns-settings--typography",
       "patterns-workspace-details--overview",
+      "patterns-analytics--overview",
     ]) {
       for (const width of [390, 1280]) {
         test(`@visual ${id} ${width}`, async ({ page }) => {
@@ -245,4 +246,32 @@ test("@cross-browser Switch apps and clear a filtered project list", async ({ pa
   await expect(search).toBeFocused();
   await expect(search).toHaveValue("");
   await expect(page.getByText("Atlas, Signal, Archive")).toBeVisible();
+});
+
+test("@cross-browser Inspect a distribution and switch between figures and tables", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "patterns-analytics--overview", "light");
+  const charts = page.getByRole("figure");
+  await expect(charts).toHaveCount(4);
+  for (const chart of await charts.all()) {
+    const plot = chart.getByRole("group");
+    await plot.press("Home");
+    const tooltip = chart.locator(".zai-chart-tooltip");
+    await expect(tooltip).toBeVisible();
+    await plot.press("Escape");
+    await expect(tooltip).toHaveCount(0);
+    const toggle = chart.getByRole("button", { name: "Table view" });
+    await toggle.click();
+    await expect(chart.getByRole("table")).toBeVisible();
+    await toggle.click();
+    await expect(plot).toBeVisible();
+  }
+  const ring = page.getByRole("group", { name: "Requests by region" });
+  await ring.scrollIntoViewIfNeeded();
+  const box = await ring.boundingBox();
+  if (!box) throw new Error("Missing ring");
+  await page.mouse.move(box.x + box.width / 2 + 70, box.y + box.height / 2 - 70);
+  await expect(ring.locator(".zai-chart-tooltip")).toContainText("Europe West");
 });

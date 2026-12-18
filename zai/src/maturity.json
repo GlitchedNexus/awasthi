@@ -70,13 +70,17 @@
     "context-menu",
     "date-range-picker",
     "description-list",
+    "donut-chart",
     "filter-bar",
+    "histogram",
     "kbd",
     "logo",
     "multi-select",
     "password-input",
     "pin-input",
+    "scatter-chart",
     "stepper",
-    "user-menu"
+    "user-menu",
+    "waterfall-chart"
   ]
 }

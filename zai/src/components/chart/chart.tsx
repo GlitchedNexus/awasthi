@@ -134,7 +134,7 @@ function ChartKey({
           style={{ stroke: chartColor(color) }}
         />
       ) : (
-        <rect width="12" height="12" {...fill(color, texture)} />
+        <rect width="12" height="12" {...fill(color, texture, Boolean(texture))} />
       )}
     </svg>
   );

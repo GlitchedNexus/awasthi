@@ -1,4 +1,8 @@
 import {
+  DonutChart,
+  Histogram,
+  ScatterChart,
+  WaterfallChart,
   AppSwitcher,
   UserMenu,
   Logo,
@@ -97,6 +101,18 @@ function Report() {
 if (root) {
   createRoot(root).render(
     <main>
+      <DonutChart title="Storage" data={[3, 7]} category={String} value={(n) => n} />
+      <ScatterChart
+        title="Runs"
+        data={[{ x: 2, y: 3 }]}
+        category={() => "A"}
+        x={(r) => r.x}
+        y={(r) => r.y}
+        xLabel="Size"
+        yLabel="Time"
+      />
+      <Histogram title="Times" data={[1, 2, 3]} />
+      <WaterfallChart title="Issues" data={[4, -1]} category={String} change={(n) => n} />
       <Logo label="Zai" />
       <UserMenu name="Sam">
         <MenuItem>Account</MenuItem>

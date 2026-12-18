@@ -224,3 +224,10 @@ export { Logo, type LogoProps } from "./components/logo/logo";
 export { AppSwitcher, type AppSwitcherProps } from "./components/app-switcher/app-switcher";
 export { UserMenu, type UserMenuProps } from "./components/user-menu/user-menu";
 export { FilterBar, type FilterBarProps } from "./components/filter-bar/filter-bar";
+export { DonutChart, type DonutChartProps } from "./components/donut-chart/donut-chart";
+export { Histogram, type HistogramProps } from "./components/histogram/histogram";
+export {
+  WaterfallChart,
+  type WaterfallChartProps,
+} from "./components/waterfall-chart/waterfall-chart";
+export { ScatterChart, type ScatterChartProps } from "./components/scatter-chart/scatter-chart";
