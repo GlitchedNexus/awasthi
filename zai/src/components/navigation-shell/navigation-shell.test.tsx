@@ -71,3 +71,20 @@ test("allows an app to control navigation visibility and labels", async () => {
   await user.keyboard("{Escape}");
   expect(requested).toBe(false);
 });
+test("group disclosure keeps the current page mounted", async () => {
+  const user = userEvent.setup();
+  render(
+    <NavigationShell
+      logo="Zai"
+      defaultOpen
+      pages={pages.map((page) => ({ ...page, group: "Workspace" }))}
+    />,
+  );
+  const group = screen.getByRole("button", { name: "Workspace" });
+  await user.click(group);
+  expect(group).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("button", { name: "Files" })).toBeNull();
+  expect(screen.getByText("All files")).toBeVisible();
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("button", { name: "Files" })).toHaveAttribute("aria-current", "page");
+});

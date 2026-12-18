@@ -220,3 +220,7 @@ export {
   type DescriptionListProps,
 } from "./components/description-list/description-list";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block/code-block";
+export { Logo, type LogoProps } from "./components/logo/logo";
+export { AppSwitcher, type AppSwitcherProps } from "./components/app-switcher/app-switcher";
+export { UserMenu, type UserMenuProps } from "./components/user-menu/user-menu";
+export { FilterBar, type FilterBarProps } from "./components/filter-bar/filter-bar";

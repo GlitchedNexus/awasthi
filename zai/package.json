@@ -4,7 +4,7 @@
   "private": true,
   "files": [
     "dist",
-    "src/brand/zai.svg",
+    "src/brand/*.svg",
     "src/styles/css.d.ts",
     "src/styles/fonts.css",
     "src/styles/tailwind.css"
@@ -34,19 +34,24 @@
       "types": "./src/styles/css.d.ts",
       "default": "./dist/tokens.css"
     },
+    "./app-icon.svg": "./src/brand/app-icon.svg",
+    "./favicon.svg": "./src/brand/favicon.svg",
+    "./pattern.svg": "./src/brand/pattern.svg",
     "./logo.svg": "./src/brand/zai.svg",
     "./tokens.json": "./dist/tokens.json"
   },
   "scripts": {
-    "build": "vp pack && tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify && node scripts/export-tokens.mjs",
+    "build": "vp pack --minify && tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify && node scripts/export-tokens.mjs",
     "check": "vp check",
+    "brand": "node scripts/brand.mjs",
     "palette": "node scripts/generate-palette.mjs",
-    "check:colors": "node scripts/generate-palette.mjs --check && node scripts/check-colors.mjs",
+    "check:colors": "node scripts/generate-palette.mjs --check && node scripts/check-colors.mjs && node scripts/brand.mjs --check",
     "test": "vp test run",
     "test:package": "node --test test/package.test.mjs && tsc -p test/consumer/tsconfig.json && vp build test/consumer --config vite.config.ts",
     "verify": "pnpm check && pnpm check:colors && pnpm test && pnpm build && pnpm test:package && pnpm check:size && pnpm build:storybook",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build",
+    "test:next": "pnpm build && node scripts/check-next.mjs",
     "test:browser": "playwright test",
     "update:snapshots": "playwright test --update-snapshots --grep @visual",
     "check:size": "node scripts/check-size.mjs",

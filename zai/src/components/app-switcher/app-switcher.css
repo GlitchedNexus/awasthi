@@ -1,0 +1,3 @@
+.zai-app-switcher > span {
+  @apply truncate;
+}

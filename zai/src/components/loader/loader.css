@@ -16,6 +16,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .zai-loader-mark {
+    animation: zai-skeleton-pulse 1.6s ease-in-out infinite;
+  }
   .zai-loader-dots {
     animation: zai-sweep 1.2s steps(12) infinite;
   }

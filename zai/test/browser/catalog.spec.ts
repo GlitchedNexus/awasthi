@@ -196,3 +196,53 @@ test("@cross-browser Dismiss an Arabic date range calendar", async ({ page }) =>
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
 });
+
+test("@cross-browser Mobile navigation groups and focus restoration", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "components-navigation-shell--grouped", "light");
+  const toggle = page.getByRole("button", { name: "Open navigation" });
+  await toggle.click();
+  const group = page.getByRole("button", { name: "Administration" });
+  await group.click();
+  await expect(page.getByRole("button", { name: "Settings" })).toHaveCount(0);
+  await group.press("Enter");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(toggle).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await toggle.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+});
+test("@cross-browser Resize and page through builds", async ({ page }) => {
+  await open(page, "components-data-table--paged", "dark");
+  const handle = page.getByRole("separator", { name: "Project" });
+  await handle.press("ArrowRight");
+  await expect(handle).toHaveAttribute("aria-valuenow", "160");
+  const box = await handle.boundingBox();
+  if (!box) throw new Error("Missing column handle");
+  await page.mouse.move(box.x + 10, box.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 42, box.y + 8, { steps: 3 });
+  await page.mouse.up();
+  await expect(handle).toHaveAttribute("aria-valuenow", "192");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("cell", { name: "Fieldwork" })).toBeVisible();
+  await expect(handle).toHaveAttribute("aria-valuenow", "192");
+});
+
+test("@cross-browser Switch apps and clear a filtered project list", async ({ page }) => {
+  await open(page, "components-app-switcher--default", "light");
+  const trigger = page.getByRole("button", { name: "Switch app, Studio" });
+  await trigger.press("ArrowDown");
+  await page.getByRole("menuitem", { name: "Library" }).click();
+  await expect(page.getByRole("button", { name: "Switch app, Library" })).toBeFocused();
+  await open(page, "components-filter-bar--default", "dark");
+  const search = page.getByRole("searchbox", { name: "Search projects" });
+  await search.fill("archive");
+  await page.getByRole("checkbox", { name: "Active only" }).click();
+  await expect(page.getByText("No matching projects")).toBeVisible();
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(page.getByText("Atlas, Signal, Archive")).toBeVisible();
+});

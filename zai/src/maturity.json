@@ -61,6 +61,7 @@
   ],
   "preview": [
     "accordion",
+    "app-switcher",
     "avatar",
     "avatar-group",
     "banner",
@@ -69,10 +70,13 @@
     "context-menu",
     "date-range-picker",
     "description-list",
+    "filter-bar",
     "kbd",
+    "logo",
     "multi-select",
     "password-input",
     "pin-input",
-    "stepper"
+    "stepper",
+    "user-menu"
   ]
 }

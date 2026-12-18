@@ -8,3 +8,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+export const Lattice: Story = { args: { variant: "lattice", label: "Loading projects" } };

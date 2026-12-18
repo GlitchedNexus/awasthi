@@ -1,0 +1,65 @@
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import assert from "node:assert/strict";
+import { chromium, expect } from "@playwright/test";
+
+const dir = mkdtempSync(join(tmpdir(), "zai-next-"));
+const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", NODE_ENV: "production" };
+function run(args, cwd = dir) {
+  execFileSync("pnpm", args, { cwd, env, stdio: "inherit" });
+}
+try {
+  cpSync("test/next", dir, { recursive: true });
+  run(["pack", "--out", join(dir, "zai.tgz")], process.cwd());
+  run(["install", "--ignore-scripts", "--prefer-offline", "--no-frozen-lockfile"]);
+  run(["exec", "next", "build"]);
+  const next = createRequire(join(dir, "package.json"))("next");
+  const app = next({ dev: false, dir });
+  await app.prepare();
+  const server = createServer(app.getRequestHandler());
+  try {
+    await new Promise((resolve, reject) =>
+      server.once("error", reject).listen(0, "127.0.0.1", resolve),
+    );
+    const url = "http://127.0.0.1:" + server.address().port;
+    const html = await (await fetch(url)).text();
+    assert.match(html, />Connected</);
+    assert.match(html, />Continue</);
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(msg.text());
+      });
+      await page.goto(url);
+      await expect(page.getByRole("img", { name: "Zai" })).toBeVisible();
+      const button = page.getByRole("button", { name: "Continue" });
+      await expect(button).toHaveCSS("height", "40px");
+      await expect(page.getByRole("main")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+      await button.click();
+      await expect(page.getByRole("button", { name: "Ready" })).toBeVisible();
+      await page.getByRole("button", { name: "Switch app, Studio" }).click();
+      await page.getByRole("menuitem", { name: "Library" }).click();
+      await expect(page.getByRole("button", { name: "Switch app, Library" })).toBeVisible();
+      await page.getByRole("button", { name: "Account, Mira" }).click();
+      await expect(page.getByRole("menuitem", { name: "Preferences" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("button", { name: "Account, Mira" })).toBeFocused();
+      assert.deepEqual(errors, []);
+      console.log("Next.js package, server rendering, Tailwind and hydration passed.");
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.close();
+    await app.close();
+  }
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}

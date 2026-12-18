@@ -1,4 +1,8 @@
 import {
+  AppSwitcher,
+  UserMenu,
+  Logo,
+  FilterBar,
   AccordionRoot,
   AccordionItem,
   AccordionTrigger,
@@ -93,6 +97,17 @@ function Report() {
 if (root) {
   createRoot(root).render(
     <main>
+      <Logo label="Zai" />
+      <UserMenu name="Sam">
+        <MenuItem>Account</MenuItem>
+      </UserMenu>
+      <AppSwitcher
+        apps={[{ id: "studio", label: "Studio" }]}
+        value="studio"
+        onValueChange={() => {}}
+      />
+      <FilterBar label="Find" query="" onQueryChange={() => {}} />
+
       <Banner>Workspace ready</Banner>
       <Avatar name="Sam Lee" />
       <AvatarGroup members={[{ id: "alex", name: "Alex Chen" }]} />

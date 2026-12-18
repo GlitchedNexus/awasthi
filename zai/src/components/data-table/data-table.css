@@ -41,3 +41,17 @@
 .zai-table .zai-table-empty {
   @apply text-center text-zai-text-muted;
 }
+.zai-table th:has(.zai-column-handle) {
+  @apply relative pe-6;
+}
+.zai-column-handle {
+  @apply absolute inset-y-0 end-0 w-6 cursor-col-resize touch-none;
+  &::after {
+    content: "";
+    @apply absolute inset-y-2 start-1/2 border-0 border-s border-solid border-zai-border;
+  }
+}
+.zai-column-handle:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: -2px;
+}

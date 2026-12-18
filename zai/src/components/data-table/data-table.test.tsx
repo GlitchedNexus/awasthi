@@ -104,3 +104,45 @@ test("bulk selection preserves filtered rows and hides optional cells", async ()
   await user.click(screen.getByRole("checkbox", { name: "Tout sélectionner" }));
   expect(ids).toEqual(["Willow", "Atlas"]);
 });
+function Paged() {
+  const [ids, setIds] = useState<string[]>(["Willow"]);
+  const [page, setPage] = useState(1);
+  const [width, setWidth] = useState(140);
+  return (
+    <>
+      <DataTable
+        caption="Paged"
+        rows={projects}
+        getRowId={(row) => row}
+        columns={columns.map((column) => ({
+          ...column,
+          resize: { width, onWidthChange: setWidth },
+        }))}
+        pagination={{ page, pageSize: 1, onPageChange: setPage }}
+        selection={{ selectedIds: ids, getRowLabel: (name) => name, onChange: setIds }}
+      />
+      <output>{ids.join(",")}</output>
+    </>
+  );
+}
+test("sorts before slicing and selects only the current page", async () => {
+  const user = userEvent.setup();
+  render(<Paged />);
+  await user.click(screen.getByRole("button", { name: "Project" }));
+  expect(screen.getByText("Atlas")).toBeVisible();
+  await user.click(screen.getByRole("checkbox", { name: "Select all rows" }));
+  expect(screen.getByText("Willow,Atlas")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.getByText("Signal")).toBeVisible();
+  expect(screen.getByRole("checkbox", { name: "Select all rows" })).not.toBeChecked();
+});
+test("column width responds to keyboard changes and bounds", async () => {
+  const user = userEvent.setup();
+  render(<Paged />);
+  const handle = screen.getByRole("separator", { name: "Project" });
+  handle.focus();
+  await user.keyboard("{ArrowRight}");
+  expect(handle).toHaveAttribute("aria-valuenow", "148");
+  await user.keyboard("{Home}{ArrowLeft}");
+  expect(handle).toHaveAttribute("aria-valuenow", "80");
+});
