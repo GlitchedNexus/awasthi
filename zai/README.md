@@ -31,6 +31,8 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 ### Next.js package check
 
+The **Zai Next.js integration** CI job runs separately from `pnpm verify` on Ubuntu. It installs Chromium and its system dependencies before running the same package check you can run locally.
+
 Run `pnpm test:next` from `zai/` after installing Playwright Chromium. This separate integration check needs registry access on a cold cache and a free loopback port. It builds the library, packs a tarball, and installs it in a temporary Next.js App Router project outside the repository. It checks the production server HTML, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors. The fixture pins its direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit. Edit the fixture in `test/next`, then rerun the command.
 
 ## Size budgets and releases
