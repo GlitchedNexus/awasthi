@@ -9,12 +9,13 @@
   @apply m-0;
 }
 .zai-stat-label {
-  @apply font-zai-regular text-zai-text-muted;
+  @apply text-zai-text-muted;
+  font-weight: var(--zai-weight-regular);
   overflow-wrap: anywhere;
 }
 /* Large standalone figures keep proportional digits. */
 .zai-stat-value {
-  @apply font-zai-medium;
+  font-weight: var(--zai-weight-medium);
   font-size: 2rem;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -25,7 +26,8 @@
   letter-spacing: -0.02em;
 }
 .zai-stat-delta {
-  @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-zai-xs font-zai-medium text-zai-text-muted;
+  @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-zai-xs text-zai-text-muted;
+  font-weight: var(--zai-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .zai-stat-delta[data-tone="good"] {
@@ -35,5 +37,6 @@
   color: var(--zai-color-danger);
 }
 .zai-stat-period {
-  @apply font-zai-regular text-zai-text-muted;
+  @apply text-zai-text-muted;
+  font-weight: var(--zai-weight-regular);
 }

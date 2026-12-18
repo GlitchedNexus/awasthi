@@ -10,12 +10,9 @@
 .zai-segmented[data-size="tall"] .zai-segmented-bar {
   block-size: 1.75rem;
 }
-.zai-segmented-bar:focus-visible {
-  outline: var(--zai-focus-ring);
-  outline-offset: var(--zai-focus-offset);
-}
 .zai-segmented-part {
-  @apply flex min-w-0 items-center overflow-visible px-1.5 text-zai-xs font-zai-medium;
+  @apply flex min-w-0 items-center overflow-visible px-1.5 text-zai-xs;
+  font-weight: var(--zai-weight-medium);
   flex-basis: 0;
   background: var(--zai-segment-fill);
   color: var(--zai-segment-ink);

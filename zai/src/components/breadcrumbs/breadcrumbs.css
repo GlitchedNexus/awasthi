@@ -36,11 +36,6 @@
   text-decoration-color: currentColor;
 }
 
-.zai-breadcrumb-link:focus-visible {
-  outline: var(--zai-focus-ring);
-  outline-offset: var(--zai-focus-offset);
-}
-
 .zai-breadcrumb-current {
   @apply text-zai-text;
 }

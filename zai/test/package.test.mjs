@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -753,4 +753,42 @@ test("analytics figures render their plots and data tables on the server", () =>
       /<caption[^>]*>Measurements<\/caption>/,
     );
   }
+});
+
+test("modular CSS exports reconstruct the full cascade without duplicated tokens", () => {
+  const read = (name) => readFileSync(new URL(import.meta.resolve("zai/" + name + ".css")), "utf8");
+  const groups = ["core", "forms", "layout", "overlays", "charts", "advanced"];
+  const files = readdirSync("src/components", { recursive: true })
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => resolve("src/components", file));
+  const imports = groups.flatMap((group) =>
+    Array.from(
+      readFileSync("src/styles/" + group + ".css", "utf8").matchAll(
+        /@import "([.][.]\/components\/[^"]+)";/g,
+      ),
+      (match) => resolve("src/styles", match[1]),
+    ),
+  );
+  const compare = (a, b) => a.localeCompare(b);
+  assert.deepEqual(imports.sort(compare), files.sort(compare));
+  const modules = groups.map(read);
+  const expected = [
+    ".zai-button{",
+    ".zai-filter-bar{",
+    ".zai-layout-header{",
+    ".zai-menu{",
+    ".zai-chart{",
+    ".zai-tree{",
+  ];
+  modules.forEach((css, index) => {
+    assert.doesNotMatch(css, /@(?:import|apply|theme|reference)\b|@layer part-/);
+    assert.equal(css.includes("--zai-color-action:"), index === 0);
+    for (const [owner, selector] of expected.entries())
+      assert.equal(
+        css.includes(selector),
+        owner === index,
+        groups[index] + " ownership of " + selector,
+      );
+  });
+  assert.equal(modules.join("").replaceAll("}@layer zai{", ""), read("styles"));
 });

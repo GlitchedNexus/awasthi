@@ -1,5 +1,6 @@
 .zai-switch {
-  @apply box-border inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-zai-control border border-solid border-zai-border bg-zai-surface align-middle text-zai-text;
+  @apply box-border inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-zai-control bg-zai-surface align-middle text-zai-text;
+  border: 1px solid var(--zai-color-border);
   padding: calc(var(--zai-space) - 1px);
 }
 .zai-switch-thumb {

@@ -4,7 +4,8 @@
 }
 
 .zai-field-label {
-  @apply font-zai-medium text-zai-xs uppercase;
+  @apply text-zai-xs uppercase;
+  font-weight: var(--zai-weight-medium);
 }
 
 .zai-field-description {

@@ -1,5 +1,6 @@
 .zai-diff {
-  @apply font-zai text-zai-sm font-zai-regular text-zai-text;
+  @apply font-zai text-zai-sm text-zai-text;
+  font-weight: var(--zai-weight-regular);
   line-height: var(--zai-line-height);
   container-type: inline-size;
 }
@@ -9,26 +10,27 @@
 }
 
 .zai-diff-list {
-  @apply m-0 grid border-0 border-t border-solid border-zai-divider;
+  @apply m-0 grid;
+  border: 0 solid var(--zai-color-divider);
+  border-top-width: 1px;
 }
 
 .zai-diff-row {
-  @apply grid items-baseline gap-x-3 gap-y-1 border-0 border-b border-solid border-zai-divider py-2;
+  @apply grid items-baseline gap-x-3 gap-y-1 py-2;
+  border: 0 solid var(--zai-color-divider);
+  border-bottom-width: 1px;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .zai-diff-field {
-  @apply col-span-full text-zai-xs font-zai-medium text-zai-text-muted;
+  @apply col-span-full text-zai-xs text-zai-text-muted;
+  font-weight: var(--zai-weight-medium);
 }
 
 .zai-diff-value {
   @apply m-0 flex min-w-0 items-baseline gap-2;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.zai-diff-side {
-  @apply sr-only;
 }
 
 .zai-diff-arrow {

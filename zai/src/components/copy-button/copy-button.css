@@ -1,6 +1,3 @@
 .zai-copy-icon {
   @apply size-4 shrink-0;
 }
-.zai-copy-status {
-  @apply sr-only;
-}

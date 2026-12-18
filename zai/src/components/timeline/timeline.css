@@ -12,7 +12,9 @@
 
 /* The rail that joins each marker to the next one. */
 .zai-timeline-item:not(:last-child)::before {
-  @apply absolute bottom-0 border-0 border-s border-solid border-zai-divider;
+  @apply absolute bottom-0;
+  border: 0 solid var(--zai-color-divider);
+  border-inline-start-width: 1px;
   inset-block-start: var(--zai-timeline-marker);
   inset-inline-start: calc(var(--zai-timeline-marker) / 2 - 0.5px);
   content: "";
@@ -23,7 +25,8 @@
 }
 
 .zai-timeline-marker {
-  @apply box-border grid place-items-center rounded-zai-control border border-solid border-current bg-zai-surface text-zai-md text-zai-text-muted;
+  @apply box-border grid place-items-center rounded-zai-control bg-zai-surface text-zai-md text-zai-text-muted;
+  border: 1px solid;
   inline-size: var(--zai-timeline-marker);
   block-size: var(--zai-timeline-marker);
 }
@@ -57,7 +60,7 @@
 }
 
 .zai-timeline-title {
-  @apply font-zai-medium;
+  font-weight: var(--zai-weight-medium);
 }
 
 .zai-timeline-actor {
@@ -71,7 +74,8 @@
 }
 
 .zai-timeline-body {
-  @apply col-start-2 mt-1 grid gap-2 font-zai-light;
+  @apply col-start-2 mt-1 grid gap-2;
+  font-weight: var(--zai-weight-light);
   overflow-wrap: anywhere;
 }
 

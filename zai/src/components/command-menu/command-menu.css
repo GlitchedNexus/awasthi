@@ -20,7 +20,8 @@
   max-block-size: min(18rem, 45dvh);
 }
 .zai-command-item {
-  @apply cursor-pointer px-3 py-2 font-zai-regular;
+  @apply cursor-pointer px-3 py-2;
+  font-weight: var(--zai-weight-regular);
   overflow-wrap: anywhere;
 }
 .zai-command-item[data-highlighted] {

@@ -3,7 +3,8 @@
 }
 
 .zai-confirm-phrase {
-  @apply font-zai-mono font-zai-medium text-zai-text;
+  @apply font-zai-mono text-zai-text;
+  font-weight: var(--zai-weight-medium);
 }
 
 .zai-confirm-actions {

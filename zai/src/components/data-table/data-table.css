@@ -2,32 +2,30 @@
   @apply min-w-0 overflow-x-auto;
 }
 .zai-table {
-  @apply w-full border-collapse text-start font-zai font-zai-regular text-zai-sm text-zai-text;
+  @apply w-full border-collapse text-start font-zai text-zai-sm text-zai-text;
+  font-weight: var(--zai-weight-regular);
   line-height: var(--zai-line-height);
 }
-.zai-table-caption {
-  @apply sr-only;
-}
 .zai-table :is(th, td) {
-  @apply border-0 border-b border-solid border-zai-divider px-3 py-2 text-start;
+  @apply px-3 py-2 text-start;
+  border: 0 solid var(--zai-color-divider);
+  border-bottom-width: 1px;
 }
 .zai-table th {
-  @apply whitespace-nowrap text-zai-xs font-zai-medium text-zai-text-muted uppercase;
+  @apply whitespace-nowrap text-zai-xs text-zai-text-muted uppercase;
+  font-weight: var(--zai-weight-medium);
 }
 .zai-table th[aria-sort] {
   color: var(--zai-color-text);
 }
 .zai-table-sort {
-  @apply inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-current uppercase;
+  @apply inline-flex cursor-pointer items-center gap-2 bg-transparent p-0 text-current uppercase;
+  border: 0 solid;
   font: inherit;
   min-block-size: calc(6 * var(--zai-space));
 }
 .zai-table-sort:hover {
   color: var(--zai-color-text);
-}
-.zai-table-sort:focus-visible {
-  outline: var(--zai-focus-ring);
-  outline-offset: var(--zai-focus-offset);
 }
 .zai-table .zai-table-check {
   @apply w-px pe-0;
@@ -48,7 +46,9 @@
   @apply absolute inset-y-0 end-0 w-6 cursor-col-resize touch-none;
   &::after {
     content: "";
-    @apply absolute inset-y-2 start-1/2 border-0 border-s border-solid border-zai-border;
+    @apply absolute inset-y-2 start-1/2;
+    border: 0 solid var(--zai-color-border);
+    border-inline-start-width: 1px;
   }
 }
 .zai-column-handle:focus-visible {

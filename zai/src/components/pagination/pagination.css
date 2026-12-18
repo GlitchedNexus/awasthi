@@ -21,11 +21,7 @@
   @apply m-0 px-1 text-zai-text-muted;
 }
 
-/* With page numbers visible the status is announced but not shown, except on narrow screens. */
-.zai-pagination-status[data-has-pages="true"] {
-  @apply sr-only;
-}
-
+/* Restore the status on narrow screens where page numbers are hidden. */
 @media (max-width: 30rem) {
   .zai-pagination-pages {
     display: none;

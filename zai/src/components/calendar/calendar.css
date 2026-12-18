@@ -6,7 +6,8 @@
   @apply flex flex-wrap gap-4;
 }
 .zai-calendar .rdp-month_caption {
-  @apply flex items-center font-zai-medium;
+  @apply flex items-center;
+  font-weight: var(--zai-weight-medium);
   min-block-size: var(--zai-day-size);
 }
 .zai-calendar .rdp-nav {
@@ -19,13 +20,15 @@
   border-collapse: collapse;
 }
 .zai-calendar .rdp-weekday {
-  @apply text-zai-xs font-zai-regular text-zai-text-muted;
+  @apply text-zai-xs text-zai-text-muted;
+  font-weight: var(--zai-weight-regular);
 }
 .zai-calendar .rdp-day {
   @apply p-0 text-center;
 }
 .zai-calendar :is(.rdp-day_button, .rdp-button_next, .rdp-button_previous) {
-  @apply grid cursor-pointer place-items-center border-0 bg-transparent p-0 text-zai-text;
+  @apply grid cursor-pointer place-items-center bg-transparent p-0 text-zai-text;
+  border: 0 solid;
   font: inherit;
   inline-size: var(--zai-day-size);
   block-size: var(--zai-day-size);

@@ -2,7 +2,7 @@
   @apply flex-wrap;
 }
 .zai-range-trigger span {
-  @apply font-zai-regular;
+  font-weight: var(--zai-weight-regular);
 }
 .zai-range-actions {
   @apply flex flex-wrap gap-2;

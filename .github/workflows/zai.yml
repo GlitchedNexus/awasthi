@@ -40,6 +40,21 @@ jobs:
           cache: true
           run-install: false
       - run: vp install --frozen-lockfile
+      - name: Check out the PR base for CSS size comparison
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: css-baseline
+          sparse-checkout: zai
+          persist-credentials: false
+      - name: Build the base stylesheet
+        if: github.event_name == 'pull_request'
+        working-directory: css-baseline/zai
+        run: |
+          vp install --frozen-lockfile
+          pnpm build
+          echo "ZAI_CSS_BASE=$PWD/dist" >> "$GITHUB_ENV"
       - run: pnpm verify
       - name: Upload Storybook build
         if: github.event_name == 'pull_request'
@@ -90,6 +105,7 @@ jobs:
       - run: vp install --frozen-lockfile
       - run: pnpm exec playwright install chromium --only-shell
       - run: pnpm exec playwright install firefox webkit
+      - run: pnpm build:css
       - run: pnpm build:storybook
       - run: pnpm test:browser
       - name: Upload browser failures

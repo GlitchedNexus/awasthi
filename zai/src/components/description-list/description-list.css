@@ -3,7 +3,9 @@
   overflow-wrap: anywhere;
 }
 .zai-description-list > div {
-  @apply grid gap-2 border-0 border-b border-solid border-zai-divider py-3;
+  @apply grid gap-2 py-3;
+  border: 0 solid var(--zai-color-divider);
+  border-bottom-width: 1px;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 }
 .zai-description-list dt {

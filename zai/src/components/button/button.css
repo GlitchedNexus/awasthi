@@ -1,5 +1,7 @@
 .zai-button {
-  @apply box-border inline-flex cursor-pointer items-center justify-center rounded-zai-control border border-solid border-transparent gap-2 px-5 font-zai-medium;
+  @apply box-border inline-flex cursor-pointer items-center justify-center rounded-zai-control gap-2 px-5;
+  border: 1px solid transparent;
+  font-weight: var(--zai-weight-medium);
   min-block-size: var(--zai-control-height);
 }
 

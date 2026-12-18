@@ -1,5 +1,6 @@
 .zai-code-block {
-  @apply m-0 min-w-0 border border-solid border-zai-divider bg-zai-surface text-zai-text;
+  @apply m-0 min-w-0 bg-zai-surface text-zai-text;
+  border: 1px solid var(--zai-color-divider);
 }
 .zai-code-block figcaption {
   @apply flex flex-wrap items-center justify-between gap-2 bg-zai-surface-raised px-3 py-1 font-zai text-zai-sm;

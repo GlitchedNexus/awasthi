@@ -2,13 +2,18 @@
   @apply flex min-w-0 items-center gap-2;
 }
 .zai-shell-logo {
-  @apply flex min-w-0 items-center border-0 border-s border-solid border-zai-divider ps-3 font-zai-medium tracking-zai-display uppercase;
+  @apply flex min-w-0 items-center ps-3 uppercase;
+  border: 0 solid var(--zai-color-divider);
+  border-inline-start-width: 1px;
+  letter-spacing: var(--zai-tracking-display);
+  font-weight: var(--zai-weight-medium);
   font-size: var(--zai-text-lg);
   line-height: var(--zai-leading-display);
   overflow-wrap: anywhere;
 }
 .zai-shell-toggle {
-  @apply cursor-pointer border-0 bg-transparent text-zai-text;
+  @apply cursor-pointer bg-transparent text-zai-text;
+  border: 0 solid;
   @apply grid size-9 shrink-0 place-items-center p-0;
   font: inherit;
 }
@@ -18,16 +23,14 @@
 .zai-shell-toggle:hover {
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
-.zai-shell-toggle:focus-visible {
-  outline: var(--zai-focus-ring);
-  outline-offset: var(--zai-focus-offset);
-}
 .zai-shell .zai-layout-header > .zai-tabs-list {
   @apply ms-auto min-w-0 justify-end gap-1;
   overflow-wrap: anywhere;
 }
 .zai-shell .zai-layout-header .zai-tabs-tab {
-  @apply border-0 border-b-2 border-solid border-transparent bg-transparent px-3 py-2 text-zai-text-muted;
+  @apply bg-transparent px-3 py-2 text-zai-text-muted;
+  border: 0 solid transparent;
+  border-bottom-width: 2px;
 }
 .zai-shell .zai-layout-header .zai-tabs-tab[data-active] {
   @apply border-zai-text text-zai-text;
