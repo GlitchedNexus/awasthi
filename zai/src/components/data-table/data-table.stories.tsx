@@ -96,3 +96,19 @@ function FilteredBuilds() {
   );
 }
 export const FilterAndColumns: StoryObj<typeof meta> = { render: () => <FilteredBuilds /> };
+function PagedBuilds() {
+  const [page, setPage] = useState(1);
+  const [width, setWidth] = useState(152);
+  return (
+    <DataTable
+      caption="Paged builds"
+      rows={builds}
+      getRowId={(row) => row.id}
+      columns={columns.map((col) =>
+        col.id === "name" ? { ...col, resize: { width, onWidthChange: setWidth } } : col,
+      )}
+      pagination={{ page, pageSize: 2, onPageChange: setPage }}
+    />
+  );
+}
+export const Paged: StoryObj<typeof meta> = { render: () => <PagedBuilds /> };

@@ -4,6 +4,11 @@
 
 ### Added
 
+- Preview Logo, AppSwitcher, UserMenu and FilterBar.
+- Lattice favicon, app icon, pattern tile, Storybook downloads and a reduced-motion-aware Loader variant.
+- NavigationShell group disclosures, local DataTable pagination and resizable columns.
+- Isolated Next.js App Router check for the packed library and Tailwind v4.
+
 - Preview Accordion, Avatar, AvatarGroup, Banner, CodeBlock, DescriptionList and Kbd with a workspace details pattern.
 - DataTable filtering, column visibility and translated selection labels.
 - Controlled NavigationShell visibility and customizable navigation labels.
@@ -15,6 +20,8 @@
 - Component maturity catalog, browser interaction checks and compressed size budgets.
 
 ### Changed
+
+- Minified the JavaScript package entry while retaining its client directive.
 
 - Adopted Lattice as the Zai mark at the existing `zai/logo.svg` export.
 

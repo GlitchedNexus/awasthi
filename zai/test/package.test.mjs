@@ -15,6 +15,10 @@ import {
   DescriptionList,
   Kbd,
   CodeBlock,
+  Logo,
+  AppSwitcher,
+  UserMenu,
+  FilterBar,
   Card,
   Grid,
   Stack,
@@ -700,4 +704,30 @@ test("workspace details render on the server with escaped code and accessible in
   assert.match(html, /&lt;unsafe&gt;/);
   assert.match(html, /Workspace ready/);
   assert.match(html, /<kbd/);
+});
+
+test("workspace controls and logo assets ship with the package", () => {
+  const html = renderToString(
+    createElement(
+      "main",
+      null,
+      createElement(Logo, { label: "Zai" }),
+      createElement(AppSwitcher, {
+        value: "a",
+        apps: [{ id: "a", label: "Studio" }],
+        onValueChange: () => {},
+      }),
+      createElement(UserMenu, { name: "Mira" }),
+      createElement(FilterBar, { query: "", label: "Search projects", onQueryChange: () => {} }),
+    ),
+  );
+  assert.match(html, /Studio/);
+  assert.match(html, /Account, Mira/);
+  assert.match(html, /Search projects/);
+  const { path } = JSON.parse(readFileSync("src/brand/lattice.json", "utf8"));
+  assert.ok(html.includes(path));
+  for (const file of ["logo", "app-icon", "pattern", "favicon"]) {
+    const svg = readFileSync(new URL(import.meta.resolve("zai/" + file + ".svg")), "utf8");
+    assert.ok(svg.includes(path));
+  }
 });

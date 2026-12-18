@@ -29,9 +29,13 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 `pnpm verify` runs the same checks as the **Verify Zai** CI job. See [AGENTS.md](AGENTS.md) for the numbered contribution rules.
 
+### Next.js package check
+
+Run `pnpm test:next` from `zai/` after installing Playwright Chromium. This separate integration check needs registry access on a cold cache and a free loopback port. It builds the library, packs a tarball, and installs it in a temporary Next.js App Router project outside the repository. It checks the production server HTML, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors. The fixture pins its direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit. Edit the fixture in `test/next`, then rerun the command.
+
 ## Size budgets and releases
 
-After the package and sample consumer builds, `pnpm check:size` measures gzip output and fails if the JavaScript entry exceeds 38 KiB, the stylesheet exceeds 14 KiB or the consumer's combined JavaScript exceeds 228 KiB. The consumer includes dependencies such as React and the calendar. `pnpm verify` runs this check. Review the build diff before adjusting the limits in `scripts/check-size.mjs`.
+After the package and sample consumer builds, `pnpm check:size` measures gzip output and fails if the minified JavaScript entry exceeds 38 KiB, the stylesheet exceeds 14 KiB or the consumer's combined JavaScript exceeds 228 KiB. The consumer includes dependencies such as React and the calendar. `pnpm verify` runs this check. Review the build diff before adjusting the limits in `scripts/check-size.mjs`.
 
 Open **Foundations → Maturity → Catalog** to look up component families. Register each family once in `src/maturity.json`. Package tests compare the catalog with the public entry point.
 
@@ -263,7 +267,25 @@ This adds utilities such as `bg-zai-surface`, `text-zai-text`, `border-zai-borde
 
 [Lattice](src/brand/zai.svg) is Zai’s text-free mark. Its interwoven bars follow the 4px spacing grid. Import `zai/logo.svg` through an SVG asset loader. Keep its square proportions and transparent background. Use `alt="Zai"` when the mark stands alone and `alt=""` beside the visible name.
 
-The standalone SVG uses ink (`#151513`). For a theme-aware mark, use it as a CSS mask with `var(--zai-color-text)`. For expressive applications, switch the fill to `--zai-color-ultramarine`, `--zai-color-berry` or `--zai-color-jade`. See **Brand → Identity → Overview** in Storybook for each treatment in light and dark mode.
+Keep one bar width of clear space on each side and render the mark at 16px or larger. The standalone SVG uses ink (`#151513`). The React `Logo` inherits the surrounding text color. Pass a label when the mark stands alone and omit it beside a visible name.
+
+```tsx
+import { Logo, Loader } from "zai";
+
+export function LoadingWorkspace() {
+  return <Loader variant="lattice" label="Loading workspace" />;
+}
+
+export function HomeLink() {
+  return (
+    <a href="/">
+      <Logo label="Zai home" size={32} />
+    </a>
+  );
+}
+```
+
+Download the SVGs under **Brand → Identity → Overview** or resolve them with your asset loader. Use `zai/favicon.svg` for a tab icon that follows the system theme, `zai/app-icon.svg` for a padded square tile, and `zai/pattern.svg` as a repeating light-surface background. Keep the primary mark neutral. Use the ultramarine, berry and jade tokens for expressive applications. Edit `src/brand/lattice.json` and run `pnpm brand` to regenerate the four files. Verification checks that they stay in sync.
 
 ## Design guide
 
@@ -273,7 +295,7 @@ Open **Foundations → Design guide → Overview** in Storybook. Switch between 
 2. **Type.** Import `zai/fonts.css` alongside `zai/styles.css` to load self-hosted Geist and Geist Mono. Use 14px for controls, 16px for body copy and 18px for dialog titles at the default root size. Use mono for identifiers, timestamps, counts and statuses. Page titles scale from 32px to 40px. Use Light (300) for body text, Regular (400) for inputs, table values and metadata, and Medium (500) for headings, navigation, buttons and labels. The matching utilities are `font-zai-light`, `font-zai-regular` and `font-zai-medium`. The Tailwind alias is `font-zai-mono`.
 3. **Geometry.** Use 4px, 8px, 12px and 16px spacing for compact layouts. Use `--zai-color-divider` for structural rules and `--zai-color-border` for control boundaries. Use 32px controls for compact toolbars, 40px by default and 48px for large actions. Use square corners across controls and panels, with underlined fields and softly elevated overlays. Set display headings in tightly spaced uppercase and keep body text in sentence case.
 4. **Interaction.** Input, Textarea and Select indicate focus with a thicker underline. Buttons, tabs, checkboxes, radios and switches use an offset keyboard focus ring. Pair invalid fields with FieldError. Use short colour transitions and respect the system motion preference.
-5. **Loading.** Loader uses a grid of dots for indeterminate work. Give it a task-specific accessible label. Use a progress bar when the completion fraction is known. Under reduced motion the dots stay static.
+5. **Loading.** Loader uses dots by default. Use `variant="lattice"` for branded loading. Both variants respect reduced motion. Give it a task-specific accessible label. Use a progress bar when the completion fraction is known. Under reduced motion the dots stay static.
 
 ```tsx
 import { Loader } from "zai";
@@ -281,7 +303,15 @@ import { Loader } from "zai";
 <Loader label="Loading workspace" />;
 ```
 
+## Workspace controls
+
+- **AppSwitcher** takes an `apps` array of unique IDs and labels. Pass the current app ID as `value`. Route or update state in `onValueChange`. Mark unavailable entries with `disabled`. The current item has a check mark.
+- **UserMenu** takes a display `name` and optional avatar `src`. Supply `MenuItem` and `MenuSeparator` children. The app owns account actions. Use the `label` prop to translate either menu trigger.
+- **FilterBar** takes a search `label`, controlled `query` and `onQueryChange`. Put extra filters in its children. Supply `onReset` to show the reset action. It clears the query, calls your handler to reset the other filters, then focuses search.
+
 ## Navigation
+
+Give adjacent pages the same `group` label for a collapsible section. Groups start expanded. Use `collapsedGroups` and `onCollapsedGroupsChange` to store preferences in the app. Collapsing a group keeps its active page mounted. See **Navigation Shell → Grouped**.
 
 Use `NavigationShell` for a full-height app with a hamburger menu, logo and page-specific header tabs. Give every page a unique ID and every tab a unique ID within its page. Pass a React element as `pageLayout` on a standalone page or on each tab.
 
@@ -379,7 +409,9 @@ export function Projects({ rows, create }: { rows: Project[]; create: () => void
 }
 ```
 
-- **DataTable** uses a visually hidden caption for its accessible name. Supply stable, unique row and column IDs. A column with `compare` cycles through ascending, descending and original order. Omit `selection` for a read-only table. For selectable rows, supply a distinct `getRowLabel` for each checkbox. Use `filterRow` to filter before sorting and `hiddenColumnIds` to hide optional columns. Keep at least one data column visible. Select all affects only matching enabled rows and preserves other selections. Translate checkboxes with `selection.selectAllLabel` and `selection.selectRowLabel`. The app owns pagination and selection state.
+- **DataTable** uses a visually hidden caption for its accessible name. Supply stable, unique row and column IDs. A column with `compare` cycles through ascending, descending and original order. Omit `selection` for a read-only table. For selectable rows, supply a distinct `getRowLabel` for each checkbox. Use `filterRow` to filter before sorting and `hiddenColumnIds` to hide optional columns. Keep at least one data column visible. Select all affects only enabled rows on the visible page and preserves other selections. Translate checkboxes with `selection.selectAllLabel` and `selection.selectRowLabel`. The app owns pagination and selection state.
+- **Local pagination** runs after filtering and sorting. Pass `pagination={{ page, pageSize: 25, onPageChange: setPage }}`. Page numbers start at one. Reset the page to one when changing filters. The table clamps the rendered page to the available range. For server-side data, keep using a standalone Pagination with the rows for that page.
+- **Column resizing** is opt-in per column. Pass `resize: { width, onWidthChange: setWidth }` and keep at least one other column flexible. The width is a pixel preference subject to table content. Drag the separator or use Left and Right for 8px steps. Home and End select the 80px and 960px limits. See **Data Table → Paged**.
 - **CommandMenu** opens with its trigger, ⌘K or Ctrl+K. Type to filter, use the arrow keys to highlight an item and press Enter to run it. Escape dismisses the dialog. Give each command a unique ID and descriptive label. Use `shortcut={false}` for additional menus or when the app handles the shortcut.
 - **Badge** uses short text with a neutral, info, success or danger tone. Always include the status in words.
 - **EmptyState** renders an `h2` with optional `description` and `actions`. Explain why the view is empty and offer a useful next action when available.

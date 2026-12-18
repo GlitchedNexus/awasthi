@@ -1,0 +1,14 @@
+{
+  "name": "zai-next-consumer",
+  "private": true,
+  "dependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "next": "16.5.2",
+    "postcss": "8.5.35",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "zai": "file:./zai.tgz"
+  },
+  "packageManager": "pnpm@12.4.1"
+}

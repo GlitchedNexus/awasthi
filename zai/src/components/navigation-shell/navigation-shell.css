@@ -62,3 +62,6 @@
     visibility: hidden;
   }
 }
+.zai-shell-nav > button.zai-shell-child {
+  @apply ps-8;
+}

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ArrowRightIcon, LayersIcon, FileImageIcon, CheckIcon } from "lucide-react";
 import {
+  Logo,
   Card,
   Stack,
   Grid,
@@ -32,15 +33,10 @@ function Brand() {
         <Stack gap={4}>
           <Stack direction="row" align="center" gap={6} wrap>
             {["text", "ultramarine", "berry", "jade"].map((color) => (
-              <span
+              <Logo
                 key={color}
-                aria-hidden="true"
-                style={{
-                  width: color === "text" ? 96 : 40,
-                  aspectRatio: "1",
-                  backgroundColor: `var(--zai-color-${color})`,
-                  mask: `url("${new URL("./brand/zai.svg", import.meta.url).href}") center / contain no-repeat`,
-                }}
+                size={color === "text" ? 96 : 40}
+                style={{ color: `var(--zai-color-${color})` }}
               />
             ))}
           </Stack>
@@ -48,6 +44,26 @@ function Brand() {
             Lattice is Zai’s mark. Its interwoven bars follow the 4px grid. Use the neutral mark in
             working areas and reserve ultramarine, berry and jade for expressive applications.
           </div>
+          <div>
+            Keep one bar width of clear space around Lattice. Use the icon at 16px or larger.
+          </div>
+          <Stack direction="row" gap={4} wrap>
+            {[
+              ["Logo", new URL("./brand/zai.svg", import.meta.url).href],
+              ["Favicon", new URL("./brand/favicon.svg", import.meta.url).href],
+              ["App icon", new URL("./brand/app-icon.svg", import.meta.url).href],
+              ["Pattern tile", new URL("./brand/pattern.svg", import.meta.url).href],
+            ].map(([name, href]) => (
+              <a
+                key={name}
+                href={href}
+                download={`zai-${name?.toLowerCase().replace(" ", "-")}.svg`}
+                style={{ color: "inherit" }}
+              >
+                {name}
+              </a>
+            ))}
+          </Stack>
           <div className="zai-brand-banner">
             <span className="zai-display">Zai</span>
             {(["berry", "ultramarine", "jade"] as const).map((name) => (

@@ -1,6 +1,6 @@
 import { Fragment, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { MenuIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, MenuIcon } from "lucide-react";
 import { Sidebar } from "../sidebar/sidebar";
 import { BaseLayout } from "../base-layout/base-layout";
 import { Icon } from "../icon/icon";
@@ -10,6 +10,7 @@ export type NavigationTab = { id: string; label: string; pageLayout: ReactNode }
 export type NavigationPage = {
   id: string;
   label: string;
+  group?: string;
   pageLayout?: ReactNode;
   tabs?: readonly NavigationTab[];
 };
@@ -17,6 +18,8 @@ export type NavigationPage = {
 export type NavigationShellProps = {
   logo: ReactNode;
   pages: readonly NavigationPage[];
+  collapsedGroups?: readonly string[];
+  onCollapsedGroupsChange?: (groups: string[]) => void;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   labels?: { openNavigation?: string; closeNavigation?: string; main?: string };
@@ -30,6 +33,8 @@ export type NavigationShellProps = {
 export function NavigationShell({
   logo,
   pages,
+  collapsedGroups,
+  onCollapsedGroupsChange,
   open: controlledOpen,
   onOpenChange,
   labels,
@@ -47,6 +52,15 @@ export function NavigationShell({
   }
   const [selectedPage, setSelectedPage] = useState<string>();
   const [selection, setSelection] = useState<{ page: string; tab: string }>();
+  const [internalGroups, setInternalGroups] = useState<string[]>([]);
+  const collapsed = collapsedGroups ?? internalGroups;
+  function toggleGroup(group: string) {
+    const next = collapsed.includes(group)
+      ? collapsed.filter((name) => name !== group)
+      : [...collapsed, group];
+    if (collapsedGroups === undefined) setInternalGroups(next);
+    onCollapsedGroupsChange?.(next);
+  }
   const sidebarId = useId();
   const toggle = useRef<HTMLButtonElement>(null);
   const page = pages.find((item) => item.id === (pageId ?? selectedPage)) ?? pages[0];
@@ -119,16 +133,37 @@ export function NavigationShell({
         }
         sidebar={
           <Sidebar aria-label={labels?.main ?? "Main"} className="zai-shell-nav">
-            {pages.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={item.id === page?.id ? "page" : undefined}
-                onClick={() => selectPage(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
+            {pages.map((item, index) => {
+              const group = item.group;
+              const hidden = group ? collapsed.includes(group) : false;
+              return (
+                <Fragment key={item.id}>
+                  {group && pages[index - 1]?.group !== group && (
+                    <button
+                      type="button"
+                      aria-expanded={!hidden}
+                      onClick={() => toggleGroup(group)}
+                    >
+                      <Icon
+                        icon={hidden ? ChevronRightIcon : ChevronDownIcon}
+                        directional={hidden}
+                      />{" "}
+                      {group}
+                    </button>
+                  )}
+                  {!hidden && (
+                    <button
+                      className={group ? "zai-shell-child" : undefined}
+                      type="button"
+                      aria-current={item.id === page?.id ? "page" : undefined}
+                      onClick={() => selectPage(item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  )}
+                </Fragment>
+              );
+            })}
           </Sidebar>
         }
         pageLayout={

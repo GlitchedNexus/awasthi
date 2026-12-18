@@ -71,6 +71,10 @@
 @import "../components/kbd/kbd.css" layer(zai);
 @import "../components/banner/banner.css" layer(zai);
 @import "../components/description-list/description-list.css" layer(zai);
+@import "../components/logo/logo.css" layer(zai);
+@import "../components/app-switcher/app-switcher.css" layer(zai);
+@import "../components/user-menu/user-menu.css" layer(zai);
+@import "../components/filter-bar/filter-bar.css" layer(zai);
 @import "../components/code-block/code-block.css" layer(zai);
 @reference "tailwindcss";
 

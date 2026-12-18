@@ -192,3 +192,11 @@ export const Expanded: Story = { args: { defaultOpen: true } };
 export const WithoutTabs: Story = {
   args: { pages: meta.args.pages.filter((page) => page.id === "settings") },
 };
+export const Grouped: Story = {
+  args: {
+    pages: meta.args.pages.map((page, index) => ({
+      ...page,
+      group: index === 0 ? "Workspace" : "Administration",
+    })),
+  },
+};
