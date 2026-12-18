@@ -19,6 +19,10 @@ import {
   AppSwitcher,
   UserMenu,
   FilterBar,
+  Histogram,
+  DonutChart,
+  ScatterChart,
+  WaterfallChart,
   Card,
   Grid,
   Stack,
@@ -729,5 +733,24 @@ test("workspace controls and logo assets ship with the package", () => {
   for (const file of ["logo", "app-icon", "pattern", "favicon"]) {
     const svg = readFileSync(new URL(import.meta.resolve("zai/" + file + ".svg")), "utf8");
     assert.ok(svg.includes(path));
+  }
+});
+
+test("analytics figures render their plots and data tables on the server", () => {
+  const data = [2, 4];
+  const options = { title: "Measurements", category: String, data };
+  for (const { chart, props } of [
+    { chart: Histogram, props: { bins: 2 } },
+    { chart: DonutChart, props: { value: Number } },
+    { chart: ScatterChart, props: { x: Number, y: Number, xLabel: "Changes", yLabel: "Seconds" } },
+    { chart: WaterfallChart, props: { change: Number } },
+  ]) {
+    const html = renderToString(createElement(chart, { ...options, ...props }));
+    assert.match(html, /aria-roledescription="chart"/);
+    assert.doesNotMatch(html, /NaN|Infinity/);
+    assert.match(
+      renderToString(createElement(chart, { ...options, ...props, defaultView: "table" })),
+      /<caption[^>]*>Measurements<\/caption>/,
+    );
   }
 });

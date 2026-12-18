@@ -31,6 +31,8 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 ### Next.js package check
 
+The **Zai Next.js integration** CI job runs separately from `pnpm verify` on Ubuntu. It installs Chromium and its system dependencies before running the same package check you can run locally.
+
 Run `pnpm test:next` from `zai/` after installing Playwright Chromium. This separate integration check needs registry access on a cold cache and a free loopback port. It builds the library, packs a tarball, and installs it in a temporary Next.js App Router project outside the repository. It checks the production server HTML, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors. The fixture pins its direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit. Edit the fixture in `test/next`, then rerun the command.
 
 ## Size budgets and releases
@@ -453,7 +455,7 @@ export function Reports() {
 
 ## Charts and figures
 
-Open **Data Visualization → Chart → Dashboard Layout** in Storybook to see the charts together. Every chart is built on its own SVG with d3 scales and uses the chart colors from `tokens.css`.
+Open **Patterns → Analytics → Overview** for a responsive engineering dashboard and **Data Visualization → Chart → Dashboard Layout** for the original examples. Every chart is built on its own SVG with d3 scales and uses the chart colors from `tokens.css`.
 
 ```tsx
 import { BarChart, LineChart, StatTile } from "zai";
@@ -477,7 +479,47 @@ export function Deployments({ weeks }: { weeks: Week[] }) {
 }
 ```
 
-- **BarChart, LineChart and Heatmap** render inside a `ChartFrame`: a figure with a heading, a legend for two or more series, and a table view toggle that shows the same data as a sortable `DataTable`. The plot takes one tab stop. Arrow keys move between points, Home and End jump to the ends, and a live region reads each point's values. Hover shows the same values in a tooltip.
+### Choosing a chart
+
+| Question                                 | Component        | Data contract                                                                                                                                                 |
+| ---------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What fraction belongs to each category?  | `DonutChart`     | Provide `category` and `value`. Use up to eight finite, nonnegative values. A zero total shows the empty state.                                               |
+| How do two measurements relate?          | `ScatterChart`   | Provide `category`, `x`, `y`, `xLabel` and `yLabel`. Incomplete and nonfinite pairs are skipped. Arrow keys follow input order, including overlapping points. |
+| Where do observations cluster?           | `Histogram`      | Pass numeric samples and an optional integer `bins` from 1 to 100. The default is 10. Nonfinite samples are skipped. Equal samples produce one bin.           |
+| Which changes explain the final balance? | `WaterfallChart` | Pass `category`, signed `change` and an optional `initial`. The final row gives the net change and ending balance.                                            |
+
+```tsx
+import { Histogram, ScatterChart } from "zai";
+
+export function Builds({ runs }: { runs: { id: string; files: number; seconds: number }[] }) {
+  return (
+    <>
+      <Histogram
+        title="Build duration"
+        description="Seconds per build"
+        data={runs.map((run) => run.seconds)}
+        bins={8}
+        countLabel="Builds"
+      />
+      <ScatterChart
+        title="Build duration by change size"
+        data={runs}
+        category={(run) => run.id}
+        x={(run) => run.files}
+        y={(run) => run.seconds}
+        xLabel="Files changed"
+        yLabel="Duration (s)"
+      />
+    </>
+  );
+}
+```
+
+Histogram bins have equal widths. Each range includes its lower edge. Only the final range includes its upper edge. The table and tooltip use interval notation, so `[2, 4)` includes 2 and excludes 4.
+
+Use `headingLevel={2}` directly under a page title. Pass `locale` for numeric formatting, `labels.keyboardHint` and `labels.tableView` for translated controls, and `texture` for hatched marks. Set `defaultView="table"` to start with the data.
+
+- **Interactive charts** render inside a `ChartFrame` with a heading and a table toggle that exposes the same data as a sortable `DataTable`. The plot takes one tab stop. Arrow keys move between points, Home and End jump to the ends, and a live region reads each point's values. Hover shows the same values in a tooltip.
 - **Series colors** follow `--zai-chart-1` to `--zai-chart-8` in array order, an order that keeps neighbors distinguishable for color-blind readers. Pin `color` on each series when filters can remove some, so the rest keep their colors. A ninth series is an error: fold the rest into one series with `color: "other"`.
 - **BarChart** draws columns by default, or bars with `orientation="horizontal"`, side by side or `stacked`. `showValues` prints each bar's value, or each stack's total. `references` adds dashed target or limit lines with their name and number.
 - **LineChart** takes dates, numbers or strings on its x axis. Null values leave a gap. `area` washes the area under each line, and `area="stacked"` stacks the series. Set `locale` and `timeZone` for stable server rendering.

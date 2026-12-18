@@ -4,6 +4,8 @@
 
 ### Added
 
+- Preview DonutChart, ScatterChart, Histogram and WaterfallChart with keyboard inspection, table views and a responsive analytics dashboard.
+
 - Preview Logo, AppSwitcher, UserMenu and FilterBar.
 - Lattice favicon, app icon, pattern tile, Storybook downloads and a reduced-motion-aware Loader variant.
 - NavigationShell group disclosures, local DataTable pagination and resizable columns.
