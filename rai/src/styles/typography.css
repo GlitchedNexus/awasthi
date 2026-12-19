@@ -1,0 +1,27 @@
+.rai-display,
+:where(.rai-layout-page) h1 {
+  @apply font-rai text-rai-display uppercase;
+  line-height: var(--rai-leading-display);
+  letter-spacing: var(--rai-tracking-display);
+  font-weight: var(--rai-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+:where(.rai-layout, .rai-tabs-panel, .rai-dialog, .rai-field, .rai-page-header, .rai-empty-state),
+.rai-description {
+  font-weight: var(--rai-weight-light);
+}
+
+:where(.rai-layout, .rai-tabs-panel, .rai-dialog) :where(h2, h3, h4, h5, h6, strong, b, label),
+:where(label:has(> .rai-checkbox, > .rai-switch)),
+.rai-radio-group label {
+  font-weight: var(--rai-weight-medium);
+}
+
+.rai-description {
+  color: var(--rai-color-text-muted);
+}
+
+.rai-metadata {
+  font: var(--rai-weight-regular) var(--rai-text-xs) var(--rai-font-mono);
+}

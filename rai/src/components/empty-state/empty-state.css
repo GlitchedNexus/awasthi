@@ -1,0 +1,16 @@
+.rai-empty-state {
+  @apply grid justify-items-center gap-1 px-4 py-8 text-center font-rai text-rai-sm text-rai-text;
+  line-height: var(--rai-line-height);
+  overflow-wrap: anywhere;
+}
+.rai-empty-state h2 {
+  @apply m-0 text-rai-lg;
+  letter-spacing: -0.025em;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-empty-state .rai-description {
+  max-inline-size: 48ch;
+}
+.rai-empty-actions {
+  @apply mt-2 flex flex-wrap justify-center gap-2;
+}

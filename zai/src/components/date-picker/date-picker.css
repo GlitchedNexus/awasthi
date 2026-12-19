@@ -1,7 +1,0 @@
-.zai-date-picker {
-  min-inline-size: 0;
-  font-variant-numeric: tabular-nums;
-}
-.zai-date-picker::-webkit-date-and-time-value {
-  text-align: start;
-}

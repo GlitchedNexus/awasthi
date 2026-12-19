@@ -1,0 +1,22 @@
+.rai-checkbox {
+  @apply box-border inline-grid shrink-0 cursor-pointer place-items-center rounded-rai-control bg-rai-surface p-0 align-middle;
+  border: 1px solid var(--rai-color-border);
+}
+
+.rai-checkbox:is([data-checked], [data-indeterminate]) {
+  @apply border-rai-action bg-rai-action text-rai-on-action;
+}
+
+.rai-checkbox-indicator {
+  @apply grid place-items-center text-rai-md;
+}
+
+/* A slightly heavier stroke keeps the small checked state easy to see. */
+.rai-checkbox-indicator .rai-icon {
+  --rai-icon-stroke: 1.5px;
+}
+
+.rai-checkbox-indicator[data-indeterminate] .rai-checkbox-check,
+.rai-checkbox-indicator:not([data-indeterminate]) .rai-checkbox-dash {
+  display: none;
+}

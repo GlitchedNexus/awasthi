@@ -1,0 +1,3 @@
+.rai-input::placeholder {
+  @apply text-rai-text-muted opacity-100;
+}

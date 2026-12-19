@@ -1,0 +1,3 @@
+.rai-app-switcher > span {
+  @apply truncate;
+}

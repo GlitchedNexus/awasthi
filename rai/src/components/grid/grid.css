@@ -1,0 +1,6 @@
+.rai-grid {
+  @apply grid min-w-0;
+}
+.rai-grid > * {
+  min-inline-size: 0;
+}

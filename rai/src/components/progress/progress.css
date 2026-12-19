@@ -1,0 +1,50 @@
+.rai-progress {
+  @apply grid min-w-0 items-center gap-2 font-rai text-rai-sm text-rai-text;
+  font-weight: var(--rai-weight-medium);
+  grid-template-columns: minmax(0, 1fr) auto;
+  line-height: var(--rai-line-height);
+}
+.rai-progress-label {
+  overflow-wrap: anywhere;
+}
+.rai-progress-track {
+  @apply col-span-full h-2 overflow-hidden bg-rai-divider;
+  mask-image: repeating-linear-gradient(
+    to right,
+    black 0 calc(5% - 2px),
+    transparent calc(5% - 2px) 5%
+  );
+}
+.rai-progress-indicator {
+  @apply h-full bg-rai-action;
+}
+.rai-progress-indicator[data-indeterminate] {
+  width: 35%;
+  margin-inline-start: 32.5%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rai-progress-indicator:not([data-indeterminate]) {
+    transition: width var(--rai-duration) ease-out;
+  }
+  .rai-progress-indicator[data-indeterminate] {
+    animation: rai-progress-slide 1.3s ease-in-out infinite alternate;
+  }
+}
+@keyframes rai-progress-slide {
+  from {
+    margin-inline-start: 0;
+  }
+  to {
+    margin-inline-start: 65%;
+  }
+}
+@media (forced-colors: active) {
+  .rai-progress-track {
+    forced-color-adjust: none;
+    background: Canvas;
+    outline: 1px solid CanvasText;
+  }
+  .rai-progress-indicator {
+    background: Highlight;
+  }
+}

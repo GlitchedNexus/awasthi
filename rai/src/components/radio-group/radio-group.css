@@ -1,0 +1,22 @@
+.rai-radio-group {
+  @apply grid gap-2;
+}
+.rai-radio-group label {
+  @apply inline-flex items-center gap-2;
+}
+.rai-radio {
+  @apply box-border inline-grid shrink-0 cursor-pointer place-items-center rounded-full bg-rai-surface p-0 align-middle;
+  border: 1px solid var(--rai-color-border);
+}
+.rai-radio[data-checked] {
+  border-color: var(--rai-color-action);
+}
+.rai-radio-indicator {
+  @apply size-2.5 rounded-full bg-rai-action;
+}
+@media (forced-colors: active) {
+  .rai-radio-indicator {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}

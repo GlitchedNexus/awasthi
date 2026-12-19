@@ -1,0 +1,16 @@
+.rai-confirm-form {
+  @apply grid gap-4;
+}
+
+.rai-confirm-phrase {
+  @apply font-rai-mono text-rai-text;
+  font-weight: var(--rai-weight-medium);
+}
+
+.rai-confirm-actions {
+  @apply flex flex-wrap justify-end gap-2;
+}
+
+.rai-confirm-dialog .rai-dialog-title {
+  overflow-wrap: anywhere;
+}

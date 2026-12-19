@@ -1,0 +1,56 @@
+.rai-alert {
+  @apply box-border flex flex-wrap items-start gap-x-3 gap-y-2 bg-rai-surface-raised px-4 py-3 font-rai text-rai-sm text-rai-text;
+  border: 0 solid;
+  border-inline-start-width: 2px;
+  line-height: var(--rai-line-height);
+  overflow-wrap: anywhere;
+}
+
+.rai-alert[data-tone="info"] {
+  color: var(--rai-color-info);
+  background: var(--rai-color-info-surface);
+}
+.rai-alert[data-tone="success"] {
+  color: var(--rai-color-success);
+  background: var(--rai-color-success-surface);
+}
+.rai-alert[data-tone="warning"] {
+  color: var(--rai-color-warning);
+  background: var(--rai-color-warning-surface);
+}
+.rai-alert[data-tone="danger"] {
+  color: var(--rai-color-danger);
+  background: var(--rai-color-danger-surface);
+}
+
+.rai-alert-icon {
+  @apply text-rai-md;
+  margin-block-start: calc((var(--rai-line-height) * 1em - 1em) / 2 + 0.0625rem);
+}
+
+.rai-alert-content {
+  @apply grid min-w-0 flex-1 gap-1 text-rai-text;
+  flex-basis: 12rem;
+}
+
+.rai-alert-title {
+  @apply m-0;
+  font-weight: var(--rai-weight-medium);
+}
+
+.rai-alert-description {
+  @apply text-rai-text-muted;
+}
+
+.rai-alert-description > :is(p, ul, ol) {
+  margin: 0;
+}
+
+.rai-alert-action {
+  @apply flex shrink-0 items-center gap-2 self-center text-rai-text;
+}
+
+/* The tinted background hides a secondary button's raised fill, so set it on the surface. */
+.rai-alert-action .rai-button[data-variant="secondary"] {
+  @apply border-rai-divider bg-rai-surface;
+}

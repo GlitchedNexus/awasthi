@@ -1,0 +1,30 @@
+.rai-sparkline {
+  @apply relative block min-w-0;
+  inline-size: 100%;
+}
+.rai-sparkline svg {
+  @apply block overflow-visible;
+}
+.rai-sparkline path {
+  fill: none;
+  stroke: var(--rai-chart-other);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.rai-sparkline-dot {
+  @apply absolute box-content size-2 rounded-full;
+  background: var(--rai-chart-1);
+  border: 2px solid var(--rai-color-surface);
+  translate: -50% -50%;
+}
+@media (forced-colors: active) {
+  .rai-sparkline path {
+    stroke: GrayText;
+  }
+  .rai-sparkline-dot {
+    background: CanvasText;
+    border-color: Canvas;
+  }
+}

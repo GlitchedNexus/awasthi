@@ -1,5 +1,0 @@
-.zai-kbd {
-  @apply inline-flex min-h-5 min-w-5 items-center justify-center bg-zai-surface px-1 font-zai-mono text-zai-xs text-zai-text;
-  border: 1px solid var(--zai-color-divider);
-  border-bottom-width: 2px;
-}

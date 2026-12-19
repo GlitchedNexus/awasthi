@@ -1,0 +1,7 @@
+.rai-container {
+  @apply box-border mx-auto w-full min-w-0 px-rai-gutter;
+  max-inline-size: var(--rai-content-width);
+}
+.rai-container[data-fluid] {
+  max-inline-size: none;
+}

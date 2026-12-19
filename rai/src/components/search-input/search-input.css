@@ -1,0 +1,9 @@
+.rai-search {
+  @apply relative flex min-w-0 items-center text-rai-text-muted;
+}
+.rai-search > .rai-icon {
+  @apply pointer-events-none absolute start-1 text-rai-md;
+}
+.rai-input.rai-search-input {
+  @apply min-w-0 ps-7;
+}

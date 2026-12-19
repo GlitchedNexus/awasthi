@@ -1,0 +1,4 @@
+.rai-context-trigger:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: var(--rai-focus-offset);
+}

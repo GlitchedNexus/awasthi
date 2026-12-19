@@ -1,8 +1,0 @@
-@layer theme, base, zai, components, utilities;
-@import "tailwindcss";
-@import "zai/fonts.css";
-@import "zai/core.css";
-@import "zai/forms.css";
-@import "zai/layout.css";
-@import "zai/overlays.css";
-@import "zai/tailwind.css";

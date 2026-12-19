@@ -1,0 +1,11 @@
+.rai-card {
+  @apply box-border min-w-0 rounded-rai-panel bg-rai-surface p-rai-panel font-rai text-rai-text;
+  border: 1px solid var(--rai-color-divider);
+  overflow-wrap: anywhere;
+}
+.rai-card[data-variant="filled"] {
+  @apply border-transparent bg-rai-surface-raised;
+}
+.rai-card[data-variant="raised"] {
+  box-shadow: var(--rai-shadow-raised);
+}

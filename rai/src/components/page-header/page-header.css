@@ -1,0 +1,18 @@
+.rai-page-header {
+  @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-rai text-rai-md text-rai-text;
+  line-height: var(--rai-line-height);
+  overflow-wrap: anywhere;
+}
+.rai-page-heading {
+  @apply grid min-w-0 gap-1;
+}
+.rai-page-heading h1 {
+  margin: 0;
+}
+.rai-page-actions,
+.rai-page-breadcrumbs {
+  @apply flex flex-wrap items-center gap-2;
+}
+.rai-page-breadcrumbs {
+  @apply basis-full text-rai-sm text-rai-text-muted;
+}

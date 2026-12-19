@@ -1,0 +1,32 @@
+.rai-pagination {
+  @apply flex flex-wrap items-center gap-2 font-rai text-rai-sm text-rai-text;
+  line-height: var(--rai-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.rai-pagination-pages {
+  @apply m-0 flex list-none flex-wrap items-center gap-1 p-0;
+}
+
+.rai-pagination .rai-pagination-page {
+  @apply px-0;
+  min-inline-size: calc(var(--rai-space) * 8);
+}
+
+.rai-pagination-gap {
+  @apply px-1 text-rai-text-muted;
+}
+
+.rai-pagination-status {
+  @apply m-0 px-1 text-rai-text-muted;
+}
+
+/* Restore the status on narrow screens where page numbers are hidden. */
+@media (max-width: 30rem) {
+  .rai-pagination-pages {
+    display: none;
+  }
+  .rai-pagination-status[data-has-pages="true"] {
+    @apply not-sr-only;
+  }
+}

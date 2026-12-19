@@ -1,0 +1,20 @@
+.rai-switch {
+  @apply box-border inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-rai-control bg-rai-surface align-middle text-rai-text;
+  border: 1px solid var(--rai-color-border);
+  padding: calc(var(--rai-space) - 1px);
+}
+.rai-switch-thumb {
+  @apply size-4 bg-current;
+}
+.rai-switch[data-checked] {
+  @apply border-rai-action bg-rai-action text-rai-on-action;
+}
+.rai-switch[data-checked] .rai-switch-thumb {
+  margin-inline-start: auto;
+}
+@media (forced-colors: active) {
+  .rai-switch-thumb {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}

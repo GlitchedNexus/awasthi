@@ -1,0 +1,75 @@
+.rai-toast-viewport {
+  @apply fixed box-border flex flex-col-reverse gap-2 overflow-y-auto p-3;
+  z-index: var(--rai-z-popover);
+  inset-inline-end: var(--rai-space);
+  inset-block-end: var(--rai-space);
+  inline-size: min(26.5rem, calc(100% - 2 * var(--rai-space)));
+  max-block-size: calc(100dvh - 2 * var(--rai-space));
+  pointer-events: none;
+}
+.rai-toast {
+  @apply box-border flex shrink-0 items-start gap-2 rounded-rai-panel bg-rai-surface p-3 font-rai text-rai-sm text-rai-text;
+  border: 1px solid var(--rai-color-divider);
+  font-weight: var(--rai-weight-light);
+  box-shadow: var(--rai-shadow-overlay);
+  pointer-events: auto;
+  line-height: var(--rai-line-height);
+  border-inline-start: 3px solid var(--rai-color-action);
+}
+.rai-toast[data-limited] {
+  display: none;
+}
+@media (max-width: 32rem), (max-height: 32rem) {
+  .rai-toast-viewport:not([data-expanded]) {
+    display: grid;
+    padding-block-start: calc(var(--rai-space) * 6);
+  }
+  .rai-toast:not([data-expanded]) {
+    grid-area: 1 / 1;
+    z-index: calc(0 - var(--toast-index));
+  }
+  .rai-toast:has(> [data-behind]:not([data-expanded])) {
+    height: var(--toast-frontmost-height);
+    overflow: hidden;
+    translate: 0 calc(-2 * var(--rai-space) * var(--toast-index));
+    scale: calc(1 - 0.04 * var(--toast-index)) 1;
+  }
+  .rai-toast:has(> [data-behind]:not([data-expanded])) > * {
+    opacity: 0;
+  }
+}
+.rai-toast[data-type="success"] {
+  border-inline-start-color: var(--rai-color-success);
+}
+.rai-toast[data-type="error"] {
+  border-inline-start-color: var(--rai-color-danger);
+}
+.rai-toast-content {
+  @apply min-w-0 flex-1 py-1;
+  overflow-wrap: anywhere;
+}
+.rai-toast-title {
+  @apply m-0 text-rai-sm;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-toast-description {
+  @apply m-0 text-rai-text-muted;
+}
+.rai-toast-close {
+  @apply grid size-8 shrink-0 cursor-pointer place-items-center bg-transparent p-0 text-rai-md text-rai-text;
+  border: 0 solid;
+}
+.rai-toast-close:hover {
+  background: var(--rai-color-surface-raised);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rai-toast {
+    transition:
+      opacity var(--rai-duration),
+      transform var(--rai-duration);
+  }
+  .rai-toast:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: translateY(calc(var(--rai-space) * 2));
+  }
+}

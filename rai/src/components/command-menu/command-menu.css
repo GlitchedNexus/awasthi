@@ -1,0 +1,32 @@
+.rai-command-menu {
+  @apply gap-2 p-4;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: min(32rem, calc(100% - 2rem));
+}
+.rai-command-header {
+  @apply flex items-center justify-between gap-3;
+}
+.rai-command-menu .rai-input {
+  @apply min-w-0 px-2;
+}
+.rai-command-empty {
+  @apply text-rai-text-muted;
+}
+.rai-command-empty:empty {
+  position: absolute;
+}
+.rai-command-list {
+  @apply overflow-auto overscroll-contain;
+  max-block-size: min(18rem, 45dvh);
+}
+.rai-command-item {
+  @apply cursor-pointer px-3 py-2;
+  font-weight: var(--rai-weight-regular);
+  overflow-wrap: anywhere;
+}
+.rai-command-item[data-highlighted] {
+  @apply bg-rai-action text-rai-on-action;
+}
+.rai-command-item[data-disabled] {
+  @apply cursor-not-allowed text-rai-text-muted;
+}

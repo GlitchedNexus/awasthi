@@ -1,0 +1,42 @@
+.rai-stat {
+  @apply grid min-w-0 content-start gap-3 font-rai text-rai-sm text-rai-text;
+  line-height: var(--rai-line-height);
+}
+.rai-stat dl {
+  @apply m-0 grid gap-1;
+}
+.rai-stat dd {
+  @apply m-0;
+}
+.rai-stat-label {
+  @apply text-rai-text-muted;
+  font-weight: var(--rai-weight-regular);
+  overflow-wrap: anywhere;
+}
+/* Large standalone figures keep proportional digits. */
+.rai-stat-value {
+  font-weight: var(--rai-weight-medium);
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.rai-stat[data-size="hero"] .rai-stat-value {
+  font-size: 3.5rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.rai-stat-delta {
+  @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-rai-xs text-rai-text-muted;
+  font-weight: var(--rai-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.rai-stat-delta[data-tone="good"] {
+  color: var(--rai-color-success);
+}
+.rai-stat-delta[data-tone="bad"] {
+  color: var(--rai-color-danger);
+}
+.rai-stat-period {
+  @apply text-rai-text-muted;
+  font-weight: var(--rai-weight-regular);
+}

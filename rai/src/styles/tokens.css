@@ -1,0 +1,132 @@
+:root {
+  color-scheme: light dark;
+  /* Interface colors. Each picks a step of the scales in palette.css for light and dark mode.
+     scripts/check-colors.mjs checks their contrast in both modes. */
+  --rai-color-background: light-dark(var(--rai-gray-0), var(--rai-gray-975));
+  --rai-color-surface: light-dark(var(--rai-gray-0), var(--rai-gray-900));
+  --rai-color-surface-raised: light-dark(var(--rai-gray-100), var(--rai-gray-800));
+  --rai-color-text: light-dark(var(--rai-gray-950), var(--rai-gray-50));
+  --rai-color-text-muted: light-dark(var(--rai-gray-600), var(--rai-gray-300));
+  --rai-color-divider: light-dark(var(--rai-gray-200), var(--rai-gray-700));
+  --rai-color-border: light-dark(var(--rai-gray-500), var(--rai-gray-400));
+  --rai-color-action: light-dark(var(--rai-gray-950), var(--rai-gray-50));
+  --rai-color-action-hover: light-dark(var(--rai-gray-800), var(--rai-gray-200));
+  --rai-color-on-action: light-dark(var(--rai-gray-0), var(--rai-gray-975));
+  --rai-color-focus: light-dark(var(--rai-gray-950), var(--rai-gray-50));
+  --rai-color-info: light-dark(var(--rai-blue-700), var(--rai-blue-300));
+  --rai-color-success: light-dark(var(--rai-green-700), var(--rai-green-300));
+  --rai-color-warning: light-dark(var(--rai-yellow-700), var(--rai-yellow-300));
+  --rai-color-danger: light-dark(var(--rai-red-700), var(--rai-red-300));
+  --rai-color-danger-hover: light-dark(var(--rai-red-800), var(--rai-red-200));
+  --rai-color-on-danger: light-dark(var(--rai-gray-0), var(--rai-red-950));
+  --rai-color-info-surface: color-mix(in srgb, var(--rai-color-info) 9%, transparent);
+  --rai-color-success-surface: color-mix(in srgb, var(--rai-color-success) 9%, transparent);
+  --rai-color-warning-surface: color-mix(in srgb, var(--rai-color-warning) 9%, transparent);
+  --rai-color-danger-surface: color-mix(in srgb, var(--rai-color-danger) 9%, transparent);
+
+  /* Brand accents for graphics and fills. Each clears 3:1 against the surface in both modes. */
+  --rai-color-ultramarine: light-dark(var(--rai-blue-650), var(--rai-blue-450));
+  --rai-color-berry: light-dark(var(--rai-berry-500), var(--rai-berry-400));
+  --rai-color-jade: light-dark(var(--rai-jade-600), var(--rai-jade-300));
+  --rai-color-ink: #050817;
+  --rai-color-paper: #fff;
+
+  /* Chart series, assigned in this order and never cycled. The order keeps neighbors apart
+     for color-blind readers; scripts/check-colors.mjs validates it. */
+  --rai-chart-1: light-dark(var(--rai-blue-650), var(--rai-blue-600));
+  --rai-chart-2: light-dark(var(--rai-orange-500), var(--rai-orange-450));
+  --rai-chart-3: light-dark(var(--rai-berry-650), var(--rai-berry-600));
+  --rai-chart-4: light-dark(var(--rai-green-550), var(--rai-green-450));
+  --rai-chart-5: light-dark(var(--rai-violet-650), var(--rai-violet-600));
+  --rai-chart-6: light-dark(var(--rai-yellow-500), var(--rai-yellow-450));
+  --rai-chart-7: light-dark(var(--rai-red-600), var(--rai-red-600));
+  --rai-chart-8: light-dark(var(--rai-jade-500), var(--rai-jade-450));
+  --rai-chart-other: light-dark(var(--rai-gray-400), var(--rai-gray-400));
+  /* Text printed inside a series fill: white or near-black, whichever reads better. */
+  --rai-chart-on-1: light-dark(var(--rai-gray-0), var(--rai-gray-0));
+  --rai-chart-on-2: light-dark(var(--rai-gray-950), var(--rai-gray-950));
+  --rai-chart-on-3: light-dark(var(--rai-gray-0), var(--rai-gray-0));
+  --rai-chart-on-4: light-dark(var(--rai-gray-950), var(--rai-gray-950));
+  --rai-chart-on-5: light-dark(var(--rai-gray-0), var(--rai-gray-0));
+  --rai-chart-on-6: light-dark(var(--rai-gray-950), var(--rai-gray-950));
+  --rai-chart-on-7: light-dark(var(--rai-gray-0), var(--rai-gray-0));
+  --rai-chart-on-8: light-dark(var(--rai-gray-950), var(--rai-gray-950));
+  --rai-chart-on-other: light-dark(var(--rai-gray-950), var(--rai-gray-950));
+  /* Magnitude, low to high: one hue. In dark mode the low end sits near the surface. */
+  --rai-chart-scale-1: light-dark(var(--rai-blue-100), var(--rai-blue-900));
+  --rai-chart-scale-2: light-dark(var(--rai-blue-200), var(--rai-blue-800));
+  --rai-chart-scale-3: light-dark(var(--rai-blue-300), var(--rai-blue-700));
+  --rai-chart-scale-4: light-dark(var(--rai-blue-400), var(--rai-blue-600));
+  --rai-chart-scale-5: light-dark(var(--rai-blue-500), var(--rai-blue-500));
+  --rai-chart-scale-6: light-dark(var(--rai-blue-600), var(--rai-blue-400));
+  --rai-chart-scale-7: light-dark(var(--rai-blue-700), var(--rai-blue-300));
+  /* Above and below a midpoint: red for negative, blue for positive, gray in the middle. */
+  --rai-chart-negative-3: light-dark(var(--rai-red-700), var(--rai-red-300));
+  --rai-chart-negative-2: light-dark(var(--rai-red-500), var(--rai-red-500));
+  --rai-chart-negative-1: light-dark(var(--rai-red-200), var(--rai-red-800));
+  --rai-chart-midpoint: light-dark(var(--rai-gray-100), var(--rai-gray-800));
+  --rai-chart-positive-1: light-dark(var(--rai-blue-200), var(--rai-blue-800));
+  --rai-chart-positive-2: light-dark(var(--rai-blue-500), var(--rai-blue-500));
+  --rai-chart-positive-3: light-dark(var(--rai-blue-700), var(--rai-blue-300));
+  /* Status marks. Always pair them with an icon and a label. */
+  --rai-chart-good: light-dark(var(--rai-green-600), var(--rai-green-450));
+  --rai-chart-warning: light-dark(var(--rai-yellow-500), var(--rai-yellow-450));
+  --rai-chart-critical: light-dark(var(--rai-red-600), var(--rai-red-450));
+  /* Chart furniture. */
+  --rai-chart-grid: light-dark(var(--rai-gray-100), var(--rai-gray-800));
+  --rai-chart-axis: light-dark(var(--rai-gray-300), var(--rai-gray-700));
+
+  --rai-color-overlay: light-dark(rgb(0 0 0 / 55%), rgb(0 0 0 / 65%));
+  --rai-shadow-overlay: 0 8px 32px light-dark(#0002, #0008);
+  --rai-focus-ring: 2px solid var(--rai-color-focus);
+  --rai-focus-offset: 2px;
+  --rai-icon-stroke: 1px;
+  --rai-font-body: "Geist Variable", system-ui, sans-serif;
+  --rai-font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --rai-weight-light: 300;
+  --rai-weight-regular: 400;
+  --rai-weight-medium: 500;
+  --rai-text-xs: 0.75rem;
+  --rai-duration: 120ms;
+  --rai-duration-panel: calc(2 * var(--rai-duration));
+  --rai-ease-out: ease-out;
+  --rai-shadow-raised: 0 2px 6px light-dark(#0001, #0005);
+  --rai-gutter: clamp(1rem, 3vw, 2rem);
+  --rai-content-width: 72rem;
+  --rai-text-sm: 0.875rem;
+  --rai-text-md: 1rem;
+  --rai-text-lg: 1.125rem;
+  --rai-text-display: clamp(2rem, 4vw, 2.5rem);
+  --rai-tracking-display: -0.04em;
+  --rai-leading-display: 0.98;
+  --rai-line-height: 1.5;
+  --rai-space: 0.25rem;
+  --rai-radius-control: 0;
+  --rai-radius-panel: 0;
+  --rai-z-overlay: 40;
+  --rai-z-popover: 50;
+}
+
+:root,
+[data-rai-density="default"] {
+  --rai-control-height: calc(var(--rai-space) * 10);
+  --rai-panel-padding: calc(var(--rai-space) * 4);
+}
+
+[data-rai-density="compact"] {
+  --rai-control-height: calc(var(--rai-space) * 8);
+  --rai-panel-padding: calc(var(--rai-space) * 3);
+}
+
+[data-rai-density="comfortable"] {
+  --rai-control-height: calc(var(--rai-space) * 12);
+  --rai-panel-padding: calc(var(--rai-space) * 6);
+}
+
+[data-rai-theme="light"] {
+  color-scheme: light;
+}
+
+[data-rai-theme="dark"] {
+  color-scheme: dark;
+}

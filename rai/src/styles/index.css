@@ -1,0 +1,14 @@
+@import "./palette.css";
+@import "./tokens.css";
+@import "./tailwind.css";
+@import "./core.css" layer(rai);
+@import "./forms.css" layer(rai);
+@import "./layout.css" layer(rai);
+@import "./overlays.css" layer(rai);
+@import "./charts.css" layer(rai);
+@import "./advanced.css" layer(rai);
+@reference "tailwindcss";
+
+@theme inline {
+  --spacing: var(--rai-space);
+}

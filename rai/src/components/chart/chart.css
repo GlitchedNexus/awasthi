@@ -1,0 +1,206 @@
+.rai-chart {
+  @apply m-0 grid min-w-0 gap-3 font-rai text-rai-sm text-rai-text;
+  font-weight: var(--rai-weight-regular);
+  line-height: var(--rai-line-height);
+}
+.rai-chart-header {
+  @apply flex flex-wrap items-start justify-between gap-3;
+}
+.rai-chart-heading {
+  @apply grid min-w-0 gap-1;
+}
+.rai-chart-title {
+  @apply m-0 text-rai-md;
+  font-weight: var(--rai-weight-medium);
+  overflow-wrap: anywhere;
+}
+.rai-chart-actions {
+  @apply flex flex-wrap items-center gap-2;
+}
+.rai-chart-body {
+  @apply relative min-w-0;
+}
+.rai-chart[data-refreshing] .rai-chart-body {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rai-chart-body {
+    transition: opacity var(--rai-duration);
+  }
+}
+.rai-chart-empty {
+  @apply grid place-items-center p-6 text-center text-rai-text-muted;
+  border: 1px dashed var(--rai-color-divider);
+  min-block-size: 8rem;
+}
+
+/* Legend */
+.rai-chart-legend {
+  @apply m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-rai-xs text-rai-text;
+}
+.rai-chart-legend li {
+  @apply inline-flex items-center gap-1.5;
+}
+.rai-chart-legend-detail {
+  @apply text-rai-text-muted;
+  font-variant-numeric: tabular-nums;
+}
+.rai-chart-key {
+  @apply shrink-0;
+  overflow: visible;
+}
+
+/* Plot */
+.rai-chart-plot {
+  @apply relative min-w-0;
+  touch-action: pan-y;
+}
+.rai-chart-svg {
+  @apply block overflow-visible;
+  font: var(--rai-weight-regular) var(--rai-text-xs) / 1 var(--rai-font-body);
+}
+.rai-chart-svg text {
+  fill: var(--rai-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rai-chart-svg .rai-chart-category {
+  fill: var(--rai-color-text);
+}
+.rai-chart-grid {
+  stroke: var(--rai-chart-grid);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.rai-chart-baseline {
+  stroke: var(--rai-chart-axis);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.rai-chart-band {
+  fill: var(--rai-color-surface-raised);
+  opacity: 0;
+}
+.rai-chart-band[data-active] {
+  opacity: 0.6;
+}
+.rai-chart-line {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rai-chart-area {
+  fill-opacity: 0.1;
+}
+.rai-chart-area.rai-chart-area-stacked {
+  fill-opacity: 0.16;
+}
+.rai-chart-ring {
+  fill: var(--rai-color-surface);
+}
+.rai-chart-crosshair {
+  stroke: var(--rai-chart-axis);
+  stroke-width: 1px;
+  shape-rendering: crispEdges;
+}
+.rai-chart-reference line {
+  stroke: var(--rai-color-text-muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 6 4;
+}
+.rai-chart-reference text,
+.rai-chart-value {
+  paint-order: stroke;
+  stroke: var(--rai-color-surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.rai-chart-svg .rai-chart-value {
+  fill: var(--rai-color-text);
+}
+.rai-chart-hit {
+  fill: transparent;
+}
+
+/* Tooltip */
+.rai-chart-tooltip {
+  @apply pointer-events-none absolute grid gap-1 bg-rai-surface px-3 py-2 text-rai-xs text-rai-text;
+  box-shadow: var(--rai-shadow-overlay);
+  z-index: var(--rai-z-popover);
+  border: 1px solid var(--rai-color-divider);
+  min-inline-size: 8rem;
+  max-inline-size: 16rem;
+}
+.rai-chart-tooltip-title {
+  @apply text-rai-text-muted;
+  font-weight: var(--rai-weight-medium);
+  overflow-wrap: anywhere;
+}
+.rai-chart-tooltip-row {
+  @apply grid items-center gap-2;
+  grid-template-columns: 0.75rem auto minmax(0, 1fr);
+}
+.rai-chart-tooltip-row strong {
+  font-weight: var(--rai-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.rai-chart-tooltip-row span:last-child {
+  @apply text-rai-text-muted;
+  overflow-wrap: anywhere;
+}
+.rai-chart-tooltip-key {
+  @apply block h-0.5 w-3;
+}
+
+/* Table view */
+.rai-chart-table td:not(:first-child),
+.rai-chart-table th:not(:first-child) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Texture is the backup channel where color fails: forced colors and print. */
+@media (forced-colors: active) {
+  .rai-chart-svg,
+  .rai-chart-key,
+  .rai-chart-tooltip-key {
+    forced-color-adjust: none;
+  }
+  .rai-chart-fill {
+    fill: var(--rai-chart-texture, CanvasText) !important;
+  }
+  .rai-chart-texture-ground {
+    fill: Canvas !important;
+  }
+  .rai-chart-texture-ink {
+    stroke: CanvasText !important;
+    stroke-width: 1.5px;
+  }
+  .rai-chart-svg text,
+  .rai-chart-svg .rai-chart-category,
+  .rai-chart-svg .rai-chart-value {
+    fill: CanvasText;
+  }
+  .rai-chart-grid,
+  .rai-chart-baseline,
+  .rai-chart-crosshair,
+  .rai-chart-reference line {
+    stroke: GrayText;
+  }
+  .rai-chart-ring,
+  .rai-chart-band {
+    fill: Canvas;
+  }
+  .rai-chart-reference text,
+  .rai-chart-value {
+    stroke: Canvas;
+  }
+}
+.rai-chart-texture-ink {
+  stroke-width: 1.5px;
+}
+@media print {
+  .rai-chart-fill {
+    fill: var(--rai-chart-texture) !important;
+  }
+}

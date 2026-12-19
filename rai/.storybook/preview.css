@@ -1,0 +1,160 @@
+@import "../src/styles/fonts.css";
+@import "../src/styles/index.css";
+
+.sb-show-main {
+  background: var(--rai-color-background);
+  color: var(--rai-color-text);
+  font-family: var(--rai-font-body);
+  font-weight: var(--rai-weight-light);
+}
+
+.rai-story-preview {
+  display: grid;
+  gap: calc(var(--rai-space) * 4);
+  max-inline-size: 22rem;
+}
+
+.rai-guide {
+  --gutter: clamp(1rem, 2vw, 2rem);
+  font-size: var(--rai-text-md);
+  line-height: var(--rai-line-height);
+  color: var(--rai-color-text);
+}
+.rai-guide header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem var(--gutter);
+  border-bottom: 1px solid var(--rai-color-divider);
+}
+.rai-guide h1 {
+  font-size: 2rem;
+  text-transform: uppercase;
+  line-height: 0.75;
+  margin: 0;
+  font-weight: var(--rai-weight-medium);
+  letter-spacing: var(--rai-tracking-display);
+}
+.rai-guide section {
+  margin: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rai-color-divider);
+}
+.rai-guide h2,
+.rai-guide header span,
+.rai-guide .palette {
+  font: var(--rai-weight-medium) var(--rai-text-xs)/1.4 var(--rai-font-body);
+  margin: 0;
+  text-transform: uppercase;
+}
+.rai-guide h2::before {
+  content: "(";
+}
+.rai-guide h2::after {
+  content: ")";
+}
+.rai-guide .palette {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  font: var(--rai-weight-regular) var(--rai-text-xs)/1.4 var(--rai-font-mono);
+  text-transform: none;
+}
+.rai-guide .palette div div {
+  height: clamp(3rem, 6vw, 6rem);
+  margin-bottom: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent);
+}
+.rai-guide .specimens,
+.rai-guide .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rai-guide strong {
+  display: block;
+  max-width: 12ch;
+}
+.rai-guide p {
+  margin: 12px 0 0;
+}
+.rai-guide .controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  padding-block: 16px;
+  gap: 16px;
+}
+.rai-guide .actions {
+  margin-top: 16px;
+  justify-content: start;
+  gap: 8px;
+}
+@media (max-width: 78rem) {
+  .rai-guide .palette {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 16px;
+  }
+}
+@media (max-width: 46rem) {
+  .rai-guide section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .rai-guide .palette {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.shell-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(3 * var(--rai-space));
+  padding: calc(4 * var(--rai-space));
+}
+.shell-example :is(h1, p) {
+  margin: 0;
+}
+
+.rai-brand-banner {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  background: var(--rai-color-action);
+  color: var(--rai-color-on-action);
+}
+.rai-brand-banner .rai-display {
+  padding: clamp(1rem, 4vw, 4rem);
+  font-size: clamp(2rem, 8vw, 7rem);
+}
+.rai-brand .rai-metadata {
+  font-size: var(--rai-text-xs);
+}
+
+.rai-template {
+  padding-block: var(--rai-gutter);
+}
+.rai-setup {
+  max-inline-size: 38rem;
+}
+
+.rai-project-owner {
+  display: none;
+}
+.rai-projects td:first-child {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 36rem) {
+  .rai-projects :is(td, th):nth-child(2) {
+    display: none;
+  }
+  .rai-project-owner {
+    display: block;
+    font-size: var(--rai-text-xs);
+  }
+  .rai-projects :is(td, th) {
+    padding-inline: var(--rai-space);
+  }
+}

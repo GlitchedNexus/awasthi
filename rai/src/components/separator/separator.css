@@ -1,0 +1,8 @@
+.rai-separator {
+  @apply shrink-0 self-stretch bg-rai-divider;
+  block-size: 1px;
+}
+.rai-separator[data-orientation="vertical"] {
+  block-size: auto;
+  inline-size: 1px;
+}

@@ -1,0 +1,49 @@
+.rai-select-trigger[data-placeholder] {
+  @apply text-rai-text-muted opacity-100;
+}
+
+.rai-select-trigger {
+  @apply flex cursor-pointer items-center justify-between gap-2 text-start;
+}
+
+.rai-select-value {
+  @apply min-w-0 truncate;
+}
+
+.rai-select-icon {
+  @apply inline-flex shrink-0 text-rai-md;
+}
+
+.rai-select-positioner {
+  z-index: var(--rai-z-popover);
+}
+
+.rai-select-popup {
+  @apply box-border overflow-hidden rounded-rai-control bg-rai-surface;
+  border: 1px solid var(--rai-color-border);
+  box-shadow: var(--rai-shadow-overlay);
+  inline-size: max-content;
+  min-inline-size: min(var(--anchor-width), var(--available-width));
+  max-inline-size: var(--available-width);
+}
+
+.rai-select-list {
+  @apply box-border overflow-auto overscroll-contain p-1;
+  max-block-size: var(--available-height);
+}
+
+.rai-select-item {
+  @apply relative flex cursor-default items-center rounded-rai-control py-2 ps-7 pe-2;
+}
+
+.rai-select-item[data-highlighted] {
+  @apply bg-rai-action text-rai-on-action;
+}
+
+.rai-select-item[data-disabled] {
+  @apply opacity-55;
+}
+
+.rai-select-indicator {
+  @apply absolute start-2 inline-flex;
+}

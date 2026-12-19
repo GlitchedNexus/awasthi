@@ -1,0 +1,19 @@
+.rai-tooltip-positioner {
+  z-index: var(--rai-z-popover);
+}
+.rai-tooltip {
+  @apply box-border rounded-rai-panel bg-rai-action px-3 py-2 font-rai text-rai-xs text-rai-on-action;
+  font-weight: var(--rai-weight-regular);
+  box-shadow: var(--rai-shadow-overlay);
+  max-inline-size: min(18rem, var(--available-width));
+  line-height: var(--rai-line-height);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rai-tooltip:not([data-instant]) {
+    transition: opacity var(--rai-duration);
+  }
+  .rai-tooltip:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}

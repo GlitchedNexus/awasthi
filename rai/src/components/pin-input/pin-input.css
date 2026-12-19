@@ -1,0 +1,6 @@
+.rai-pin-input {
+  @apply flex min-w-0 gap-2;
+}
+.rai-input.rai-pin-slot {
+  @apply min-w-0 max-w-10 bg-rai-surface-raised text-center font-rai-mono text-rai-lg;
+}
