@@ -7,8 +7,9 @@ const config: StorybookConfig = {
   core: { disableTelemetry: true },
   stories: ["../src/**/*.stories.tsx"],
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
-  viteFinal(config) {
+  viteFinal(config, { configType }) {
     return mergeConfig(config, {
+      ...(configType === "PRODUCTION" ? { base: "./" } : {}),
       plugins: [tailwind()],
       build: { rolldownOptions: { checks: { moduleLevelDirective: false } } },
     });

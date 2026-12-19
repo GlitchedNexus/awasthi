@@ -6,8 +6,9 @@ on:
     paths:
       - "rai/**"
       - ".github/workflows/rai.yml"
+  workflow_call:
   push:
-    branches: [main, rai]
+    branches: [rai]
     paths:
       - "rai/**"
       - ".github/workflows/rai.yml"
@@ -19,7 +20,7 @@ permissions:
 
 # A newer push to the same PR or branch supersedes the running check.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: rai-checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -60,7 +61,6 @@ jobs:
           echo "RAI_CSS_BASE=$PWD/dist" >> "$GITHUB_ENV"
       - run: pnpm verify
       - name: Upload Storybook build
-        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: rai-storybook

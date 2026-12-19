@@ -1,0 +1,62 @@
+name: Project documentation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/site/**"
+      - "rai/**"
+      - ".github/workflows/rai.yml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rai:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/rai.yml
+
+  assemble:
+    needs: [rai]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/site
+            rai/src/brand
+      - uses: actions/download-artifact@v5
+        with:
+          name: rai-storybook
+          path: docs/site/rai
+      - name: Check site entry points
+        run: |
+          cp rai/src/brand/rai.svg docs/site/rai.svg
+          test -s docs/site/index.html
+          test -s docs/site/rai/index.html
+          test -s docs/site/rai/iframe.html
+          test -s docs/site/rai/index.json
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/site
+
+  deploy:
+    needs: assemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
