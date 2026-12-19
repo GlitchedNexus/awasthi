@@ -1,0 +1,57 @@
+.rai-table-scroll {
+  @apply min-w-0 overflow-x-auto;
+}
+.rai-table {
+  @apply w-full border-collapse text-start font-rai text-rai-sm text-rai-text;
+  font-weight: var(--rai-weight-regular);
+  line-height: var(--rai-line-height);
+}
+.rai-table :is(th, td) {
+  @apply px-3 py-2 text-start;
+  border: 0 solid var(--rai-color-divider);
+  border-bottom-width: 1px;
+}
+.rai-table th {
+  @apply whitespace-nowrap text-rai-xs text-rai-text-muted uppercase;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-table th[aria-sort] {
+  color: var(--rai-color-text);
+}
+.rai-table-sort {
+  @apply inline-flex cursor-pointer items-center gap-2 bg-transparent p-0 text-current uppercase;
+  border: 0 solid;
+  font: inherit;
+  min-block-size: calc(6 * var(--rai-space));
+}
+.rai-table-sort:hover {
+  color: var(--rai-color-text);
+}
+.rai-table .rai-table-check {
+  @apply w-px pe-0;
+}
+.rai-table .rai-metadata {
+  @apply whitespace-nowrap text-rai-text-muted;
+}
+.rai-table tbody tr[data-selected] {
+  background: var(--rai-color-surface-raised);
+}
+.rai-table .rai-table-empty {
+  @apply text-center text-rai-text-muted;
+}
+.rai-table th:has(.rai-column-handle) {
+  @apply relative pe-6;
+}
+.rai-column-handle {
+  @apply absolute inset-y-0 end-0 w-6 cursor-col-resize touch-none;
+  &::after {
+    content: "";
+    @apply absolute inset-y-2 start-1/2;
+    border: 0 solid var(--rai-color-border);
+    border-inline-start-width: 1px;
+  }
+}
+.rai-column-handle:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: -2px;
+}

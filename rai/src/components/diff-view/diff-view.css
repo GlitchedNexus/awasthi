@@ -1,0 +1,75 @@
+.rai-diff {
+  @apply font-rai text-rai-sm text-rai-text;
+  font-weight: var(--rai-weight-regular);
+  line-height: var(--rai-line-height);
+  container-type: inline-size;
+}
+
+.rai-diff-empty {
+  @apply m-0 text-rai-text-muted;
+}
+
+.rai-diff-list {
+  @apply m-0 grid;
+  border: 0 solid var(--rai-color-divider);
+  border-top-width: 1px;
+}
+
+.rai-diff-row {
+  @apply grid items-baseline gap-x-3 gap-y-1 py-2;
+  border: 0 solid var(--rai-color-divider);
+  border-bottom-width: 1px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.rai-diff-field {
+  @apply col-span-full text-rai-xs text-rai-text-muted;
+  font-weight: var(--rai-weight-medium);
+}
+
+.rai-diff-value {
+  @apply m-0 flex min-w-0 items-baseline gap-2;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rai-diff-arrow {
+  @apply self-center text-rai-text-muted;
+}
+
+.rai-diff-value del,
+.rai-diff-value ins {
+  @apply px-1;
+  box-decoration-break: clone;
+}
+
+.rai-diff-value del {
+  @apply text-rai-text-muted;
+  background: var(--rai-color-danger-surface);
+  text-decoration-color: var(--rai-color-danger);
+}
+
+.rai-diff-value ins {
+  background: var(--rai-color-success-surface);
+  text-decoration: none;
+}
+
+/* Missing values read as plain muted text. */
+.rai-diff-unset {
+  @apply text-rai-text-muted italic;
+}
+
+@container (min-width: 32rem) {
+  .rai-diff-row {
+    grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .rai-diff-field {
+    @apply col-span-1 text-rai-sm;
+  }
+}
+
+@media (forced-colors: active) {
+  .rai-diff-value ins {
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,24 @@
+.rai-code-block {
+  @apply m-0 min-w-0 bg-rai-surface text-rai-text;
+  border: 1px solid var(--rai-color-divider);
+}
+.rai-code-block figcaption {
+  @apply flex flex-wrap items-center justify-between gap-2 bg-rai-surface-raised px-3 py-1 font-rai text-rai-sm;
+  overflow-wrap: anywhere;
+}
+.rai-code-block pre {
+  @apply m-0 overflow-x-auto p-rai-panel text-rai-sm;
+  line-height: var(--rai-line-height);
+}
+.rai-code-block code {
+  @apply font-rai-mono;
+}
+.rai-code-block [data-token="key"] {
+  @apply text-rai-info;
+}
+.rai-code-block [data-token="string"] {
+  @apply text-rai-success;
+}
+.rai-code-block [data-token="literal"] {
+  @apply text-rai-warning;
+}

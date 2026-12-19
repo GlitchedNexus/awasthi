@@ -1,0 +1,185 @@
+.rai-tree-root {
+  @apply min-w-0 font-rai text-rai-sm text-rai-text;
+  font-weight: var(--rai-weight-regular);
+  line-height: var(--rai-line-height);
+}
+.rai-tree {
+  @apply grid min-w-0;
+}
+.rai-tree-item {
+  @apply relative flex min-w-0 cursor-default items-center gap-1 pe-2;
+  min-block-size: 2rem;
+  padding-inline-start: calc((var(--rai-tree-level, 1) - 1) * 1.25rem + 0.25rem);
+}
+.rai-tree-item:hover {
+  background: color-mix(in srgb, var(--rai-color-surface-raised) 60%, transparent);
+}
+.rai-tree-item:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: -2px;
+}
+/* Selection shows as a fill and a leading rule, never color alone. */
+.rai-tree-item[aria-selected="true"] {
+  font-weight: var(--rai-weight-medium);
+  background: var(--rai-color-surface-raised);
+  box-shadow: inset 2px 0 0 var(--rai-color-text);
+}
+.rai-tree-item[aria-selected="true"]:dir(rtl) {
+  box-shadow: inset -2px 0 0 var(--rai-color-text);
+}
+.rai-tree-label {
+  @apply min-w-0 flex-1;
+  overflow-wrap: anywhere;
+}
+.rai-tree-toggle {
+  @apply grid size-5 shrink-0 place-items-center text-rai-text-muted;
+}
+.rai-tree-toggle:not(:empty) {
+  cursor: pointer;
+}
+.rai-tree-toggle[data-expanded] {
+  rotate: 90deg;
+}
+.rai-tree-toggle[data-expanded]:dir(rtl) {
+  rotate: -90deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rai-tree-toggle {
+    transition: rotate var(--rai-duration);
+  }
+  .rai-tree-spinner {
+    animation: rai-tree-spin 1s linear infinite;
+  }
+}
+@keyframes rai-tree-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.rai-tree-check {
+  @apply size-4;
+}
+.rai-tree-status {
+  @apply text-rai-text-muted;
+}
+.rai-tree-status[data-status="error"] {
+  @apply cursor-pointer;
+  color: var(--rai-color-danger);
+}
+.rai-tree-retry {
+  @apply text-rai-text underline underline-offset-2;
+  font-weight: var(--rai-weight-medium);
+}
+
+/* Reordering */
+.rai-tree-grip {
+  @apply grid size-5 shrink-0 cursor-grab place-items-center text-rai-text-muted opacity-0;
+  touch-action: none;
+}
+:is(.rai-tree-item, .rai-tree-row):is(:hover, :focus-visible, :focus-within) .rai-tree-grip,
+[data-dragging] .rai-tree-grip {
+  opacity: 1;
+}
+@media (hover: none) {
+  .rai-tree-grip {
+    opacity: 1;
+  }
+}
+[data-drag-active],
+[data-drag-active] * {
+  cursor: grabbing;
+  user-select: none;
+}
+[data-dragging="true"] {
+  opacity: 0.5;
+}
+[data-drop]::after {
+  @apply pointer-events-none absolute inset-x-0;
+  content: "";
+}
+[data-drop="before"]::after {
+  top: -1px;
+  border-top: 2px solid var(--rai-color-text);
+}
+[data-drop="after"]::after {
+  bottom: -1px;
+  border-bottom: 2px solid var(--rai-color-text);
+}
+[data-drop="inside"]::after {
+  inset-block: 0;
+  outline: 2px dashed var(--rai-color-text);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .rai-tree-item[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* Tree table */
+.rai-tree-table-root {
+  @apply min-w-0;
+  /* Sticky header and columns paint this, to cover rows scrolling beneath. Set it to the
+     color behind the table, such as the surface of a card. */
+  --rai-tree-surface: var(--rai-color-background);
+}
+.rai-tree-table-scroll {
+  @apply relative min-w-0 overflow-auto;
+}
+.rai-tree-table-frame {
+  @apply relative;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+.rai-tree-table thead th {
+  @apply sticky top-0;
+  background: var(--rai-tree-surface);
+  z-index: 2;
+}
+.rai-tree-table .rai-tree-sticky {
+  @apply sticky;
+  background: var(--rai-tree-surface);
+  z-index: 1;
+}
+.rai-tree-table thead .rai-tree-sticky {
+  z-index: 3;
+}
+.rai-tree-row {
+  @apply relative cursor-default;
+}
+.rai-tree-row:hover > td {
+  background-color: color-mix(in srgb, var(--rai-color-surface-raised) 60%, transparent);
+}
+.rai-tree-row:hover > td.rai-tree-sticky {
+  background-color: color-mix(
+    in srgb,
+    var(--rai-color-surface-raised) 60%,
+    var(--rai-tree-surface)
+  );
+}
+.rai-tree-row:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: -2px;
+}
+.rai-tree-row[aria-selected="true"] > td {
+  background-color: var(--rai-color-surface-raised);
+}
+.rai-tree-row[aria-selected="true"] > td:first-child {
+  box-shadow: inset 2px 0 0 var(--rai-color-text);
+}
+.rai-tree-cell {
+  @apply flex min-w-0 items-center gap-1;
+  padding-inline-start: calc((var(--rai-tree-level, 1) - 1) * 1.25rem);
+}
+.rai-tree-table .rai-tree-label {
+  overflow-wrap: anywhere;
+}
+/* Fixed-height rows keep one line and cut long text short. */
+[data-fixed-rows] .rai-tree-row > td {
+  @apply py-0 whitespace-nowrap;
+}
+[data-fixed-rows] .rai-tree-table .rai-tree-label {
+  @apply overflow-hidden text-ellipsis whitespace-nowrap;
+}

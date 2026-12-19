@@ -1,6 +1,0 @@
-.zai-filter-bar {
-  @apply flex flex-wrap items-center gap-2;
-}
-.zai-filter-bar > .zai-search {
-  flex: 1 1 14rem;
-}

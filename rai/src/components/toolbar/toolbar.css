@@ -1,0 +1,12 @@
+.rai-toolbar {
+  @apply flex min-w-0 flex-wrap items-center gap-2;
+}
+.rai-toolbar[data-orientation="vertical"] {
+  @apply flex-col items-stretch;
+}
+.rai-toolbar-button {
+  @apply px-3;
+}
+.rai-toolbar-button[aria-pressed="true"] {
+  @apply bg-rai-action text-rai-on-action;
+}

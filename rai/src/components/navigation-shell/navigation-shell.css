@@ -1,0 +1,70 @@
+.rai-shell-brand {
+  @apply flex min-w-0 items-center gap-2;
+}
+.rai-shell-logo {
+  @apply flex min-w-0 items-center ps-3 uppercase;
+  border: 0 solid var(--rai-color-divider);
+  border-inline-start-width: 1px;
+  letter-spacing: var(--rai-tracking-display);
+  font-weight: var(--rai-weight-medium);
+  font-size: var(--rai-text-lg);
+  line-height: var(--rai-leading-display);
+  overflow-wrap: anywhere;
+}
+.rai-shell-toggle {
+  @apply cursor-pointer bg-transparent text-rai-text;
+  border: 0 solid;
+  @apply grid size-9 shrink-0 place-items-center p-0;
+  font: inherit;
+}
+.rai-shell-toggle .rai-icon {
+  font-size: 1.5rem;
+}
+.rai-shell-toggle:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.rai-shell .rai-layout-header > .rai-tabs-list {
+  @apply ms-auto min-w-0 justify-end gap-1;
+  overflow-wrap: anywhere;
+}
+.rai-shell .rai-layout-header .rai-tabs-tab {
+  @apply bg-transparent px-3 py-2 text-rai-text-muted;
+  border: 0 solid transparent;
+  border-bottom-width: 2px;
+}
+.rai-shell .rai-layout-header .rai-tabs-tab[data-active] {
+  @apply border-rai-text text-rai-text;
+}
+.rai-shell .rai-layout-header .rai-tabs-tab:hover:not([data-active], [data-disabled]) {
+  @apply bg-rai-surface-raised text-rai-text;
+  box-shadow: none;
+}
+.rai-shell .rai-layout-page > .rai-tabs-panel {
+  @apply m-0;
+  font: inherit;
+  min-block-size: 100%;
+}
+
+@media (max-width: 48rem), (pointer: coarse) {
+  .rai-shell-toggle {
+    @apply size-11;
+  }
+  .rai-shell .rai-layout-header .rai-tabs-tab {
+    @apply min-h-11;
+  }
+}
+
+@media (max-width: 24rem) {
+  .rai-shell .rai-layout-header .rai-tabs-tab {
+    @apply min-w-11 px-2;
+  }
+}
+
+@media (max-width: 48rem) {
+  .rai-shell .rai-layout[data-open="true"] .rai-layout-header > .rai-tabs-list {
+    visibility: hidden;
+  }
+}
+.rai-shell-nav > button.rai-shell-child {
+  @apply ps-8;
+}

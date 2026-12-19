@@ -1,0 +1,26 @@
+.rai-tabs-list {
+  @apply inline-flex max-w-full flex-wrap gap-2;
+}
+
+.rai-tabs-list[data-orientation="vertical"] {
+  @apply flex-col items-stretch;
+}
+
+.rai-tabs-tab {
+  font: inherit;
+  font-weight: var(--rai-weight-medium);
+  @apply cursor-pointer rounded-rai-control bg-rai-surface-raised px-4 py-2 text-rai-text;
+  border: 0 solid;
+}
+
+.rai-tabs-tab[data-active] {
+  @apply bg-rai-action text-rai-on-action;
+}
+
+.rai-tabs-panel {
+  @apply mt-3;
+}
+
+.rai-tabs-tab:hover:not([data-active], [data-disabled]) {
+  box-shadow: inset 0 0 0 1px var(--rai-color-border);
+}

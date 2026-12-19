@@ -1,0 +1,33 @@
+.rai-popover-positioner {
+  z-index: var(--rai-z-popover);
+}
+
+.rai-popover {
+  @apply box-border grid gap-2 overflow-auto overscroll-contain rounded-rai-panel bg-rai-surface p-4 font-rai text-rai-sm text-rai-text;
+  border: 1px solid var(--rai-color-border);
+  font-weight: var(--rai-weight-regular);
+  box-shadow: var(--rai-shadow-overlay);
+  line-height: var(--rai-line-height);
+  inline-size: max-content;
+  max-inline-size: min(22rem, var(--available-width));
+  max-block-size: var(--available-height);
+  overflow-wrap: anywhere;
+}
+
+.rai-popover-title {
+  @apply m-0 text-rai-md;
+  font-weight: var(--rai-weight-medium);
+}
+
+.rai-popover-description {
+  @apply m-0 text-rai-text-muted;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rai-popover {
+    transition: opacity var(--rai-duration);
+  }
+  .rai-popover:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,25 @@
+.rai-sidebar {
+  @apply grid min-w-0 content-start gap-1 p-2 font-rai text-rai-sm;
+}
+.rai-sidebar > :is(a, button) {
+  @apply box-border block min-w-0 cursor-pointer bg-transparent px-3 py-2 text-start text-rai-text uppercase no-underline;
+  border: 0 solid;
+  letter-spacing: -0.025em;
+  font: inherit;
+  font-weight: var(--rai-weight-medium);
+  overflow-wrap: anywhere;
+}
+.rai-sidebar > :is(a, button):hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.rai-sidebar > :is(a, button)[aria-current]:not([aria-current="false"]) {
+  @apply bg-rai-action text-rai-on-action;
+}
+.rai-sidebar > button:disabled {
+  @apply cursor-not-allowed opacity-55;
+}
+@media (max-width: 48rem), (pointer: coarse) {
+  .rai-sidebar > :is(a, button) {
+    @apply min-h-11;
+  }
+}

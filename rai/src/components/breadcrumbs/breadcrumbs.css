@@ -1,0 +1,41 @@
+.rai-breadcrumbs {
+  @apply font-rai text-rai-sm text-rai-text-muted;
+  line-height: var(--rai-line-height);
+}
+
+.rai-breadcrumbs-list {
+  @apply m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0;
+}
+
+.rai-breadcrumb {
+  @apply inline-flex min-w-0 items-center gap-2;
+  overflow-wrap: anywhere;
+}
+
+.rai-breadcrumb + .rai-breadcrumb::before {
+  /* The alternative text keeps the separator out of the accessibility tree. */
+  content: "/" / "";
+  color: var(--rai-color-divider);
+}
+
+@media (forced-colors: active) {
+  .rai-breadcrumb + .rai-breadcrumb::before {
+    color: GrayText;
+  }
+}
+
+.rai-breadcrumb-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rai-color-divider);
+  text-underline-offset: 0.2em;
+}
+
+.rai-breadcrumb-link:hover {
+  @apply text-rai-text;
+  text-decoration-color: currentColor;
+}
+
+.rai-breadcrumb-current {
+  @apply text-rai-text;
+}

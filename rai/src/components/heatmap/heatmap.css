@@ -1,0 +1,31 @@
+.rai-heatmap-missing {
+  fill: none;
+  stroke: var(--rai-color-divider);
+  stroke-width: 1px;
+  stroke-dasharray: 2 2;
+}
+.rai-heatmap-cell[data-active],
+.rai-heatmap-missing[data-active] {
+  stroke: var(--rai-color-text);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+.rai-heatmap-scale {
+  @apply flex items-center gap-2 text-rai-xs text-rai-text-muted;
+  font-variant-numeric: tabular-nums;
+}
+.rai-heatmap-steps {
+  @apply flex;
+  gap: 2px;
+}
+.rai-heatmap-steps span {
+  @apply block h-3 w-6;
+}
+@media (forced-colors: active) {
+  .rai-heatmap-steps {
+    forced-color-adjust: none;
+  }
+  .rai-heatmap-cell[data-active] {
+    stroke: Highlight;
+  }
+}

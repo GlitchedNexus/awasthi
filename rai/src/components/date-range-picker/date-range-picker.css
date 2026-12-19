@@ -1,0 +1,12 @@
+.rai-range-trigger {
+  @apply flex-wrap;
+}
+.rai-range-trigger span {
+  font-weight: var(--rai-weight-regular);
+}
+.rai-range-actions {
+  @apply flex flex-wrap gap-2;
+}
+.rai-range-popup {
+  @apply p-3;
+}

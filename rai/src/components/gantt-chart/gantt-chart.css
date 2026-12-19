@@ -1,0 +1,174 @@
+/* Rows and header have fixed heights, so the timeline layers can place marks by row index. */
+.rai-gantt .rai-tree-table-scroll {
+  max-block-size: var(--rai-gantt-max-height, none);
+  scroll-padding-block-start: var(--rai-gantt-header);
+  scroll-padding-inline-start: calc(var(--rai-gantt-sticky) + 1.5rem);
+}
+.rai-gantt .rai-tree-table-frame {
+  isolation: isolate;
+}
+.rai-gantt .rai-tree-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.rai-gantt .rai-tree-table thead th {
+  @apply box-border py-0;
+  block-size: var(--rai-gantt-header);
+  vertical-align: bottom;
+  padding-block-end: 0.375rem;
+}
+.rai-gantt .rai-tree-table thead th.rai-gantt-timeline {
+  @apply p-0;
+}
+.rai-gantt .rai-tree-table td.rai-gantt-timeline {
+  @apply p-0;
+  vertical-align: top;
+}
+
+/* Header scale */
+.rai-gantt-scale {
+  @apply relative normal-case;
+  /* Clip, not hidden: hidden would make a scroll box and stop the labels sticking. */
+  overflow: clip;
+  block-size: calc(var(--rai-gantt-header) - 1px);
+}
+.rai-gantt-tier {
+  @apply relative;
+  block-size: 50%;
+}
+.rai-gantt-segment {
+  @apply absolute inset-y-0 box-border flex items-center whitespace-nowrap;
+  overflow: clip;
+  border-inline-start: 1px solid var(--rai-color-divider);
+}
+.rai-gantt-tier[data-tier="top"] .rai-gantt-segment {
+  @apply text-rai-text;
+}
+.rai-gantt-tier[data-tier="bottom"] .rai-gantt-segment {
+  font-weight: var(--rai-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+/* A label stays in view beside the sticky columns while its unit scrolls past. */
+.rai-gantt-segment-label {
+  @apply sticky px-1.5;
+  inset-inline-start: var(--rai-gantt-sticky);
+}
+.rai-gantt-segment[data-weekend] {
+  background: var(--rai-color-surface-raised);
+}
+.rai-gantt-today {
+  @apply absolute bottom-1 bg-rai-text px-1 text-rai-surface;
+  translate: -50% 0;
+}
+.rai-gantt-today:dir(rtl) {
+  translate: 50% 0;
+}
+
+/* Layers above and below the rows */
+.rai-gantt-layer {
+  @apply pointer-events-none absolute top-0 overflow-visible;
+}
+.rai-gantt-layer:dir(rtl) {
+  transform: scaleX(-1);
+}
+.rai-gantt-underlay {
+  z-index: -1;
+}
+.rai-gantt-overlay {
+  z-index: 0;
+}
+.rai-gantt-weekend {
+  fill: var(--rai-color-surface-raised);
+}
+.rai-gantt-grid {
+  stroke: var(--rai-chart-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.rai-gantt-dependency {
+  fill: none;
+  stroke: var(--rai-chart-axis);
+  stroke-width: 1;
+}
+.rai-gantt-arrowhead {
+  fill: var(--rai-chart-axis);
+}
+.rai-gantt-today-line {
+  stroke: var(--rai-color-text);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+/* Marks */
+.rai-gantt-track {
+  @apply relative;
+  block-size: calc(var(--rai-gantt-row) - 1px);
+}
+.rai-gantt-bar,
+.rai-gantt-summary,
+.rai-gantt-milestone {
+  @apply absolute top-1/2 box-border;
+}
+.rai-gantt-bar {
+  @apply overflow-hidden;
+  block-size: 1rem;
+  margin-block-start: -0.5rem;
+  background: color-mix(in srgb, var(--rai-gantt-color) 25%, var(--rai-tree-surface));
+  box-shadow: inset 0 0 0 1px var(--rai-gantt-color);
+}
+.rai-gantt-done {
+  @apply block h-full;
+  background: var(--rai-gantt-color);
+}
+.rai-gantt-summary {
+  block-size: 0.5rem;
+  margin-block-start: -0.25rem;
+  background: var(--rai-color-text);
+}
+.rai-gantt-milestone {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  margin-block-start: -0.375rem;
+  margin-inline-start: -0.375rem;
+  rotate: 45deg;
+  background: var(--rai-gantt-color, var(--rai-color-text));
+}
+.rai-gantt [data-gantt-bar][data-active] {
+  outline: 2px solid var(--rai-color-text);
+  outline-offset: 2px;
+}
+.rai-gantt-body {
+  @apply relative min-w-0;
+}
+.rai-gantt-tooltip {
+  @apply normal-case;
+  inline-size: max-content;
+  white-space: normal;
+}
+.rai-gantt-tooltip-row {
+  @apply flex justify-between gap-3;
+}
+.rai-gantt-tooltip-row span {
+  @apply text-rai-text-muted;
+}
+.rai-gantt-tooltip-row strong {
+  @apply text-end;
+  font-weight: var(--rai-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .rai-gantt-bar {
+    background: Canvas;
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+  .rai-gantt-done,
+  .rai-gantt-summary,
+  .rai-gantt-milestone {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .rai-gantt-bar {
+    forced-color-adjust: none;
+  }
+}

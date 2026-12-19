@@ -1,0 +1,23 @@
+.rai-file-upload {
+  @apply block box-border w-full min-w-0 cursor-pointer bg-rai-surface p-4 font-rai text-rai-sm text-rai-text;
+  border: 1px dashed var(--rai-color-border);
+}
+.rai-file-upload::file-selector-button {
+  @apply me-3 cursor-pointer bg-rai-action px-3 py-2 text-rai-on-action;
+  border: 0 solid;
+  font: inherit;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-file-upload:hover:enabled {
+  border-color: var(--rai-color-text);
+}
+.rai-file-upload[aria-invalid="true"] {
+  border-color: var(--rai-color-danger);
+}
+.rai-file-upload:disabled,
+.rai-file-upload:disabled::file-selector-button {
+  cursor: not-allowed;
+}
+.rai-file-upload:disabled {
+  opacity: 0.55;
+}

@@ -1,0 +1,24 @@
+.rai-dialog.rai-sheet {
+  inset: 0 0 auto auto;
+  translate: none;
+  inline-size: min(26rem, 100%);
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  align-content: start;
+  border-width: 0 0 0 1px;
+}
+.rai-sheet[data-side="left"] {
+  inset: 0 auto auto 0;
+  border-width: 0 1px 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rai-sheet {
+    transition: transform var(--rai-duration-panel) var(--rai-ease-out);
+  }
+  .rai-sheet:is([data-starting-style], [data-ending-style]) {
+    transform: translateX(100%);
+  }
+  .rai-sheet[data-side="left"]:is([data-starting-style], [data-ending-style]) {
+    transform: translateX(-100%);
+  }
+}

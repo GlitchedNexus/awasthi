@@ -1,0 +1,7 @@
+.rai-date-picker {
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rai-date-picker::-webkit-date-and-time-value {
+  text-align: start;
+}

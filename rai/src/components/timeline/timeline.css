@@ -1,0 +1,90 @@
+.rai-timeline {
+  @apply m-0 grid list-none p-0 font-rai text-rai-sm text-rai-text;
+  --rai-timeline-marker: calc(var(--rai-space) * 8);
+  line-height: var(--rai-line-height);
+}
+
+.rai-timeline-item {
+  @apply relative grid gap-x-3;
+  grid-template-columns: var(--rai-timeline-marker) minmax(0, 1fr);
+  padding-block-end: calc(var(--rai-space) * 6);
+}
+
+/* The rail that joins each marker to the next one. */
+.rai-timeline-item:not(:last-child)::before {
+  @apply absolute bottom-0;
+  border: 0 solid var(--rai-color-divider);
+  border-inline-start-width: 1px;
+  inset-block-start: var(--rai-timeline-marker);
+  inset-inline-start: calc(var(--rai-timeline-marker) / 2 - 0.5px);
+  content: "";
+}
+
+.rai-timeline-item:last-child {
+  padding-block-end: 0;
+}
+
+.rai-timeline-marker {
+  @apply box-border grid place-items-center rounded-rai-control bg-rai-surface text-rai-md text-rai-text-muted;
+  border: 1px solid;
+  inline-size: var(--rai-timeline-marker);
+  block-size: var(--rai-timeline-marker);
+}
+
+.rai-timeline-item[data-tone="info"] .rai-timeline-marker {
+  color: var(--rai-color-info);
+  background: var(--rai-color-info-surface);
+}
+.rai-timeline-item[data-tone="success"] .rai-timeline-marker {
+  color: var(--rai-color-success);
+  background: var(--rai-color-success-surface);
+}
+.rai-timeline-item[data-tone="warning"] .rai-timeline-marker {
+  color: var(--rai-color-warning);
+  background: var(--rai-color-warning-surface);
+}
+.rai-timeline-item[data-tone="danger"] .rai-timeline-marker {
+  color: var(--rai-color-danger);
+  background: var(--rai-color-danger-surface);
+}
+
+.rai-timeline-dot {
+  @apply block size-1.5 bg-current;
+}
+
+.rai-timeline-header {
+  @apply flex flex-wrap items-baseline gap-x-2 self-center;
+  min-block-size: var(--rai-timeline-marker);
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+
+.rai-timeline-title {
+  font-weight: var(--rai-weight-medium);
+}
+
+.rai-timeline-actor {
+  @apply text-rai-text-muted;
+}
+
+.rai-timeline-time {
+  @apply font-rai-mono text-rai-xs text-rai-text-muted;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rai-timeline-body {
+  @apply col-start-2 mt-1 grid gap-2;
+  font-weight: var(--rai-weight-light);
+  overflow-wrap: anywhere;
+}
+
+.rai-timeline-body > :is(p, blockquote) {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  .rai-timeline-marker {
+    border-color: CanvasText;
+  }
+}

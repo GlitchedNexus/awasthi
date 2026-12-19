@@ -1,0 +1,24 @@
+.rai-number-input {
+  @apply min-w-0;
+}
+.rai-number-group {
+  @apply grid items-stretch gap-2;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.rai-number-value {
+  @apply min-w-0 text-center;
+  font-variant-numeric: tabular-nums;
+}
+.rai-number-step {
+  @apply grid cursor-pointer place-items-center bg-rai-surface-raised p-0 font-rai text-rai-md text-rai-text;
+  border: 0 solid;
+  inline-size: var(--rai-control-height);
+  min-block-size: var(--rai-control-height);
+  touch-action: manipulation;
+}
+.rai-number-step:hover:not([data-disabled]) {
+  @apply bg-rai-action text-rai-on-action;
+}
+.rai-number-step[data-disabled] {
+  @apply cursor-not-allowed opacity-55;
+}

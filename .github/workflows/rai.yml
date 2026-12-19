@@ -1,0 +1,121 @@
+name: Rai design system
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "rai/**"
+      - ".github/workflows/rai.yml"
+  push:
+    branches: [main, rai]
+    paths:
+      - "rai/**"
+      - ".github/workflows/rai.yml"
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same PR or branch supersedes the running check.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Verify Rai
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rai
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.22.1
+        with:
+          working-directory: rai
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile
+      - name: Check out the PR base for CSS size comparison
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: css-baseline
+          sparse-checkout: |
+            rai
+            zai
+          persist-credentials: false
+      - name: Build the base stylesheet
+        if: github.event_name == 'pull_request'
+        working-directory: css-baseline
+        run: |
+          if [ -d rai ]; then cd rai; else cd zai; fi
+          vp install --frozen-lockfile
+          pnpm build
+          echo "RAI_CSS_BASE=$PWD/dist" >> "$GITHUB_ENV"
+      - run: pnpm verify
+      - name: Upload Storybook build
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rai-storybook
+          path: rai/storybook-static
+          retention-days: 7
+
+  nextjs:
+    name: Rai Next.js integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rai
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.22.1
+        with:
+          working-directory: rai
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - name: Test the packed library in a Next.js production build
+        run: pnpm test:next
+
+  browser:
+    name: Rai browser checks
+    # Match the platform used to capture the Chromium reference images.
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rai
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.22.1
+        with:
+          working-directory: rai
+          cache: true
+          run-install: false
+      - run: vp install --frozen-lockfile
+      - run: pnpm exec playwright install chromium --only-shell
+      - run: pnpm exec playwright install firefox webkit
+      - run: pnpm build:css
+      - run: pnpm build:storybook
+      - run: pnpm test:browser
+      - name: Upload browser failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rai-browser-failures
+          path: rai/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

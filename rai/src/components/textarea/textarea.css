@@ -1,0 +1,3 @@
+.rai-textarea {
+  @apply resize-y py-2;
+}

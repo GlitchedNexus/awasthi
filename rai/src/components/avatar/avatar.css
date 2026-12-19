@@ -1,0 +1,12 @@
+.rai-avatar {
+  @apply inline-grid size-10 shrink-0 place-items-center overflow-hidden bg-rai-surface-raised align-middle font-rai-mono text-rai-sm text-rai-text;
+}
+.rai-avatar[data-size="sm"] {
+  @apply size-8 text-rai-xs;
+}
+.rai-avatar[data-size="lg"] {
+  @apply size-12 text-rai-lg;
+}
+.rai-avatar-image {
+  @apply size-full object-cover;
+}

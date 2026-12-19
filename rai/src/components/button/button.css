@@ -1,0 +1,44 @@
+.rai-button {
+  @apply box-border inline-flex cursor-pointer items-center justify-center rounded-rai-control gap-2 px-5;
+  border: 1px solid transparent;
+  font-weight: var(--rai-weight-medium);
+  min-block-size: var(--rai-control-height);
+}
+
+.rai-button[data-size="sm"] {
+  @apply px-3;
+  min-block-size: calc(var(--rai-space) * 8);
+}
+
+.rai-button[data-size="lg"] {
+  @apply px-4 text-rai-md;
+  min-block-size: calc(var(--rai-space) * 12);
+}
+
+.rai-button[data-variant="primary"] {
+  @apply bg-rai-action text-rai-on-action;
+}
+
+.rai-button[data-variant="primary"]:hover:not([data-disabled]) {
+  @apply bg-rai-action-hover;
+}
+
+.rai-button[data-variant="secondary"] {
+  @apply bg-rai-surface-raised text-rai-text;
+}
+
+.rai-button[data-variant="secondary"]:hover:not([data-disabled]) {
+  @apply border-rai-border;
+}
+
+.rai-button[data-variant="danger"] {
+  @apply bg-rai-danger text-rai-on-danger;
+}
+
+.rai-button[data-variant="danger"]:hover:not([data-disabled]) {
+  @apply bg-rai-danger-hover;
+}
+
+.rai-button:active:not([data-disabled]) {
+  translate: 0 1px;
+}

@@ -1,0 +1,29 @@
+.rai-stepper {
+  @apply m-0 flex list-none flex-wrap gap-4 p-0 font-rai text-rai-sm text-rai-text-muted;
+}
+.rai-stepper[data-orientation="vertical"] {
+  @apply flex-col;
+}
+.rai-stepper li,
+.rai-stepper button {
+  @apply flex min-w-0 items-center gap-2;
+  overflow-wrap: anywhere;
+}
+.rai-stepper button {
+  @apply cursor-pointer bg-transparent p-0 text-rai-text;
+  border: 0 solid;
+  font: inherit;
+}
+.rai-stepper button:hover {
+  text-decoration: underline;
+}
+.rai-step-marker {
+  @apply grid size-7 shrink-0 place-items-center bg-rai-surface-raised font-rai-mono;
+}
+.rai-stepper [aria-current] {
+  @apply text-rai-text;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-stepper [aria-current] .rai-step-marker {
+  @apply bg-rai-action text-rai-on-action;
+}

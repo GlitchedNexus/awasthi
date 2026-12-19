@@ -1,0 +1,21 @@
+.rai-badge {
+  @apply inline-flex items-center gap-1.5 bg-rai-surface-raised px-2 font-rai-mono text-rai-xs text-rai-text;
+  font-weight: var(--rai-weight-regular);
+  line-height: calc(var(--rai-space) * 5);
+  white-space: nowrap;
+}
+.rai-badge[data-tone="info"] {
+  color: var(--rai-color-info);
+}
+.rai-badge[data-tone="success"] {
+  color: var(--rai-color-success);
+}
+.rai-badge[data-tone="warning"] {
+  color: var(--rai-color-warning);
+}
+.rai-badge[data-tone="danger"] {
+  color: var(--rai-color-danger);
+}
+.rai-badge:not([data-tone="neutral"]) {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}

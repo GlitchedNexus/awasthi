@@ -1,0 +1,44 @@
+.rai-combobox {
+  @apply relative flex w-full items-center;
+}
+
+.rai-combobox .rai-combobox-input {
+  padding-inline-end: calc(var(--rai-space) * 16);
+}
+
+.rai-combobox-buttons {
+  @apply absolute inset-y-0 end-0 flex items-center;
+}
+
+.rai-combobox-button {
+  @apply grid size-8 cursor-pointer place-items-center bg-transparent p-0 text-rai-text-muted;
+  border: 0 solid;
+}
+
+.rai-combobox-button:hover {
+  @apply text-rai-text;
+}
+
+.rai-combobox-button:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: calc(var(--rai-focus-offset) * -1);
+}
+
+.rai-combobox-button[data-disabled] {
+  @apply cursor-not-allowed opacity-55;
+}
+
+.rai-combobox-popup {
+  @apply font-rai text-rai-sm text-rai-text;
+  font-weight: var(--rai-weight-regular);
+  line-height: var(--rai-line-height);
+}
+
+.rai-combobox-status:not(:empty),
+.rai-combobox-empty:not(:empty) {
+  @apply px-3 py-2 text-rai-text-muted;
+}
+
+.rai-combobox-list:empty {
+  @apply p-0;
+}

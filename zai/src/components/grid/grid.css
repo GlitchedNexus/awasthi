@@ -1,6 +1,0 @@
-.zai-grid {
-  @apply grid min-w-0;
-}
-.zai-grid > * {
-  min-inline-size: 0;
-}

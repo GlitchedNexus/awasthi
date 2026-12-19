@@ -1,0 +1,17 @@
+.rai-field {
+  @apply grid;
+  gap: calc(var(--rai-space) * 2);
+}
+
+.rai-field-label {
+  @apply text-rai-xs uppercase;
+  font-weight: var(--rai-weight-medium);
+}
+
+.rai-field-description {
+  @apply m-0 text-rai-text-muted;
+}
+
+.rai-field-error {
+  @apply m-0 text-rai-danger;
+}

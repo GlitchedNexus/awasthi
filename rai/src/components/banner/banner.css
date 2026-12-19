@@ -1,0 +1,11 @@
+.rai-banner.rai-alert {
+  @apply w-full items-center px-rai-gutter;
+  border-inline-start-width: 0;
+  border-bottom-width: 1px;
+}
+.rai-banner .rai-alert-action {
+  @apply flex items-center gap-2;
+}
+.rai-banner .rai-alert-icon {
+  margin-block-start: 0;
+}

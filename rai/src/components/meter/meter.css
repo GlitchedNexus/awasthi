@@ -1,0 +1,52 @@
+.rai-meter {
+  --rai-meter-fill: var(--rai-chart-1);
+  @apply grid min-w-0 items-center gap-x-3 gap-y-2 font-rai text-rai-sm text-rai-text;
+  font-weight: var(--rai-weight-medium);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  line-height: var(--rai-line-height);
+}
+.rai-meter[data-status="warning"] {
+  --rai-meter-fill: var(--rai-chart-warning);
+}
+.rai-meter[data-status="critical"] {
+  --rai-meter-fill: var(--rai-chart-critical);
+}
+.rai-meter-label {
+  overflow-wrap: anywhere;
+}
+.rai-meter-reading {
+  @apply inline-flex items-center gap-3;
+}
+.rai-meter-status {
+  @apply inline-flex items-center gap-1 text-rai-xs;
+}
+.rai-meter[data-status="warning"] .rai-meter-status {
+  color: var(--rai-color-warning);
+}
+.rai-meter[data-status="critical"] .rai-meter-status {
+  color: var(--rai-color-danger);
+}
+.rai-meter-track {
+  @apply col-span-full h-2 overflow-hidden;
+  background: color-mix(in oklab, var(--rai-meter-fill) 20%, var(--rai-color-surface));
+}
+.rai-meter-indicator {
+  @apply h-full;
+  background: var(--rai-meter-fill);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rai-meter-indicator {
+    transition: width var(--rai-duration) ease-out;
+  }
+}
+@media (forced-colors: active) {
+  .rai-meter-track {
+    forced-color-adjust: none;
+    background: Canvas;
+    outline: 1px solid CanvasText;
+  }
+  .rai-meter-indicator {
+    background: Highlight;
+  }
+}

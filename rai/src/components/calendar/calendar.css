@@ -1,0 +1,63 @@
+.rai-calendar {
+  @apply relative w-fit max-w-full font-rai text-rai-sm text-rai-text;
+  --rai-day-size: clamp(2rem, 10vw, 2.5rem);
+}
+.rai-calendar .rdp-months {
+  @apply flex flex-wrap gap-4;
+}
+.rai-calendar .rdp-month_caption {
+  @apply flex items-center;
+  font-weight: var(--rai-weight-medium);
+  min-block-size: var(--rai-day-size);
+}
+.rai-calendar .rdp-nav {
+  @apply absolute end-0 top-0 flex;
+}
+.rai-calendar .rdp-chevron {
+  @apply size-4 fill-current;
+}
+.rai-calendar .rdp-month_grid {
+  border-collapse: collapse;
+}
+.rai-calendar .rdp-weekday {
+  @apply text-rai-xs text-rai-text-muted;
+  font-weight: var(--rai-weight-regular);
+}
+.rai-calendar .rdp-day {
+  @apply p-0 text-center;
+}
+.rai-calendar :is(.rdp-day_button, .rdp-button_next, .rdp-button_previous) {
+  @apply grid cursor-pointer place-items-center bg-transparent p-0 text-rai-text;
+  border: 0 solid;
+  font: inherit;
+  inline-size: var(--rai-day-size);
+  block-size: var(--rai-day-size);
+}
+.rai-calendar .rdp-today .rdp-day_button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rai-calendar .rdp-selected .rdp-day_button {
+  @apply bg-rai-action text-rai-on-action;
+}
+.rai-calendar .rdp-range_middle .rdp-day_button {
+  @apply bg-rai-surface-raised text-rai-text;
+}
+.rai-calendar button:hover:enabled {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.rai-calendar button:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: -3px;
+}
+.rai-calendar .rdp-selected button:focus-visible {
+  outline-color: currentColor;
+}
+.rai-calendar button:disabled {
+  @apply cursor-not-allowed opacity-55;
+}
+@media (forced-colors: active) {
+  .rai-calendar .rdp-selected .rdp-day_button {
+    border: 2px solid Highlight;
+  }
+}

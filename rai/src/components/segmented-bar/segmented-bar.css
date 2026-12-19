@@ -1,0 +1,64 @@
+.rai-segmented {
+  @apply grid min-w-0 gap-2 font-rai text-rai-sm text-rai-text;
+  line-height: var(--rai-line-height);
+}
+.rai-segmented-bar {
+  @apply relative flex min-w-0;
+  gap: 2px;
+  block-size: 0.5rem;
+}
+.rai-segmented[data-size="tall"] .rai-segmented-bar {
+  block-size: 1.75rem;
+}
+.rai-segmented-part {
+  @apply flex min-w-0 items-center overflow-visible px-1.5 text-rai-xs;
+  font-weight: var(--rai-weight-medium);
+  flex-basis: 0;
+  background: var(--rai-segment-fill);
+  color: var(--rai-segment-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rai-segmented-part[data-texture] {
+  background:
+    repeating-linear-gradient(
+      var(--rai-segment-angle),
+      color-mix(in oklab, var(--rai-segment-fill), var(--rai-color-text) 45%) 0 1.5px,
+      transparent 1.5px var(--rai-segment-spacing)
+    ),
+    var(--rai-segment-fill);
+}
+/* Printed values sit on a solid chip so the hatching does not cross them. */
+.rai-segmented-part[data-texture] span {
+  @apply px-1;
+  background: var(--rai-segment-fill);
+}
+.rai-segmented-part[data-active] {
+  filter: brightness(1.08);
+}
+@media (forced-colors: active) {
+  .rai-segmented-part {
+    forced-color-adjust: none;
+    background: repeating-linear-gradient(
+      var(--rai-segment-angle),
+      CanvasText 0 1.5px,
+      Canvas 1.5px var(--rai-segment-spacing)
+    );
+    color: CanvasText;
+    outline: 1px solid CanvasText;
+  }
+  .rai-segmented-part span {
+    background: Canvas;
+  }
+}
+@media print {
+  .rai-segmented-part {
+    background:
+      repeating-linear-gradient(
+        var(--rai-segment-angle),
+        color-mix(in oklab, var(--rai-segment-fill), black 45%) 0 1.5px,
+        transparent 1.5px var(--rai-segment-spacing)
+      ),
+      var(--rai-segment-fill);
+  }
+}

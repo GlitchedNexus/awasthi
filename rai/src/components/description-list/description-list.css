@@ -1,0 +1,19 @@
+.rai-description-list {
+  @apply m-0 font-rai text-rai-sm text-rai-text;
+  overflow-wrap: anywhere;
+}
+.rai-description-list > div {
+  @apply grid gap-2 py-3;
+  border: 0 solid var(--rai-color-divider);
+  border-bottom-width: 1px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.rai-description-list dt {
+  @apply text-rai-text-muted;
+}
+.rai-description-list dd {
+  @apply m-0;
+}
+.rai-description-list[data-stacked] > div {
+  grid-template-columns: minmax(0, 1fr);
+}

@@ -1,0 +1,6 @@
+.rai-filter-bar {
+  @apply flex flex-wrap items-center gap-2;
+}
+.rai-filter-bar > .rai-search {
+  flex: 1 1 14rem;
+}
