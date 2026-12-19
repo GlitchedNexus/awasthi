@@ -1,5 +1,7 @@
 # Rai
 
+[Explore the components in Storybook](https://glitchednexus.github.io/awasthi/rai/)
+
 Rai is a React 19 design system for building forms, dashboards and workspaces. It includes TypeScript declarations, charts, design tokens and compiled CSS. The name comes from राय, the Hindi word for “opinion.”
 
 Rai is in early development. Check release notes before upgrading between minor versions.

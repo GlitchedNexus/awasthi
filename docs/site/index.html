@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project documentation · Awasthi</title>
+    <style>
+      :root { color-scheme: light dark; --rule: light-dark(#d6d6d0,#41413d); --muted: light-dark(#575750,#babbb3); }
+      body { margin: auto; max-width: 62rem; padding: 0 6vw; background: light-dark(#fafaf7,#151513); color: light-dark(#191917,#fafaf7); font: 1rem/1.5 system-ui,sans-serif; }
+      header, footer, small { font: 500 .78rem/1.6 ui-monospace,monospace; text-transform: uppercase; letter-spacing: .08em; }
+      header, footer { display: flex; justify-content: space-between; padding: 1.6rem 0; }
+      header { border-bottom: 1px solid var(--rule); }
+      h1 { margin: clamp(4rem,12vh,9rem) 0 3rem; font-size: clamp(2.15rem,6.3vw,4.75rem); line-height: 1; font-weight: 500; letter-spacing: -.065em; }
+      a { color: inherit; text-underline-offset: .25em; }
+      a:focus-visible { outline: 2px solid; outline-offset: 5px; }
+      article { border-block: 1px solid var(--rule); padding: 2rem 0; }
+      article a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(1rem,4vw,3rem); text-decoration: none; }
+      article a:hover strong { text-decoration: underline; }
+      strong { font-size: 1.8rem; letter-spacing: -.04em; font-weight: 500; }
+      small, p, footer { color: var(--muted); }
+      p { margin: .25rem 0 0; }
+      img { width: clamp(2.8rem,7vw,5rem); }
+      .arrow { font-size: 1.8rem; }
+      @media (prefers-color-scheme:dark) { img { filter: invert(1); } }
+    </style>
+  </head>
+  <body>
+    <header><span>Awasthi</span><a href="https://github.com/GlitchedNexus/awasthi">GitHub ↗</a></header>
+    <main>
+      <h1>Project documentation</h1>
+      <article>
+        <a href="./rai/">
+          <img src="./rai.svg" alt="">
+          <div><strong>Rai</strong><p>React components, design tokens and interactive examples.</p></div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </article>
+    </main>
+  </body>
+</html>

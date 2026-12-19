@@ -4,6 +4,12 @@ Rai takes its name from the Hindi word राय, meaning “opinion.”
 
 `@glitchednexus/rai` is the shared React 19 design system for the Awasthi monorepo. It ships typed React components, compiled component styles, and optional Tailwind v4 theme aliases. Each app manages its own dependencies, framework, and build.
 
+## Public Storybook
+
+[Open Rai Storybook](https://glitchednexus.github.io/awasthi/rai/). The **Project documentation** workflow publishes the verified static build under `/rai/` on the repository Pages site after all three checks pass on `main`. To redeploy, run **Project documentation** from the Actions tab on `main`. Pull requests produce a downloadable preview artifact.
+
+Pages replaces the entire site on each deployment. If another project needs Pages, assemble both directories in the same artifact.
+
 ## Develop
 
 From `rai/`, use the Node version in `.node-version` and the pnpm version in `package.json`.
