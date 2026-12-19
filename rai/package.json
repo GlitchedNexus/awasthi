@@ -1,8 +1,22 @@
 {
   "name": "@glitchednexus/rai",
   "version": "0.1.0",
-  "private": true,
+  "description": "React 19 components, charts and design tokens with modular CSS and optional Tailwind CSS v4 support.",
+  "keywords": [
+    "charts",
+    "components",
+    "design-system",
+    "design-tokens",
+    "react",
+    "typescript"
+  ],
   "license": "MIT",
+  "author": "Glitched Nexus",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GlitchedNexus/awasthi.git",
+    "directory": "rai"
+  },
   "files": [
     "dist",
     "src/brand/*.svg",
@@ -65,7 +79,12 @@
     "./logo.svg": "./src/brand/rai.svg",
     "./tokens.json": "./dist/tokens.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
+    "prepack": "pnpm build",
     "build": "vp pack --minify && pnpm build:css && node scripts/export-tokens.mjs",
     "check": "vp check",
     "brand": "node scripts/brand.mjs",
