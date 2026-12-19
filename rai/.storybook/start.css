@@ -1,0 +1,211 @@
+.rai-start {
+  max-inline-size: 72rem;
+  margin: auto;
+  padding: 0 clamp(1rem, 4vw, 4rem) 4rem;
+  line-height: 1.5;
+  font-weight: var(--rai-weight-regular);
+  --line: 1px solid var(--rai-color-divider);
+}
+.rai-start :is(h1, h2, p) {
+  margin: 0;
+}
+.rai-start a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.rai-start a:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: 3px;
+}
+.rai-start a:hover {
+  color: var(--rai-color-info);
+}
+.rai-start header,
+.rai-start nav,
+.rai-start header a,
+.rai-command {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rai-start header {
+  justify-content: space-between;
+  padding: 1.25rem 0;
+  border-bottom: var(--line);
+}
+.rai-start header a,
+.rai-links a {
+  text-decoration: none;
+}
+.rai-start header > a {
+  font-size: 1.18rem;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-start nav {
+  gap: clamp(0.6rem, 2vw, 1.5rem);
+  font-size: 0.875rem;
+}
+.rai-start header span,
+.rai-plate span,
+.rai-links h2 {
+  font: var(--rai-weight-medium) 0.75rem/1.4 var(--rai-font-mono);
+  letter-spacing: 0.04em;
+}
+.rai-start header span,
+.rai-links span {
+  color: var(--rai-color-text-muted);
+}
+.rai-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: stretch;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem) 0;
+}
+.rai-hero > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  padding-block: 1rem;
+}
+.rai-hero h1 {
+  font: var(--rai-weight-medium) clamp(5rem, 12vw, 9rem)/0.9 var(--rai-font-body);
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  margin-left: -0.05em;
+}
+.rai-hero p {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  max-width: 29ch;
+  margin: 1.3rem 0 2rem;
+}
+.rai-command {
+  padding: 0.35rem 0.35rem 0.35rem 0.85rem;
+  justify-content: space-between;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--rai-color-surface-raised);
+}
+.rai-start code {
+  font-family: var(--rai-font-mono);
+}
+.rai-command code {
+  font-size: clamp(0.72rem, 1.35vw, 0.875rem);
+  overflow-wrap: anywhere;
+}
+.rai-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  color: var(--rai-color-paper);
+  background: var(--rai-blue-650);
+  min-height: 18rem;
+}
+.rai-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(#ffffff26 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff26 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  background-position: center;
+}
+.rai-plate svg {
+  width: clamp(9rem, 18vw, 12rem);
+  height: auto;
+}
+.rai-plate span {
+  position: absolute;
+  bottom: 1rem;
+  left: 1.25rem;
+  text-transform: uppercase;
+}
+.rai-plate span:last-child {
+  left: auto;
+  right: 1.25rem;
+}
+.rai-links {
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  border-top: var(--line);
+  padding: 1rem 0 2rem;
+}
+.rai-links h2 {
+  text-transform: uppercase;
+  padding-top: 1rem;
+}
+.rai-links a {
+  display: grid;
+  grid-template-columns: 28% 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 0;
+}
+.rai-links a + a {
+  border-top: var(--line);
+}
+.rai-links strong {
+  font-weight: var(--rai-weight-medium);
+}
+.rai-links span {
+  font-size: 0.9rem;
+}
+.rai-start article {
+  max-width: 46rem;
+  margin: 2.5rem auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.2rem;
+}
+.rai-start article h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-start article h2 {
+  margin-top: 1rem;
+  font-size: 1.3rem;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-start article p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 46rem) {
+  .rai-hero,
+  .rai-links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .rai-plate {
+    min-height: 12rem;
+  }
+  .rai-plate svg {
+    width: 6rem;
+  }
+  .rai-links a {
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem;
+  }
+  .rai-links svg {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .rai-links span {
+    grid-column: 1;
+  }
+  .rai-start nav a {
+    gap: 2px;
+  }
+}
+
+.rai-start .rai-code-block pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,5 +1,6 @@
 @import "../src/styles/fonts.css";
 @import "../src/styles/index.css";
+@import "./start.css";
 
 .sb-show-main {
   background: var(--rai-color-background);
