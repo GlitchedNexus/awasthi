@@ -32,19 +32,6 @@ function Theme({
 const preview: Preview = {
   tags: ["autodocs"],
   parameters: {
-    options: {
-      storySort: {
-        order: [
-          "Brand",
-          "Foundations",
-          "Layout",
-          "components",
-          "Data Visualization",
-          "Patterns",
-          "Templates",
-        ],
-      },
-    },
     a11y: { test: "error" },
   },
   globalTypes: {
@@ -58,7 +45,7 @@ const preview: Preview = {
     },
   },
   initialGlobals: {
-    theme: "light",
+    theme: "system",
     density: "default",
     // Let the Playwright suite own the axe run in its dedicated iframe.
     a11y: {

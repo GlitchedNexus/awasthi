@@ -3,9 +3,28 @@ import tailwind from "@tailwindcss/vite";
 import { mergeConfig } from "vite";
 
 const config: StorybookConfig = {
+  storySorts: [
+    {
+      order: [
+        "Start here",
+        ["Overview", "Installation", "Next.js", "Tailwind"],
+        "Brand",
+        "Foundations",
+        "Layout",
+        "components",
+        "Data Visualization",
+        "Patterns",
+        "Templates",
+      ],
+    },
+  ],
+  staticDirs: [
+    { from: "../src/brand", to: "/identity" },
+    { from: "../node_modules/@fontsource-variable/geist/files", to: "/geist" },
+  ],
   framework: "@storybook/react-vite",
   core: { disableTelemetry: true },
-  stories: ["../src/**/*.stories.tsx"],
+  stories: ["./start.stories.tsx", "../src/**/*.stories.tsx"],
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
   viteFinal(config) {
     return mergeConfig(config, {
