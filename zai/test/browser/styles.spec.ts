@@ -20,12 +20,14 @@ for (const theme of ["light", "dark"]) {
     );
     const button = page.getByRole("button", { name: "Create" });
     const full = await page.addStyleTag({ content: css("styles") });
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Tab");
+    await button.focus();
+    await page.keyboard.press("ArrowRight");
     await expect(button).toBeFocused();
+    await expect(button).toHaveCSS("outline-style", "solid");
     const before = await page.screenshot({ animations: "disabled" });
     await full.evaluate((node) => node.parentNode?.removeChild(node));
-    for (const name of ["core", "forms", "layout"]) await page.addStyleTag({ content: css(name) });
+    for (const name of ["core", "forms", "layout"])
+      await page.addStyleTag({ content: css(name) });
     await expect(button).toHaveCSS("min-height", "32px");
     await expect(button).toHaveCSS("outline-style", "solid");
     await expect(page.locator(".zai-card")).not.toHaveCSS("box-shadow", "none");
