@@ -2,6 +2,7 @@
   "name": "@glitchednexus/rai",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "files": [
     "dist",
     "src/brand/*.svg",
