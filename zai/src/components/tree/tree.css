@@ -1,5 +1,6 @@
 .zai-tree-root {
-  @apply min-w-0 font-zai text-zai-sm font-zai-regular text-zai-text;
+  @apply min-w-0 font-zai text-zai-sm text-zai-text;
+  font-weight: var(--zai-weight-regular);
   line-height: var(--zai-line-height);
 }
 .zai-tree {
@@ -19,7 +20,7 @@
 }
 /* Selection shows as a fill and a leading rule, never color alone. */
 .zai-tree-item[aria-selected="true"] {
-  @apply font-zai-medium;
+  font-weight: var(--zai-weight-medium);
   background: var(--zai-color-surface-raised);
   box-shadow: inset 2px 0 0 var(--zai-color-text);
 }
@@ -66,7 +67,8 @@
   color: var(--zai-color-danger);
 }
 .zai-tree-retry {
-  @apply font-zai-medium text-zai-text underline underline-offset-2;
+  @apply text-zai-text underline underline-offset-2;
+  font-weight: var(--zai-weight-medium);
 }
 
 /* Reordering */
@@ -107,9 +109,6 @@
   inset-block: 0;
   outline: 2px dashed var(--zai-color-text);
   outline-offset: -2px;
-}
-.zai-tree-announcement {
-  @apply sr-only;
 }
 @media (forced-colors: active) {
   .zai-tree-item[aria-selected="true"] {

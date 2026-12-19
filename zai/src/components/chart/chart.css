@@ -1,5 +1,6 @@
 .zai-chart {
-  @apply m-0 grid min-w-0 gap-3 font-zai text-zai-sm font-zai-regular text-zai-text;
+  @apply m-0 grid min-w-0 gap-3 font-zai text-zai-sm text-zai-text;
+  font-weight: var(--zai-weight-regular);
   line-height: var(--zai-line-height);
 }
 .zai-chart-header {
@@ -9,7 +10,8 @@
   @apply grid min-w-0 gap-1;
 }
 .zai-chart-title {
-  @apply m-0 text-zai-md font-zai-medium;
+  @apply m-0 text-zai-md;
+  font-weight: var(--zai-weight-medium);
   overflow-wrap: anywhere;
 }
 .zai-chart-actions {
@@ -27,7 +29,8 @@
   }
 }
 .zai-chart-empty {
-  @apply grid place-items-center border border-dashed border-zai-divider p-6 text-center text-zai-text-muted;
+  @apply grid place-items-center p-6 text-center text-zai-text-muted;
+  border: 1px dashed var(--zai-color-divider);
   min-block-size: 8rem;
 }
 
@@ -51,10 +54,6 @@
 .zai-chart-plot {
   @apply relative min-w-0;
   touch-action: pan-y;
-}
-.zai-chart-plot:focus-visible {
-  outline: var(--zai-focus-ring);
-  outline-offset: var(--zai-focus-offset);
 }
 .zai-chart-svg {
   @apply block overflow-visible;
@@ -122,20 +121,19 @@
 .zai-chart-hit {
   fill: transparent;
 }
-.zai-chart-announcement {
-  @apply sr-only;
-}
 
 /* Tooltip */
 .zai-chart-tooltip {
-  @apply pointer-events-none absolute grid gap-1 bg-zai-surface px-3 py-2 text-zai-xs text-zai-text shadow-zai-overlay;
+  @apply pointer-events-none absolute grid gap-1 bg-zai-surface px-3 py-2 text-zai-xs text-zai-text;
+  box-shadow: var(--zai-shadow-overlay);
   z-index: var(--zai-z-popover);
   border: 1px solid var(--zai-color-divider);
   min-inline-size: 8rem;
   max-inline-size: 16rem;
 }
 .zai-chart-tooltip-title {
-  @apply font-zai-medium text-zai-text-muted;
+  @apply text-zai-text-muted;
+  font-weight: var(--zai-weight-medium);
   overflow-wrap: anywhere;
 }
 .zai-chart-tooltip-row {
@@ -143,7 +141,7 @@
   grid-template-columns: 0.75rem auto minmax(0, 1fr);
 }
 .zai-chart-tooltip-row strong {
-  @apply font-zai-medium;
+  font-weight: var(--zai-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .zai-chart-tooltip-row span:last-child {

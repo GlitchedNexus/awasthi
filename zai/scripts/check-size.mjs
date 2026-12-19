@@ -7,8 +7,7 @@ const consumer = readdirSync(assets)
   .map((name) => `${assets}/${name}`);
 if (!consumer.length) throw new Error("Build the consumer before checking bundle sizes.");
 const rows = [
-  ["Library JS", ["dist/index.mjs"], 38],
-  ["Component CSS", ["dist/styles.css"], 14],
+  ["Library JS", ["dist/index.mjs"], 35],
   ["Consumer JS", consumer, 228],
 ];
 for (const [label, files, budget] of rows) {

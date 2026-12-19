@@ -1,18 +1,21 @@
 .zai-display,
 :where(.zai-layout-page) h1 {
-  @apply font-zai text-zai-display leading-zai-display font-zai-medium tracking-zai-display uppercase;
+  @apply font-zai text-zai-display uppercase;
+  line-height: var(--zai-leading-display);
+  letter-spacing: var(--zai-tracking-display);
+  font-weight: var(--zai-weight-medium);
   overflow-wrap: anywhere;
 }
 
 :where(.zai-layout, .zai-tabs-panel, .zai-dialog, .zai-field, .zai-page-header, .zai-empty-state),
 .zai-description {
-  @apply font-zai-light;
+  font-weight: var(--zai-weight-light);
 }
 
 :where(.zai-layout, .zai-tabs-panel, .zai-dialog) :where(h2, h3, h4, h5, h6, strong, b, label),
 :where(label:has(> .zai-checkbox, > .zai-switch)),
 .zai-radio-group label {
-  @apply font-zai-medium;
+  font-weight: var(--zai-weight-medium);
 }
 
 .zai-description {

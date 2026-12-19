@@ -26,6 +26,30 @@
       "types": "./src/styles/css.d.ts",
       "default": "./dist/styles.css"
     },
+    "./core.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/core.css"
+    },
+    "./forms.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/forms.css"
+    },
+    "./layout.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/layout.css"
+    },
+    "./overlays.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/overlays.css"
+    },
+    "./charts.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/charts.css"
+    },
+    "./advanced.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/advanced.css"
+    },
     "./tailwind.css": {
       "types": "./src/styles/css.d.ts",
       "default": "./src/styles/tailwind.css"
@@ -41,7 +65,7 @@
     "./tokens.json": "./dist/tokens.json"
   },
   "scripts": {
-    "build": "vp pack --minify && tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify && node scripts/export-tokens.mjs",
+    "build": "vp pack --minify && pnpm build:css && node scripts/export-tokens.mjs",
     "check": "vp check",
     "brand": "node scripts/brand.mjs",
     "palette": "node scripts/generate-palette.mjs",
@@ -54,8 +78,10 @@
     "test:next": "pnpm build && node scripts/check-next.mjs",
     "test:browser": "playwright test",
     "update:snapshots": "playwright test --update-snapshots --grep @visual",
-    "check:size": "node scripts/check-size.mjs",
-    "release:prepare": "node scripts/prepare-release.mjs"
+    "check:size": "node scripts/check-css.mjs && node scripts/check-size.mjs",
+    "release:prepare": "node scripts/prepare-release.mjs",
+    "build:css": "node scripts/build-css.mjs",
+    "report:css": "pnpm build:css && node scripts/check-css.mjs --details"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",

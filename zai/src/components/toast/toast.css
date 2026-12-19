@@ -8,7 +8,10 @@
   pointer-events: none;
 }
 .zai-toast {
-  @apply box-border flex shrink-0 items-start gap-2 rounded-zai-panel border border-solid border-zai-divider bg-zai-surface p-3 font-zai text-zai-sm font-zai-light text-zai-text shadow-zai-overlay;
+  @apply box-border flex shrink-0 items-start gap-2 rounded-zai-panel bg-zai-surface p-3 font-zai text-zai-sm text-zai-text;
+  border: 1px solid var(--zai-color-divider);
+  font-weight: var(--zai-weight-light);
+  box-shadow: var(--zai-shadow-overlay);
   pointer-events: auto;
   line-height: var(--zai-line-height);
   border-inline-start: 3px solid var(--zai-color-action);
@@ -46,20 +49,18 @@
   overflow-wrap: anywhere;
 }
 .zai-toast-title {
-  @apply m-0 text-zai-sm font-zai-medium;
+  @apply m-0 text-zai-sm;
+  font-weight: var(--zai-weight-medium);
 }
 .zai-toast-description {
   @apply m-0 text-zai-text-muted;
 }
 .zai-toast-close {
-  @apply grid size-8 shrink-0 cursor-pointer place-items-center border-0 bg-transparent p-0 text-zai-md text-zai-text;
+  @apply grid size-8 shrink-0 cursor-pointer place-items-center bg-transparent p-0 text-zai-md text-zai-text;
+  border: 0 solid;
 }
 .zai-toast-close:hover {
   background: var(--zai-color-surface-raised);
-}
-:is(.zai-toast-viewport, .zai-toast, .zai-toast-close):focus-visible {
-  outline: var(--zai-focus-ring);
-  outline-offset: var(--zai-focus-offset);
 }
 @media (prefers-reduced-motion: no-preference) {
   .zai-toast {

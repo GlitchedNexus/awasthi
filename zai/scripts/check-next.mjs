@@ -40,6 +40,8 @@ try {
       await page.goto(url);
       await expect(page.getByRole("img", { name: "Zai" })).toBeVisible();
       const button = page.getByRole("button", { name: "Continue" });
+      await expect(page.getByText("Connected")).toHaveCSS("display", "inline-flex");
+      await expect(page.locator(".zai-filter-bar")).toHaveCSS("display", "flex");
       await expect(button).toHaveCSS("height", "40px");
       await expect(page.getByRole("main")).toHaveCSS("background-color", "rgb(255, 255, 255)");
       await button.click();
@@ -49,6 +51,10 @@ try {
       await expect(page.getByRole("button", { name: "Switch app, Library" })).toBeVisible();
       await page.getByRole("button", { name: "Account, Mira" }).click();
       await expect(page.getByRole("menuitem", { name: "Preferences" })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name: "Preferences" })).toHaveCSS(
+        "display",
+        "flex",
+      );
       await page.keyboard.press("Escape");
       await expect(page.getByRole("button", { name: "Account, Mira" })).toBeFocused();
       assert.deepEqual(errors, []);

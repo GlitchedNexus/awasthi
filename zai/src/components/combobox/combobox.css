@@ -11,7 +11,8 @@
 }
 
 .zai-combobox-button {
-  @apply grid size-8 cursor-pointer place-items-center border-0 bg-transparent p-0 text-zai-text-muted;
+  @apply grid size-8 cursor-pointer place-items-center bg-transparent p-0 text-zai-text-muted;
+  border: 0 solid;
 }
 
 .zai-combobox-button:hover {
@@ -28,7 +29,8 @@
 }
 
 .zai-combobox-popup {
-  @apply font-zai text-zai-sm font-zai-regular text-zai-text;
+  @apply font-zai text-zai-sm text-zai-text;
+  font-weight: var(--zai-weight-regular);
   line-height: var(--zai-line-height);
 }
 

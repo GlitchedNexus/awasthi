@@ -1,0 +1,123 @@
+:where(
+  .zai-button,
+  .zai-checkbox,
+  .zai-field,
+  .zai-radio-group,
+  .zai-input,
+  .zai-select-trigger,
+  .zai-select-popup,
+  .zai-dialog,
+  .zai-tabs-list,
+  .zai-tabs-panel
+) {
+  @apply font-zai text-zai-sm text-zai-text;
+  line-height: var(--zai-line-height);
+}
+
+:where(.zai-input, .zai-select-trigger, .zai-select-popup) {
+  font-weight: var(--zai-weight-regular);
+}
+
+:is(.zai-checkbox, .zai-radio) {
+  @apply relative size-5;
+}
+
+/* Keep the pointer target larger than the visible control. */
+:is(.zai-checkbox, .zai-radio)::after {
+  @apply absolute top-1/2 left-1/2 size-6;
+  translate: -50% -50%;
+  content: "";
+}
+
+:where(.zai-button, .zai-checkbox, .zai-radio, .zai-switch, .zai-tabs-tab):focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}
+
+:is(.zai-input, .zai-select-trigger) {
+  @apply box-border w-full rounded-zai-control bg-transparent px-0;
+  border: 0 solid var(--zai-color-border);
+  border-bottom-width: 1px;
+  min-block-size: var(--zai-control-height);
+}
+
+:where(.zai-input, .zai-select-trigger, .zai-checkbox, .zai-radio, .zai-switch):hover:not(
+    [data-disabled]
+  ) {
+  border-color: var(--zai-color-text);
+}
+
+:is(.zai-input, .zai-select-trigger):is(:focus, [data-popup-open]) {
+  outline: none;
+  border-color: var(--zai-color-focus);
+  box-shadow: inset 0 -1px var(--zai-color-focus);
+}
+
+:is(.zai-input, .zai-select-trigger, .zai-checkbox, .zai-radio, .zai-switch):is(
+  [aria-invalid="true"],
+  [data-invalid]
+) {
+  border-color: var(--zai-color-danger);
+}
+
+@media (forced-colors: active) {
+  :is(.zai-input, .zai-select-trigger):is(:focus, [data-popup-open]) {
+    border-bottom: 3px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(
+    .zai-input,
+    .zai-select-trigger,
+    .zai-checkbox,
+    .zai-radio,
+    .zai-switch,
+    .zai-button,
+    .zai-tabs-tab
+  ) {
+    transition-property: background-color, color, border-color;
+    transition-duration: var(--zai-duration);
+  }
+}
+
+:where(
+  .zai-button,
+  .zai-checkbox,
+  .zai-radio,
+  .zai-switch,
+  .zai-input,
+  .zai-select-trigger,
+  .zai-tabs-tab
+)[data-disabled] {
+  @apply cursor-not-allowed opacity-55;
+}
+
+.zai-menu-group-label {
+  @apply px-3 pt-2 pb-1 text-zai-xs text-zai-text-muted;
+}
+.zai-copy-status,
+.zai-table-caption,
+.zai-pagination-status[data-has-pages="true"],
+.zai-chart-announcement,
+.zai-diff-side,
+.zai-tree-announcement,
+.zai-gantt-sr {
+  @apply sr-only;
+}
+.zai-file-upload:focus-visible,
+.zai-number-step:focus-visible,
+.zai-slider-thumb:focus-within,
+.zai-popover:focus-visible,
+.zai-shell-toggle:focus-visible,
+.zai-sidebar > :is(a, button):focus-visible,
+.zai-breadcrumb-link:focus-visible,
+.zai-stepper button:focus-visible,
+.zai-accordion-trigger:focus-visible,
+:is(.zai-toast-viewport, .zai-toast, .zai-toast-close):focus-visible,
+.zai-table-sort:focus-visible,
+.zai-chart-plot:focus-visible,
+.zai-segmented-bar:focus-visible {
+  outline: var(--zai-focus-ring);
+  outline-offset: var(--zai-focus-offset);
+}

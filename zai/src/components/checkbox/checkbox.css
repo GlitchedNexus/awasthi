@@ -1,5 +1,6 @@
 .zai-checkbox {
-  @apply box-border inline-grid shrink-0 cursor-pointer place-items-center rounded-zai-control border border-solid border-zai-border bg-zai-surface p-0 align-middle;
+  @apply box-border inline-grid shrink-0 cursor-pointer place-items-center rounded-zai-control bg-zai-surface p-0 align-middle;
+  border: 1px solid var(--zai-color-border);
 }
 
 .zai-checkbox:is([data-checked], [data-indeterminate]) {

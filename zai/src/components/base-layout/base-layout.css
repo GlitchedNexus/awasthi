@@ -5,7 +5,9 @@
 }
 
 .zai-layout-header {
-  @apply flex shrink-0 items-center justify-between gap-2 border-0 border-b border-solid px-3 py-1;
+  @apply flex shrink-0 items-center justify-between gap-2 px-3 py-1;
+  border: 0 solid;
+  border-bottom-width: 1px;
   box-sizing: border-box;
   min-block-size: 3rem;
   border-color: var(--zai-color-divider);

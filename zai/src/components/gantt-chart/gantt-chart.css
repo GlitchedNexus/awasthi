@@ -45,7 +45,7 @@
   @apply text-zai-text;
 }
 .zai-gantt-tier[data-tier="bottom"] .zai-gantt-segment {
-  @apply font-zai-regular;
+  font-weight: var(--zai-weight-regular);
   font-variant-numeric: tabular-nums;
 }
 /* A label stays in view beside the sticky columns while its unit scrolls past. */
@@ -152,11 +152,9 @@
   @apply text-zai-text-muted;
 }
 .zai-gantt-tooltip-row strong {
-  @apply font-zai-medium text-end;
+  @apply text-end;
+  font-weight: var(--zai-weight-medium);
   font-variant-numeric: tabular-nums;
-}
-.zai-gantt-sr {
-  @apply sr-only;
 }
 
 @media (forced-colors: active) {

@@ -19,7 +19,9 @@
 }
 
 .zai-select-popup {
-  @apply box-border overflow-hidden rounded-zai-control border border-solid border-zai-border bg-zai-surface shadow-zai-overlay;
+  @apply box-border overflow-hidden rounded-zai-control bg-zai-surface;
+  border: 1px solid var(--zai-color-border);
+  box-shadow: var(--zai-shadow-overlay);
   inline-size: max-content;
   min-inline-size: min(var(--anchor-width), var(--available-width));
   max-inline-size: var(--available-width);

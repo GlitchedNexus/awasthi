@@ -18,14 +18,16 @@ The catalog groups stories under **Brand**, **Foundations**, **Layout**, **Compo
 
 Each component has a folder under `src/components/` for its implementation, styles, and any tests or stories that cover it. The Field examples and tests also cover Input.
 
-| Command                    | Checks or output                                                   |
-| -------------------------- | ------------------------------------------------------------------ |
-| `pnpm check`               | Vite+ formatting, lint, and TypeScript checks                      |
-| `pnpm exec vp check --fix` | Formatting and lint fixes                                          |
-| `pnpm test`                | Component behavior and accessible semantics                        |
-| `pnpm build`               | JavaScript, declarations, and CSS in `dist/`                       |
-| `pnpm test:package`        | Built-package exports, server rendering, and a Vite consumer build |
-| `pnpm build:storybook`     | Static component catalog in `storybook-static/`                    |
+| Command                    | Checks or output                                                       |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `pnpm check`               | Vite+ formatting, lint, and TypeScript checks                          |
+| `pnpm exec vp check --fix` | Formatting and lint fixes                                              |
+| `pnpm test`                | Component behavior and accessible semantics                            |
+| `pnpm build`               | JavaScript, declarations, and CSS in `dist/`                           |
+| `pnpm test:package`        | Built-package exports, server rendering, and a Vite consumer build     |
+| `pnpm build:css`           | Build the full and modular CSS for browser tests                       |
+| `pnpm report:css`          | Rebuild CSS and report raw, gzip and Brotli sizes by bundle and source |
+| `pnpm build:storybook`     | Static component catalog in `storybook-static/`                        |
 
 `pnpm verify` runs the same checks as the **Verify Zai** CI job. See [AGENTS.md](AGENTS.md) for the numbered contribution rules.
 
@@ -37,7 +39,9 @@ Run `pnpm test:next` from `zai/` after installing Playwright Chromium. This sepa
 
 ## Size budgets and releases
 
-After the package and sample consumer builds, `pnpm check:size` measures gzip output and fails if the minified JavaScript entry exceeds 38 KiB, the stylesheet exceeds 14 KiB or the consumer's combined JavaScript exceeds 228 KiB. The consumer includes dependencies such as React and the calendar. `pnpm verify` runs this check. Review the build diff before adjusting the limits in `scripts/check-size.mjs`.
+After the package and sample consumer builds, `pnpm verify` runs `pnpm check:size`. Gzip limits are 35 KiB for the JavaScript entry, 228 KiB for consumer JavaScript including dependencies, 13 KiB for the full stylesheet and 9 KiB for core, forms and layout compressed together. Separate downloads can cost more because each file is compressed independently.
+
+Run `pnpm report:css` to inspect individual group budgets, source sizes and repeated declarations. PR summaries compare gzip sizes with the base commit. To compare locally, set `ZAI_CSS_BASE` to the previous build’s absolute `dist` path. Review the changes before adjusting limits in `scripts/check-css.mjs` or `scripts/check-size.mjs`.
 
 Open **Foundations → Maturity → Catalog** to look up component families. Register each family once in `src/maturity.json`. Package tests compare the catalog with the public entry point.
 
@@ -53,6 +57,7 @@ The **Zai browser checks** CI job runs Chromium, Firefox and WebKit through Play
 ```sh
 pnpm exec playwright install chromium --only-shell
 pnpm exec playwright install firefox webkit
+pnpm build:css
 pnpm build:storybook
 pnpm test:browser
 ```
@@ -93,11 +98,34 @@ Start with **Patterns → Workspace details → Overview** in Storybook. It show
 
 Use a Client Component for interactive examples. Keep router state, saved preferences and data fetching in the app. To persist the navigation panel, pass `open` and `onOpenChange` to NavigationShell and store the preference in the app. Use `defaultOpen` for an initial preference only. The `labels` prop accepts `openNavigation`, `closeNavigation` and `main`.
 
+## Choosing CSS imports
+
+Use `zai/styles.css` for the complete library. For a smaller app, replace that single import with core and the groups you use. A form inside a navigation shell can start with these imports.
+
+```css
+@import "zai/core.css";
+@import "zai/forms.css";
+@import "zai/layout.css";
+```
+
+Keep the groups in the order below and load core once. Combining the full stylesheet with individual groups duplicates rules.
+
+| Import             | Includes                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `zai/core.css`     | Required tokens, typography, shared states, Button, Checkbox, Input, Icon and Logo |
+| `zai/forms.css`    | Fields, pickers, filters, calendars, Popover and selection controls                |
+| `zai/layout.css`   | Navigation, cards, layout primitives, badges, avatars and loading states           |
+| `zai/overlays.css` | Dialogs, menus, sheets, alerts, tooltips and toasts                                |
+| `zai/charts.css`   | Charts, DataTable, Pagination, StatTile and Meter                                  |
+| `zai/advanced.css` | Timeline, DiffView, Tree and GanttChart                                            |
+
+Include groups for nested components too. UserMenu needs layout for Avatar, ConfirmDialog needs forms for its fields and GanttChart needs charts for its frame. The import lists in [src/styles](src/styles/) show the exact contents of each group.
+
 ## Use from an app
 
 1. Install and build Zai before installing a sibling app that uses it.
 2. Add `zai` as a pnpm file dependency. Use the path relative to the app's package directory. After rebuilding Zai, run `pnpm install --force` in the app to refresh the local copy.
-3. Import `zai/styles.css` once in the app entry point or, for Next.js App Router, in the root layout. Load your app's reset and global styles separately.
+3. Import `zai/styles.css` or your selected groups once in the app entry point or, for Next.js App Router, in the root layout. Load your app's reset and global styles separately.
 4. Import components from `zai`. In a Next.js App Router app, pass event handlers and other client-only props from a Client Component.
 
 ```tsx

@@ -3,7 +3,10 @@
 }
 
 .zai-popover {
-  @apply box-border grid gap-2 overflow-auto overscroll-contain rounded-zai-panel border border-solid border-zai-border bg-zai-surface p-4 font-zai text-zai-sm font-zai-regular text-zai-text shadow-zai-overlay;
+  @apply box-border grid gap-2 overflow-auto overscroll-contain rounded-zai-panel bg-zai-surface p-4 font-zai text-zai-sm text-zai-text;
+  border: 1px solid var(--zai-color-border);
+  font-weight: var(--zai-weight-regular);
+  box-shadow: var(--zai-shadow-overlay);
   line-height: var(--zai-line-height);
   inline-size: max-content;
   max-inline-size: min(22rem, var(--available-width));
@@ -11,13 +14,9 @@
   overflow-wrap: anywhere;
 }
 
-.zai-popover:focus-visible {
-  outline: var(--zai-focus-ring);
-  outline-offset: var(--zai-focus-offset);
-}
-
 .zai-popover-title {
-  @apply m-0 text-zai-md font-zai-medium;
+  @apply m-0 text-zai-md;
+  font-weight: var(--zai-weight-medium);
 }
 
 .zai-popover-description {

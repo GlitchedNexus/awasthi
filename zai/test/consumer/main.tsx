@@ -65,7 +65,12 @@ import {
 } from "zai";
 import { CheckIcon } from "lucide-react";
 import "zai/fonts.css";
-import "zai/styles.css";
+import "zai/core.css";
+import "zai/forms.css";
+import "zai/layout.css";
+import "zai/overlays.css";
+import "zai/charts.css";
+import "zai/advanced.css";
 import { createRoot } from "react-dom/client";
 
 const button: ButtonProps = { variant: "secondary", children: "Continue" };

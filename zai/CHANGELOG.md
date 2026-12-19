@@ -4,6 +4,9 @@
 
 ### Added
 
+- Optional core, forms, layout, overlays, charts and advanced CSS imports. The existing `zai/styles.css` includes every group.
+- CSS size reports, gzip budgets and pull request comparisons.
+
 - Preview DonutChart, ScatterChart, Histogram and WaterfallChart with keyboard inspection, table views and a responsive analytics dashboard.
 
 - Preview Logo, AppSwitcher, UserMenu and FilterBar.

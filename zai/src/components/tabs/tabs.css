@@ -9,7 +9,8 @@
 .zai-tabs-tab {
   font: inherit;
   font-weight: var(--zai-weight-medium);
-  @apply cursor-pointer border-0 rounded-zai-control bg-zai-surface-raised px-4 py-2 text-zai-text;
+  @apply cursor-pointer rounded-zai-control bg-zai-surface-raised px-4 py-2 text-zai-text;
+  border: 0 solid;
 }
 
 .zai-tabs-tab[data-active] {

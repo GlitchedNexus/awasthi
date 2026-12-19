@@ -1,6 +1,7 @@
 .zai-meter {
   --zai-meter-fill: var(--zai-chart-1);
-  @apply grid min-w-0 items-center gap-x-3 gap-y-2 font-zai text-zai-sm font-zai-medium text-zai-text;
+  @apply grid min-w-0 items-center gap-x-3 gap-y-2 font-zai text-zai-sm text-zai-text;
+  font-weight: var(--zai-weight-medium);
   grid-template-columns: minmax(0, 1fr) auto;
   align-content: start;
   line-height: var(--zai-line-height);
