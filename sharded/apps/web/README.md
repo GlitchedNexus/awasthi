@@ -7,6 +7,7 @@ them.
 | Concern                   | Tool                                                          |
 | ------------------------- | ------------------------------------------------------------- |
 | Framework                 | Next.js 16 (App Router, Turbopack), React 19                  |
+| Design system             | `@glitchednexus/rai` components, fonts and tokens             |
 | Styling                   | Tailwind CSS 4 (PostCSS), `cn()` = clsx + tailwind-merge      |
 | Node.js and pnpm versions | Vite+ (`vp env`), pinned in `package.json` `devEngines`       |
 | Packages                  | pnpm through `vp add` / `vp remove` / `vp install`            |
@@ -259,6 +260,14 @@ README, "API authentication" and "CORS"). What that means here:
 
 ### Styling
 
+- Rai is the source of truth for shared UI across apps (W15). Import components
+  directly from `@glitchednexus/rai`. Compose them with Sharded data and
+  behavior in features. For example, the registry supplies team and status
+  options to Rai's select controls inside `FilterBar`.
+- Use Rai's public props and tokens first. Add reusable controls and variants
+  to Rai and consume the released package here. Avoid local copies, wrappers
+  that only forward props, and overrides of internal styles.
+- Load Rai fonts, styles and Tailwind bindings once in `src/styles.css`.
 - Tailwind utility classes in `className`; `src/styles.css` is the only
   stylesheet and holds `@import 'tailwindcss'` and the design tokens.
 - Tokens: add colours, fonts and other values the design repeats to
@@ -361,8 +370,6 @@ Don't introduce these without agreeing on them first:
   or a Next.js route that holds the refresh token), given that a token in
   JavaScript is exposed to any script on the page.
 - **Client state** library for `stores/`, if React state isn't enough.
-- **Component library** or primitives (for example Radix or React Aria) under
-  `src/components`.
 - **API types** generated from the server's OpenAPI schema
   (`apps/server` `make schema`) instead of written by hand.
 - **Mocking the API in tests** (for example MSW) and end-to-end tests
