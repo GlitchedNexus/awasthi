@@ -9,6 +9,7 @@ from oauth2_provider import urls as oauth2_urls
 api_v1: list[URLPattern | URLResolver] = [
     path("users/", include("users.urls")),
     path("clusters/", include("clusters.urls")),
+    path("environments/", include("environments.urls")),
     path("teams/", include("teams.urls")),
     path("registry/", include("registry.urls")),
     path("approvals/", include("approvals.urls")),

@@ -128,7 +128,7 @@ django_settings_module = "config.settings.test"
 # `uv run lint-imports --contract IMP1`. Never reuse a retired number.
 
 [tool.importlinter]
-root_packages = ["config", "tests", "core", "users", "teams", "registry", "approvals", "integrations", "clusters", "agents"]
+root_packages = ["config", "tests", "core", "users", "teams", "registry", "approvals", "integrations", "clusters", "environments", "agents"]
 # Lets contracts forbid third-party packages (IMP5).
 include_external_packages = true
 
@@ -136,7 +136,7 @@ include_external_packages = true
 id = "IMP1"
 name = "IMP1 Layered apps: views -> serializers -> services -> models, never upwards"
 type = "layers"
-containers = ["core", "users", "teams", "registry", "approvals", "clusters", "agents"]  # apps
+containers = ["core", "users", "teams", "registry", "approvals", "clusters", "environments", "agents"]  # apps
 # Parentheses: an app doesn't have to have every layer.
 layers = ["(views)", "(serializers)", "(services)", "(models)"]
 
@@ -145,20 +145,20 @@ id = "IMP2"
 name = "IMP2 Independent core: core doesn't import feature apps"
 type = "forbidden"
 source_modules = ["core"]
-forbidden_modules = ["users", "teams", "registry", "approvals", "clusters", "agents"]  # apps, except core
+forbidden_modules = ["users", "teams", "registry", "approvals", "clusters", "environments", "agents"]  # apps, except core
 
 [[tool.importlinter.contracts]]
 id = "IMP3"
 name = "IMP3 No config imports: apps use django.conf.settings, not config"
 type = "forbidden"
-source_modules = ["core", "users", "teams", "registry", "approvals", "clusters", "agents"]  # apps
+source_modules = ["core", "users", "teams", "registry", "approvals", "clusters", "environments", "agents"]  # apps
 forbidden_modules = ["config"]
 
 [[tool.importlinter.contracts]]
 id = "IMP4"
 name = "IMP4 No test imports: production code doesn't import tests"
 type = "forbidden"
-source_modules = ["config", "core", "users", "teams", "registry", "approvals", "clusters", "agents"]  # apps, plus config
+source_modules = ["config", "core", "users", "teams", "registry", "approvals", "clusters", "environments", "agents"]  # apps, plus config
 forbidden_modules = ["tests"]
 
 [[tool.importlinter.contracts]]
@@ -215,7 +215,7 @@ markers = [
 # Mutation testing (`make mutate`): mutmut copies the code into mutants/,
 # makes small changes to it and reruns the tests; a change no test notices
 # ("survived") is a gap. See README, "Test quality".
-source_paths = ["core", "users", "teams", "registry", "approvals", "integrations", "clusters", "agents"]  # apps
+source_paths = ["core", "users", "teams", "registry", "approvals", "integrations", "clusters", "environments", "agents"]  # apps
 do_not_mutate = ["*/migrations/*"]
 also_copy = ["config", "manage.py", ".env"]
 # Coverage is measured by `make test`; the threshold would fail every mutant run.

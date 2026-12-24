@@ -117,6 +117,7 @@ apps/server/
     templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
+  environments/           # Application environments and cluster placements
   clusters/               # Kubernetes targets and readiness observations
   integrations/kubernetes/ # Explicit-context kubectl adapter
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
@@ -165,6 +166,32 @@ For Minikube, verify readiness from the server account with
   contexts, denied access and timeouts also produce `failed`. Inspect the
   context locally to diagnose failures. This check does not assess node
   capacity or workload health.
+
+## Environments and placements
+
+Each approved application can have several environments. An environment may
+have zero or more placements, one per cluster. The API reserves names in
+PostgreSQL. It does not contact Kubernetes or create namespaces.
+
+| Endpoint | GET | POST |
+|---|---|---|
+| `/api/v1/environments/payments/` | List environments | Create with `{"code":"dev"}` |
+| `/api/v1/environments/payments/dev/` | Inspect environment | — |
+| `/api/v1/environments/payments/dev/placements/` | List targets | Assign with `{"cluster":"minikube"}` |
+
+The owning team, org admins and cluster managers can read these records for
+catalog applications. Team maintainers and org admins create environments.
+Only operators with `clusters.manage_clusters` can assign enabled clusters.
+Both writes require an approved application. Suspending an application or
+disabling a cluster preserves existing reservations. The usual
+`registry:read` and `registry:write` scopes apply.
+
+Environment codes are immutable DNS labels up to 12 characters. Sharded
+derives `payments-dev` from the application and environment codes. Two
+applications that derive the same namespace cannot claim it on the same
+cluster. A duplicate assignment or name collision returns HTTP 409.
+The application code `kube` cannot host environments because every resulting
+namespace would have the reserved `kube-` prefix.
 
 ## Conventions
 
