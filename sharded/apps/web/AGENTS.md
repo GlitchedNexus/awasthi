@@ -74,7 +74,8 @@ start with W so they can't be confused with the server's R rules.
   named exports; default exports only where Next.js requires them (`page`,
   `layout`, `loading`, `error`, `not-found`, ... and `next.config.ts`). Files
   stay under 300 lines (lint): split by component, not by type.
-- **W8 Styling:** Tailwind utility classes only. Combine conditional classes
+- **W8 Styling:** Use Rai components and tokens first (W15). For app-specific
+  styling use Tailwind utility classes only. Combine conditional classes
   with `cn()` from `@/utils/cn`. Design tokens (colours, fonts, spacing beyond
   Tailwind's) go in `@theme` in `src/styles.css`, never as arbitrary values
   repeated across files. No CSS modules, styled components or `style={...}`,
@@ -111,10 +112,15 @@ start with W so they can't be confused with the server's R rules.
   in `node_modules/next/dist/docs/` before using an API you remember from an
   older version; heed deprecation warnings.
 
+- **W15 Design system:** Use `@glitchednexus/rai` directly for shared UI,
+  layout, typography and controls. Keep domain content and behavior in Sharded.
+  Put reusable component changes in Rai so all apps can consume them. Avoid
+  local copies, pass-through wrappers and overrides of Rai component internals.
+
 ## Ask before
 
 - Anything under README "Not decided yet": how data is fetched and cached,
-  where tokens are kept, state management, a component library, API types
+  where tokens are kept, state management, API types
   from the server's OpenAPI schema.
 - Changing the dev address (`http://127.0.0.1:5173`): the server's
   `CORS_ALLOWED_ORIGINS` and the OAuth client's redirect URIs name it.

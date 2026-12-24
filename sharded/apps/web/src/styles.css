@@ -1,1 +1,5 @@
+@layer theme, base, rai, components, utilities;
 @import 'tailwindcss';
+@import '@glitchednexus/rai/fonts.css';
+@import '@glitchednexus/rai/styles.css';
+@import '@glitchednexus/rai/tailwind.css';
