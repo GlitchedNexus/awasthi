@@ -3,10 +3,10 @@ from collections import Counter
 from django.utils import timezone
 
 from environments.models import Placement
+from integrations.kubernetes.baseline import ensure_baseline
 from integrations.kubernetes.namespaces import (
     NamespaceUnavailable,
     OwnershipConflict,
-    ensure_namespace,
 )
 from provisioning.models import Namespace, NamespaceStatus
 from registry.models import ApplicationStatus
@@ -15,9 +15,9 @@ from registry.models import ApplicationStatus
 def reconcile_namespace(*, placement_id: int) -> NamespaceStatus:
     # Fetch fresh eligibility for each target. Persist the marker before any
     # external call so a retry can recognize a create whose response was lost.
-    placement = Placement.objects.select_related("environment__application", "cluster").get(
-        pk=placement_id
-    )
+    placement = Placement.objects.select_related(
+        "environment__application", "cluster", "profile"
+    ).get(pk=placement_id)
     record, _ = Namespace.objects.get_or_create(placement=placement)
     environment = placement.environment
     application = environment.application
@@ -27,9 +27,12 @@ def reconcile_namespace(*, placement_id: int) -> NamespaceStatus:
         status = NamespaceStatus.CONFLICT
     else:
         try:
-            ensure_namespace(
+            ensure_baseline(
                 context=placement.cluster.code,
                 name=placement.namespace,
+                max_pods=placement.profile.max_pods,
+                cpu_millicores=placement.profile.cpu_millicores,
+                memory_mib=placement.profile.memory_mib,
                 labels={
                     "app.kubernetes.io/managed-by": "sharded",
                     "sharded.io/application": application.code,

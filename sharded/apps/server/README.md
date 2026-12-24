@@ -118,6 +118,7 @@ apps/server/
     admin.py
     migrations/
   provisioning/           # Namespace ownership, reconciliation and observations
+  profiles/               # Shared resource quotas for placements
   environments/           # Application environments and cluster placements
   clusters/               # Kubernetes targets and readiness observations
   integrations/kubernetes/ # Explicit-context kubectl adapter
@@ -194,13 +195,55 @@ cluster. A duplicate assignment or name collision returns HTTP 409.
 The application code `kube` cannot host environments because every resulting
 namespace would have the reserved `kube-` prefix.
 
+## Resource profiles
+
+A placement references one shared profile. Its limits cap the namespace on
+that cluster. They do not start pods or set replica counts. Existing placements
+and new ones that omit `profile` use `small`. Initial values are below.
+
+| Profile code | Max pods | CPU in millicores | Memory in MiB |
+|---|---:|---:|---:|
+| micro | 5 | 1000 | 1024 |
+| small | 10 | 2000 | 2048 |
+| medium | 25 | 4000 | 8192 |
+| large | 50 | 8000 | 16384 |
+
+Signed-in users can browse `GET /api/v1/resource-profiles/` or look up one
+profile at `GET /api/v1/resource-profiles/small/` with `registry:read`.
+Cluster managers with `registry:write` can create a named custom profile by
+sending this JSON to `POST /api/v1/resource-profiles/`. Codes are immutable
+DNS labels. All three limits must be positive integers.
+
+```json
+{"code":"preview","max_pods":3,"cpu_millicores":750,"memory_mib":512}
+```
+
+- Assign at creation with `POST /api/v1/environments/payments/dev/placements/`
+  and `{"cluster":"minikube","profile":"preview"}`.
+- Change one placement with `PATCH /api/v1/environments/payments/dev/placements/minikube/`
+  and `{"profile":"medium"}`. This preserves its namespace and ownership.
+  Assignment requires an approved app and an enabled cluster.
+- Change **all placements sharing a profile** with
+  `PATCH /api/v1/resource-profiles/preview/` and e.g. `{"max_pods":5}`.
+  Create a separate profile to avoid changing other placements.
+
+The worker reads the current limits on each pass and repairs the managed
+ResourceQuota for eligible placements. Provisioning status reports the last
+observation. A profile edit can take until the next pass to appear in Kubernetes.
+
 ## Namespace provisioning
 
 Run `make migrate` before starting the worker. Install `kubectl` on the worker
 host and provide a trusted kubeconfig with contexts matching cluster codes.
-The worker needs Kubernetes API discovery and permission to get and create
-namespaces. Keep these credentials separate from the API server's readiness
-credentials. The worker never patches or deletes namespaces.
+The worker needs Kubernetes API discovery, OpenAPI access and the following
+permissions on each target. Keep its credentials separate from the API
+server's readiness credentials. The worker never patches or deletes namespaces.
+
+| API group | Resource | Verbs |
+|---|---|---|
+| Core | namespaces | get, create |
+| Core | resourcequotas, serviceaccounts | get, create, patch |
+| networking.k8s.io | networkpolicies | get, create, patch |
 
 From `apps/server`, run one of these commands in a separate process.
 
@@ -225,15 +268,44 @@ the last observation time. Check the timestamp when diagnosing a stopped worker.
 |---|---|
 | `pending` | No completed pass yet. |
 | `paused` | Cluster disabled or application outside approved status. |
-| `ready` | Kubernetes reports an active namespace with matching ownership labels. |
+| `ready` | The namespace is active and all three managed resources match. |
 | `conflict` | Reserved name or ownership differs. Investigate before making changes. |
 | `failed` | Kubernetes could not confirm readiness. Check context, access and namespace phase. |
 
 The worker persists a unique owner ID before creation and compares it along
 with placement, application, environment and managed-by labels on every pass.
 These labels help avoid accidental adoption. Restrict who may edit them.
-The worker retries failures and conflicts on later passes. It does not create
-workloads, quotas, service accounts or network policies.
+The worker retries failures and conflicts on later passes.
+
+### Managed namespace resources
+
+The next worker pass applies these defaults to **existing and new eligible
+placements**. Review existing workloads and ingress routes before upgrading.
+The worker takes quota limits from each placement’s resource profile.
+
+| Resource | Name | Behavior |
+|---|---|---|
+| NetworkPolicy | `sharded-ingress` | Selects all pods and allows ingress from pods in the same namespace. Leaves egress unchanged. |
+| ResourceQuota | `sharded-quota` | Caps non-terminal pods and aggregate CPU and memory limits using the placement profile. |
+| ServiceAccount | `sharded-workload` | Disables automatic API token mounting. Sharded adds no role bindings. |
+
+Workloads must select `serviceAccountName: sharded-workload` and specify CPU
+and memory limits for each container unless the cluster supplies defaults.
+The namespace's default service account remains unchanged. The worker does
+not deploy workloads.
+
+Network enforcement requires a network plugin that supports NetworkPolicy.
+Other policies can allow additional traffic. For example, a gateway in
+another namespace may need a separate allow policy. Ready status verifies
+the Kubernetes objects, not packet delivery.
+
+The worker creates missing resources and checks ownership before repairing
+each one. It owns the entire quota and network policy specs and only the
+token mounting setting on the service account. Repairs check the observed UID
+and resource version. A competing change fails the pass for that placement
+and triggers a fresh read on the next pass. Partial successes are retained.
+If a named object has different ownership labels, the worker reports a
+conflict and leaves that object alone.
 
 ## Conventions
 

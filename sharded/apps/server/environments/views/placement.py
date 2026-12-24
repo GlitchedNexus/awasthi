@@ -8,7 +8,11 @@ from rest_framework import mixins, viewsets
 from rest_framework.serializers import BaseSerializer
 
 from environments.models import Environment, Placement
-from environments.serializers import PlacementCreateSerializer, PlacementSerializer
+from environments.serializers import (
+    PlacementCreateSerializer,
+    PlacementSerializer,
+    PlacementUpdateSerializer,
+)
 from environments.services import accessible_applications
 from users.views import signed_in_user
 
@@ -20,11 +24,22 @@ from users.views import signed_in_user
     ]
 )
 @extend_schema_view(
-    create=extend_schema(request=PlacementCreateSerializer, responses={201: PlacementSerializer})
+    partial_update=extend_schema(
+        request=PlacementUpdateSerializer,
+        responses=PlacementSerializer,
+        parameters=[OpenApiParameter("cluster_code", str, OpenApiParameter.PATH)],
+    ),
+    create=extend_schema(request=PlacementCreateSerializer, responses={201: PlacementSerializer}),
 )
 class PlacementViewSet(
-    mixins.ListModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet[Placement]
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet[Placement],
 ):
+    lookup_field = "cluster__code"
+    lookup_url_kwarg = "cluster_code"
+    http_method_names = ["get", "post", "patch", "head", "options"]
     queryset = Placement.objects.all()
 
     @cached_property
@@ -45,4 +60,6 @@ class PlacementViewSet(
     def get_serializer_class(self) -> type[BaseSerializer[Placement]]:
         if self.action == "create":
             return PlacementCreateSerializer
+        if self.action == "partial_update":
+            return PlacementUpdateSerializer
         return PlacementSerializer

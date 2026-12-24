@@ -12,7 +12,7 @@ from tests.environments.factories import PlacementFactory
 from tests.provisioning.factories import NamespaceFactory
 
 pytestmark = pytest.mark.django_db
-ENSURE = "provisioning.services.namespace.ensure_namespace"
+ENSURE = "provisioning.services.namespace.ensure_baseline"
 
 
 @pytest.mark.parametrize(
@@ -50,6 +50,9 @@ def test_retry(django_assert_num_queries: DjangoAssertNumQueries) -> None:
         ensure.assert_called_with(
             context="east",
             name="pay-dev",
+            max_pods=10,
+            cpu_millicores=2000,
+            memory_mib=2048,
             labels={
                 "app.kubernetes.io/managed-by": "sharded",
                 "sharded.io/application": "pay",
@@ -96,3 +99,23 @@ def test_matching_timestamps_do_not_mix_placements() -> None:
     other.refresh_from_db()
     assert target.status == "ready"
     assert other.status == "conflict"
+
+
+def test_shared_profile_limits_are_read_on_every_pass() -> None:
+    from profiles.services import update_profile
+    from tests.profiles.factories import ResourceProfileFactory
+    from tests.users.factories import UserFactory
+
+    actor = UserFactory.create(is_superuser=True)
+    profile = ResourceProfileFactory.create()
+    first = PlacementFactory.create(profile=profile)
+    second = PlacementFactory.create(profile=profile, environment=first.environment)
+    with patch(ENSURE) as ensure:
+        reconcile_namespace(placement_id=first.pk)
+        update_profile(actor=actor, profile=profile, cpu_millicores=350)
+        reconcile_namespace(placement_id=first.pk)
+        reconcile_namespace(placement_id=second.pk)
+    assert [
+        (c.kwargs["max_pods"], c.kwargs["cpu_millicores"], c.kwargs["memory_mib"])
+        for c in ensure.call_args_list
+    ] == [(3, 750, 512), (3, 350, 512), (3, 350, 512)]

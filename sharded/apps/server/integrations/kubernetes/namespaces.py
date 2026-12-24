@@ -13,7 +13,7 @@ class OwnershipConflict(Exception):
     """The existing namespace cannot be identified as ours."""
 
 
-def _run(context: str, *args: str, payload: bytes = b"") -> bytes:
+def run_kubectl(context: str, *args: str, payload: bytes = b"") -> bytes:
     executable = shutil.which("kubectl")
     if executable is None:
         raise NamespaceUnavailable
@@ -32,14 +32,14 @@ def _run(context: str, *args: str, payload: bytes = b"") -> bytes:
 
 def ensure_namespace(*, context: str, name: str, labels: dict[str, str]) -> None:
     """Only create on a successful, empty lookup. Never apply over another owner."""
-    output = _run(context, "get", "namespace", name, "--ignore-not-found", "-o", "json")
+    output = run_kubectl(context, "get", "namespace", name, "--ignore-not-found", "-o", "json")
     if not output:
         manifest = {
             "apiVersion": "v1",
             "kind": "Namespace",
             "metadata": {"name": name, "labels": labels},
         }
-        output = _run(
+        output = run_kubectl(
             context,
             "create",
             "--raw=/api/v1/namespaces",

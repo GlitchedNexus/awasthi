@@ -7,6 +7,7 @@ from core.history import track_history
 from core.models import TimeStampedModel
 from core.validators import DNS_LABEL_MAX_LENGTH, DNS_LABEL_PATTERN, validate_dns_label
 from environments.models.environment import Environment
+from profiles.models import DEFAULT_PROFILE, ResourceProfile
 from registry.models import validate_code_not_reserved
 
 
@@ -18,6 +19,12 @@ class Placement(TimeStampedModel):
         Environment, on_delete=models.PROTECT, related_name="placements"
     )
     cluster = models.ForeignKey(Cluster, on_delete=models.PROTECT, related_name="placements")
+    profile = models.ForeignKey(
+        ResourceProfile,
+        on_delete=models.PROTECT,
+        default=DEFAULT_PROFILE,
+        related_name="placements",
+    )
     namespace = models.CharField(
         max_length=DNS_LABEL_MAX_LENGTH, validators=[validate_dns_label, validate_code_not_reserved]
     )

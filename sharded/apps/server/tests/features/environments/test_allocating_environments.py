@@ -164,6 +164,7 @@ def test_assign_multiple_clusters(operator: APIClient) -> None:
     assert west.json() == {
         "cluster": "west",
         "namespace": "pay-dev",
+        "profile": "small",
         "created_at": api_datetime(placement.created_at),
     }
     assert east.json()["namespace"] == "pay-dev"
@@ -244,3 +245,81 @@ def test_lists_load_related_objects_together(
     with django_assert_num_queries(5):
         response = auth_client.get(url)
     assert len(response.json()["results"]) == 2
+
+
+def test_choose_and_reassign(operator: APIClient) -> None:
+    # Given two placements for a single environment
+    env = EnvironmentFactory.create(application__code="pay")
+    PlacementFactory.create(environment=env, cluster__code="east")
+    ClusterFactory.create(code="west")
+    west = operator.post(TARGETS, {"cluster": "west", "profile": "micro"})
+    original = Placement.objects.get(cluster__code="west")
+    # When assigning another profile on west
+    response = operator.patch(
+        TARGETS + "west/", {"profile": "large", "namespace": "other", "cluster": "east"}
+    )
+    # Then only west changes and its namespace stays fixed
+    assert west.status_code == 201
+    assert west.json()["profile"] == "micro"
+    assert response.status_code == 200
+    assert response.json() == {**west.json(), "profile": "large"}
+    assert [p["profile"] for p in operator.get(TARGETS).json()["results"]] == ["small", "large"]
+    assert Placement.objects.get(pk=original.pk).updated_at > original.updated_at
+
+
+def test_invalid_profile(operator: APIClient) -> None:
+    # Given an existing placement
+    env = EnvironmentFactory.create(application__code="pay")
+    PlacementFactory.create(environment=env, cluster__code="east")
+    ClusterFactory.create(code="west")
+    # When assigning an unknown profile
+    create = operator.post(TARGETS, {"cluster": "west", "profile": "missing"})
+    change = operator.patch(TARGETS + "east/", {"profile": "missing"})
+    # Then no allocation changes
+    assert create.status_code == change.status_code == 404
+    assert create.json() == change.json() == {"profile": ["Unknown resource profile."]}
+    assert Placement.objects.get().profile_id == "small"
+    assert operator.patch(TARGETS + "west/", {"profile": "small"}).status_code == 404
+    missing = operator.patch(TARGETS + "east/", {})
+    assert missing.status_code == 400
+    assert missing.json() == {"profile": ["This field is required."]}
+
+
+def test_profile_change_permissions(
+    app: Application, api_client: APIClient, auth_client: APIClient, token_client: TokenClient
+) -> None:
+    # Given a team maintainer without cluster privileges
+    PlacementFactory.create(environment__application=app, cluster__code="east")
+    url = TARGETS + "east/"
+    # When changing a quota
+    response = auth_client.patch(url, {"profile": "large"})
+    # Then operator rights and write scope are required
+    assert response.status_code == 403
+    assert response.json() == {"detail": "Only cluster managers can access clusters."}
+    assert api_client.patch(url).status_code == 401
+    assert token_client("registry:read").patch(url).status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("enabled", "status", "message"),
+    [
+        (False, ApplicationStatus.APPROVED, {"cluster": ["This cluster is disabled."]}),
+        (True, ApplicationStatus.SUSPENDED, {"detail": "The application must be approved."}),
+    ],
+)
+def test_blocked_reassignment(
+    operator: APIClient, enabled: bool, status: ApplicationStatus, message: dict[str, object]
+) -> None:
+    # Given a blocked placement
+    PlacementFactory.create(
+        environment__application__code="pay",
+        environment__application__status=status,
+        cluster__code="east",
+        cluster__enabled=enabled,
+    )
+    # When changing its profile
+    response = operator.patch(TARGETS + "east/", {"profile": "large"})
+    # Then its previous profile is preserved
+    assert response.status_code == 409
+    assert response.json() == message
+    assert Placement.objects.get().profile_id == "small"

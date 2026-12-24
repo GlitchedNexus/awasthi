@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "registry",
     "approvals",
     "clusters",
+    "profiles",
     "environments",
     "provisioning",
     "agents",
