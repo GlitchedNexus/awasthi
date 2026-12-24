@@ -117,6 +117,8 @@ apps/server/
     templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
+  clusters/               # Kubernetes targets and readiness observations
+  integrations/kubernetes/ # Explicit-context kubectl adapter
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
     models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/teams/
   registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
@@ -134,6 +136,35 @@ apps/server/
 ```
 
 ---
+
+## Kubernetes clusters
+
+After `make migrate`, grant operators the Django permission
+`clusters.manage_clusters`. All cluster endpoints require it, alongside the
+usual `registry:read` or `registry:write` token scope.
+
+Each cluster code is an immutable DNS label and must match a trusted kubeconfig
+context on the server. Use a dedicated server kubeconfig with one context per
+target and access to GET /readyz. Keep credentials outside Sharded. Never
+repoint a registered context at another cluster.
+
+For Minikube, verify readiness from the server account with
+`kubectl --context=minikube get --raw=/readyz`. Register with
+`POST /api/v1/clusters/` using this JSON body.
+
+```json
+{"code":"minikube","name":"Local development","provider":"minikube","region":"local"}
+```
+
+- GET the collection or `/api/v1/clusters/minikube/` for the last observation.
+- PATCH the detail URL to change name, region or enabled. Registration defaults
+  to enabled. Disabled targets remain available for diagnostics.
+- POST `/api/v1/clusters/minikube/check/` to probe the API server on demand.
+  Health starts as `unknown`. A completed check returns HTTP 200 with
+  `checked_at` and either `ready` or `failed`. Missing kubectl, missing
+  contexts, denied access and timeouts also produce `failed`. Inspect the
+  context locally to diagnose failures. This check does not assess node
+  capacity or workload health.
 
 ## Conventions
 
