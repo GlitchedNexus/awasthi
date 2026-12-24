@@ -52,8 +52,8 @@ def test_database_triggers_match_the_code() -> None:
     }
 
     assert {name for name, status in statuses.items() if status != "INSTALLED"} == set()
-    # 12 tracked models x (3 tracking + 2 append-only) + 2 registry + 2 approvals + 1 cluster + 2 environment rules.
-    assert len(statuses) == 67
+    # 13 tracked models x (3 tracking + 2 append-only) + 2 registry + 2 approvals + 1 cluster + 2 environment + 1 provisioning rule.
+    assert len(statuses) == 73
 
 
 def _api_views(

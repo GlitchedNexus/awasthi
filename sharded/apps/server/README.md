@@ -117,6 +117,7 @@ apps/server/
     templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
+  provisioning/           # Namespace ownership, reconciliation and observations
   environments/           # Application environments and cluster placements
   clusters/               # Kubernetes targets and readiness observations
   integrations/kubernetes/ # Explicit-context kubectl adapter
@@ -192,6 +193,47 @@ applications that derive the same namespace cannot claim it on the same
 cluster. A duplicate assignment or name collision returns HTTP 409.
 The application code `kube` cannot host environments because every resulting
 namespace would have the reserved `kube-` prefix.
+
+## Namespace provisioning
+
+Run `make migrate` before starting the worker. Install `kubectl` on the worker
+host and provide a trusted kubeconfig with contexts matching cluster codes.
+The worker needs Kubernetes API discovery and permission to get and create
+namespaces. Keep these credentials separate from the API server's readiness
+credentials. The worker never patches or deletes namespaces.
+
+From `apps/server`, run one of these commands in a separate process.
+
+| Command | Behavior |
+|---|---|
+| `make provision` | Visit all placements once. Exit nonzero for conflicts or failures. |
+| `make provision-watch` | Run a pass, wait 30 seconds and repeat until stopped. |
+
+For example, a placement for `payments/dev` on `minikube` creates
+`payments-dev` on that context when the worker runs. Each pass checks the
+current application approval and cluster enablement before contacting the
+target. An in-flight Kubernetes request can finish after a status change.
+A missing namespace is recreated on a later pass, including after manual
+deletion. Restoring a namespace does not restore its contents.
+
+Use `GET /api/v1/provisioning/namespaces/` with `registry:read` to inspect
+placements visible to you under the same access rules as environments.
+Results include application, environment, cluster, namespace, status and
+the last observation time. Check the timestamp when diagnosing a stopped worker.
+
+| Status | Meaning |
+|---|---|
+| `pending` | No completed pass yet. |
+| `paused` | Cluster disabled or application outside approved status. |
+| `ready` | Kubernetes reports an active namespace with matching ownership labels. |
+| `conflict` | Reserved name or ownership differs. Investigate before making changes. |
+| `failed` | Kubernetes could not confirm readiness. Check context, access and namespace phase. |
+
+The worker persists a unique owner ID before creation and compares it along
+with placement, application, environment and managed-by labels on every pass.
+These labels help avoid accidental adoption. Restrict who may edit them.
+The worker retries failures and conflicts on later passes. It does not create
+workloads, quotas, service accounts or network policies.
 
 ## Conventions
 
