@@ -102,7 +102,6 @@ function Filtering() {
 const meta = {
   title: "Patterns/Search and filtering",
   component: Filtering,
-  tags: ["!autodocs"],
 } satisfies Meta<typeof Filtering>;
 export default meta;
 export const AssetLibrary: StoryObj<typeof meta> = {};

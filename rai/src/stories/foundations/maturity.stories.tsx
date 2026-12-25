@@ -60,7 +60,6 @@ function Maturity() {
 const meta = {
   title: "Foundations/Maturity",
   component: Maturity,
-  tags: ["!autodocs"],
 } satisfies Meta<typeof Maturity>;
 export default meta;
 export const Catalog: StoryObj<typeof meta> = {};

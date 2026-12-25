@@ -43,7 +43,6 @@ function Density() {
 const meta = {
   title: "Foundations/Density",
   component: Density,
-  tags: ["!autodocs"],
 } satisfies Meta<typeof Density>;
 export default meta;
 export const Comparison: StoryObj<typeof meta> = {};

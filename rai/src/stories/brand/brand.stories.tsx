@@ -169,7 +169,6 @@ const meta = {
   title: "Brand/Identity",
   component: Brand,
   parameters: { layout: "fullscreen" },
-  tags: ["!autodocs"],
 } satisfies Meta<typeof Brand>;
 export default meta;
 export const Overview: StoryObj<typeof meta> = {};

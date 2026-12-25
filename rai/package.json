@@ -98,7 +98,7 @@
     "test:package": "node --test test/package.test.mjs && tsc -p test/consumer/tsconfig.json && vp build test/consumer --config vite.config.ts",
     "verify": "pnpm check && pnpm check:colors && pnpm test && pnpm build && pnpm test:package && pnpm check:size && pnpm build:storybook",
     "storybook": "storybook dev -p 6006",
-    "build:storybook": "storybook build",
+    "build:storybook": "storybook build && node scripts/check-stories.mjs",
     "test:next": "pnpm build && node scripts/check-next.mjs",
     "test:browser": "playwright test",
     "update:snapshots": "playwright test --update-snapshots --grep @visual",

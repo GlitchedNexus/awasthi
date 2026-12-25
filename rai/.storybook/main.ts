@@ -25,6 +25,19 @@ const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   core: { disableTelemetry: true },
   stories: ["./start.stories.tsx", "../src/**/*.stories.tsx"],
+  // Standalone guides and full-page examples already serve as their own documentation.
+  experimental_indexers: (indexers = []) =>
+    indexers.map((indexer) => ({
+      ...indexer,
+      async createIndex(fileName, options) {
+        const entries = await indexer.createIndex(fileName, options);
+        if (!/[\\/]src[\\/](stories|templates)[\\/]/.test(fileName)) return entries;
+        return entries.map((entry) => ({
+          ...entry,
+          tags: [...(entry.tags ?? []), "!autodocs"],
+        }));
+      },
+    })),
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
   viteFinal(config, { configType }) {
     return mergeConfig(config, {

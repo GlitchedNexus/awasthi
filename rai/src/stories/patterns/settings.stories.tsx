@@ -105,7 +105,6 @@ function Settings() {
 const meta = {
   title: "Patterns/Settings",
   component: Settings,
-  tags: ["!autodocs"],
 } satisfies Meta<typeof Settings>;
 export default meta;
 export const Typography: StoryObj<typeof meta> = {};
