@@ -5,6 +5,23 @@ import { version } from "../package.json";
 
 const install = "npm install @glitchednexus/rai";
 const home = "./?path=/story/start-here--";
+const stylesheets = [
+  ["core.css", "Required tokens, typography, Text, Button, Checkbox, Input, Icon and Logo"],
+  ["forms.css", "Fields, pickers, calendars, filters, selection controls and Popover"],
+  ["layout.css", "Navigation, grids, cards, badges, avatars and loading states"],
+  ["overlays.css", "Dialogs, menus, sheets, alerts, tooltips and toasts"],
+  [
+    "charts.css",
+    "Charts, DataTable, Pagination, StatTile, Meter, Sparkline, SegmentedBar and Heatmap",
+  ],
+  ["advanced.css", "Timeline, DiffView, TreeList, TreeTable and GanttChart"],
+  ["fonts.css", "Optional self-hosted Geist and Geist Mono"],
+] as const;
+
+function styleImports(...groups: string[]) {
+  return ["core", ...groups].map((name) => `import "@glitchednexus/rai/${name}.css";`).join("\n");
+}
+
 const guides = [
   ["Installation", "Add Rai to a React 19 project", "installation"],
   ["Next.js", "Set up the App Router and client components", "next-js"],
@@ -136,17 +153,41 @@ export const Installation: Story = {
       />
       <h2>Choose a smaller stylesheet</h2>
       <p>
-        For a form in a navigation shell, replace the full styles import with these three groups.
-        Keep core first. Add overlays, charts and advanced in that order as needed. Import{" "}
-        <code>@glitchednexus/rai/fonts.css</code> separately for Geist and Geist Mono with modular
-        styles.
+        Replace the full stylesheet with <code>core.css</code> and the groups you need, in the order
+        shown below. Import each file once. Add <code>fonts.css</code> if you want Rai’s fonts.
       </p>
-      <CodeBlock
-        label="Modular styles"
-        code={["core", "forms", "layout"]
-          .map((name) => 'import "@glitchednexus/rai/' + name + '.css";')
-          .join("\n")}
-      />
+      <table aria-label="Modular stylesheets">
+        <thead>
+          <tr>
+            <th scope="col">Stylesheet</th>
+            <th scope="col">Includes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stylesheets.map(([file, contents]) => (
+            <tr key={file}>
+              <th scope="row">
+                <code>{file}</code>
+              </th>
+              <td>{contents}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <CodeBlock label="Form in a navigation shell" code={styleImports("forms", "layout")} />
+      <CodeBlock label="BarChart or LineChart" code={styleImports("charts")} />
+      <p>
+        Some components use styles from more than one group. <code>TreeTable</code> uses the table
+        styles in <code>charts.css</code>, and <code>GanttChart</code> uses both the table and chart
+        frame.
+      </p>
+      <CodeBlock label="TreeTable or GanttChart" code={styleImports("charts", "advanced")} />
+      <p>
+        For <code>UserMenu</code>, load <code>layout.css</code> for the avatar before{" "}
+        <code>overlays.css</code>. For <code>ConfirmDialog</code> with fields, load{" "}
+        <code>forms.css</code> before <code>overlays.css</code>.
+      </p>
+      <h2>Choose a theme</h2>
       <p>
         Set <code>data-rai-theme</code> on the document root to <code>light</code> or{" "}
         <code>dark</code>. Omit it to follow the system theme.

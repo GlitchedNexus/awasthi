@@ -123,16 +123,26 @@ For a smaller app, import core and the groups you use. Modular styles leave font
 
 Keep the groups in the order below and load core once. Combining the full stylesheet with individual groups duplicates rules.
 
-| Import                            | Includes                                                                                 |
-| --------------------------------- | ---------------------------------------------------------------------------------------- |
-| `@glitchednexus/rai/core.css`     | Required tokens, typography, Text, shared states, Button, Checkbox, Input, Icon and Logo |
-| `@glitchednexus/rai/forms.css`    | Fields, pickers, filters, calendars, Popover and selection controls                      |
-| `@glitchednexus/rai/layout.css`   | Navigation, cards, layout primitives, badges, avatars and loading states                 |
-| `@glitchednexus/rai/overlays.css` | Dialogs, menus, sheets, alerts, tooltips and toasts                                      |
-| `@glitchednexus/rai/charts.css`   | Charts, DataTable, Pagination, StatTile and Meter                                        |
-| `@glitchednexus/rai/advanced.css` | Timeline, DiffView, TreeList, TreeTable and GanttChart                                   |
+| Import                            | Includes                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| `@glitchednexus/rai/core.css`     | Required tokens, typography, Text, Button, Checkbox, Input, Icon and Logo           |
+| `@glitchednexus/rai/forms.css`    | Fields, pickers, calendars, filters, selection controls and Popover                 |
+| `@glitchednexus/rai/layout.css`   | Navigation, grids, cards, badges, avatars and loading states                        |
+| `@glitchednexus/rai/overlays.css` | Dialogs, menus, sheets, alerts, tooltips and toasts                                 |
+| `@glitchednexus/rai/charts.css`   | Charts, DataTable, Pagination, StatTile, Meter, Sparkline, SegmentedBar and Heatmap |
+| `@glitchednexus/rai/advanced.css` | Timeline, DiffView, TreeList, TreeTable and GanttChart                              |
+| `@glitchednexus/rai/fonts.css`    | Optional self-hosted Geist and Geist Mono                                           |
 
-Include groups for nested components too. UserMenu needs layout for Avatar, ConfirmDialog needs forms for its fields and GanttChart needs charts for its frame. The import lists in [src/styles](src/styles/) show the exact contents of each group.
+For a `BarChart` or `LineChart`, import these two stylesheets.
+
+```css
+@import "@glitchednexus/rai/core.css";
+@import "@glitchednexus/rai/charts.css";
+```
+
+For `TreeTable` or `GanttChart`, add `@glitchednexus/rai/advanced.css` after the two imports above. Both use the table styles in `charts.css`, and `GanttChart` also uses the chart frame.
+
+For `UserMenu`, load `layout.css` for the avatar before `overlays.css`. For `ConfirmDialog` with fields, load `forms.css` before `overlays.css`. The import lists in [src/styles](src/styles/) show the exact contents of each group.
 
 ## Use from an app
 
