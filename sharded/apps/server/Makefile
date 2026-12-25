@@ -55,7 +55,11 @@ coverage-diff:
 
 # Mutation testing: change the app code in small ways and check that a test
 # fails for every change. Reruns only what changed since the last run.
+# Mutmut overlays tests onto its cached copy, leaving renamed or deleted
+# tests behind. Refresh only that copy and keep the mutation results.
 mutate: db-up
+	test ! -L mutants
+	rm -rf -- mutants/tests
 	uv run mutmut run
 	uv run mutmut export-cicd-stats
 	uv run python -c 'import json, sys; s = json.load(open("mutants/mutmut-cicd-stats.json")); \
