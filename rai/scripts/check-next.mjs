@@ -38,6 +38,13 @@ try {
         if (msg.type() === "error") errors.push(msg.text());
       });
       await page.goto(url);
+      for (const family of ["Geist Variable", "Geist Mono Variable"]) {
+        const loaded = await page.evaluate(async (name) => {
+          const faces = await document.fonts.load(`400 16px "${name}"`, "Rai");
+          return faces.length > 0 && faces.every((face) => face.status === "loaded");
+        }, family);
+        assert.ok(loaded, family + " should load from the packed stylesheet");
+      }
       await expect(page.getByRole("img", { name: "Rai" })).toBeVisible();
       const button = page.getByRole("button", { name: "Continue" });
       await expect(page.getByText("Connected")).toHaveCSS("display", "inline-flex");

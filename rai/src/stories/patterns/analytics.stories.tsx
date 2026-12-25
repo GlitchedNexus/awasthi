@@ -8,8 +8,8 @@ import {
   Histogram,
   WaterfallChart,
   DonutChart,
-} from "./index";
-import { builds, queueChanges, requestsByRegion } from "./components/chart/story-data";
+} from "../../index";
+import { builds, queueChanges, requestsByRegion } from "../../components/chart/story-data";
 
 function Engineering() {
   return (

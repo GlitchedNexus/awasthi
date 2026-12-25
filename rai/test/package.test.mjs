@@ -92,6 +92,7 @@ import {
   StatTile,
   Meter,
   SegmentedBar,
+  Text,
   TreeList,
   TreeTable,
   GanttChart,
@@ -159,6 +160,7 @@ await test("the CSS export includes compiled component styles and central tokens
     "rai-file-upload",
     "rai-sheet",
     "rai-container",
+    "rai-text",
     "rai-sidebar",
     "rai-toolbar",
     "rai-split-pane",
@@ -398,6 +400,14 @@ await test("charts and figures render on the server at a fallback width", () => 
   assert.match(html, /Near limit/);
   assert.match(html, /12.9K/);
   assert.match(html, /aria-label="Storage by type"/);
+});
+
+await test("Text renders styled semantic markup on the server", () => {
+  const html = renderToString(
+    createElement(Text, { as: "h2", variant: "heading", weight: "regular" }, "Projects"),
+  );
+  assert.match(html, /<h2 class="rai-text" data-variant="heading"/);
+  assert.match(html, /font-weight:var\(--rai-weight-regular\)/);
 });
 
 await test("trees render their open rows on the server with one tab stop", () => {
@@ -799,5 +809,17 @@ test("modular CSS exports reconstruct the full cascade without duplicated tokens
         groups[index] + " ownership of " + selector,
       );
   });
-  assert.equal(modules.join("").replaceAll("}@layer rai{", ""), read("styles"));
+  const styles = read("styles-no-fonts");
+  assert.equal(modules.join("").replaceAll("}@layer rai{", ""), styles);
+  assert.doesNotMatch(styles, /@font-face|\.woff2/);
+  const fonts = read("fonts");
+  assert.equal(read("styles"), fonts + styles);
+  assert.match(fonts, /'Geist Variable'/);
+  assert.match(fonts, /'Geist Mono Variable'/);
+  const assets = Array.from(fonts.matchAll(/url\(([^)]+)\)/g), (match) => match[1]);
+  assert.ok(assets.length >= 2);
+  for (const asset of assets) {
+    const url = new URL(asset, import.meta.resolve("@glitchednexus/rai/fonts.css"));
+    assert.equal(readFileSync(url).toString("ascii", 0, 4), "wOF2");
+  }
 });

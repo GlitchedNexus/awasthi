@@ -38,7 +38,11 @@ export function ProfileForm() {
 
 ## Choosing CSS imports
 
-Use `@glitchednexus/rai/styles.css` for the complete library. For a smaller app, replace that single import with core and the groups you use. A form inside a navigation shell can start with these imports.
+Import `@glitchednexus/rai/styles.css` once in React’s `main.tsx` or the Next.js App Router’s `app/layout.tsx`. It includes every component and self-hosted Geist and Geist Mono. Remove any separate `fonts.css` import when using this bundle.
+
+If your app manages fonts, use `@glitchednexus/rai/styles-no-fonts.css` instead. Set `--rai-font-body` and `--rai-font-mono` on the document root in your app CSS. With `next/font`, apply both generated variable classes to `<html>` and reference their variables in these tokens.
+
+For a smaller app, import core and the groups you use. Modular styles leave font loading to you. Add `@glitchednexus/rai/fonts.css` to use Rai’s fonts. A form inside a navigation shell can start with these imports.
 
 ```css
 @import "@glitchednexus/rai/core.css";
@@ -48,22 +52,32 @@ Use `@glitchednexus/rai/styles.css` for the complete library. For a smaller app,
 
 Keep the groups in the order below and load core once. Combining the full stylesheet with individual groups duplicates rules.
 
-| Import                            | Includes                                                                           |
-| --------------------------------- | ---------------------------------------------------------------------------------- |
-| `@glitchednexus/rai/core.css`     | Required tokens, typography, shared states, Button, Checkbox, Input, Icon and Logo |
-| `@glitchednexus/rai/forms.css`    | Fields, pickers, filters, calendars, Popover and selection controls                |
-| `@glitchednexus/rai/layout.css`   | Navigation, cards, layout primitives, badges, avatars and loading states           |
-| `@glitchednexus/rai/overlays.css` | Dialogs, menus, sheets, alerts, tooltips and toasts                                |
-| `@glitchednexus/rai/charts.css`   | Charts, DataTable, Pagination, StatTile and Meter                                  |
-| `@glitchednexus/rai/advanced.css` | Timeline, DiffView, Tree and GanttChart                                            |
+| Import                            | Includes                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| `@glitchednexus/rai/core.css`     | Required tokens, typography, Text, Button, Checkbox, Input, Icon and Logo           |
+| `@glitchednexus/rai/forms.css`    | Fields, pickers, calendars, filters, selection controls and Popover                 |
+| `@glitchednexus/rai/layout.css`   | Navigation, grids, cards, badges, avatars and loading states                        |
+| `@glitchednexus/rai/overlays.css` | Dialogs, menus, sheets, alerts, tooltips and toasts                                 |
+| `@glitchednexus/rai/charts.css`   | Charts, DataTable, Pagination, StatTile, Meter, Sparkline, SegmentedBar and Heatmap |
+| `@glitchednexus/rai/advanced.css` | Timeline, DiffView, TreeList, TreeTable and GanttChart                              |
+| `@glitchednexus/rai/fonts.css`    | Optional self-hosted Geist and Geist Mono                                           |
 
-Include groups for nested components too. UserMenu needs layout for Avatar, ConfirmDialog needs forms for its fields and GanttChart needs charts for its frame.
+For a `BarChart` or `LineChart`, import these two stylesheets.
+
+```css
+@import "@glitchednexus/rai/core.css";
+@import "@glitchednexus/rai/charts.css";
+```
+
+For `TreeTable` or `GanttChart`, add `@glitchednexus/rai/advanced.css` after the two imports above. Both use the table styles in `charts.css`, and `GanttChart` also uses the chart frame.
+
+For `UserMenu`, load `layout.css` for the avatar before `overlays.css`. For `ConfirmDialog` with fields, load `forms.css` before `overlays.css`.
 
 ## Themes and fonts
 
 Set `data-rai-theme="light"` or `data-rai-theme="dark"` on `<html>` to theme the whole app, including menus and dialogs. Omit the attribute to follow the system preference. Use `data-rai-density="compact"` for smaller controls.
 
-Import `@glitchednexus/rai/fonts.css` to load Geist and Geist Mono. For standalone design tokens, use `@glitchednexus/rai/tokens.css` or `@glitchednexus/rai/tokens.json`.
+For standalone design tokens, use `@glitchednexus/rai/tokens.css` or `@glitchednexus/rai/tokens.json`.
 
 ## Optional Tailwind CSS v4 setup
 
@@ -72,7 +86,6 @@ If your project uses Tailwind, put these imports in the global stylesheet. Load 
 ```css
 @layer theme, base, rai, components, utilities;
 @import "tailwindcss";
-@import "@glitchednexus/rai/fonts.css";
 @import "@glitchednexus/rai/styles.css";
 @import "@glitchednexus/rai/tailwind.css";
 ```

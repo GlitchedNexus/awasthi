@@ -19,7 +19,7 @@ import {
   FieldLabel,
   DatePicker,
   FileUpload,
-} from "./index";
+} from "../../index";
 
 function Brand() {
   return (
@@ -49,10 +49,10 @@ function Brand() {
           </div>
           <Stack direction="row" gap={4} wrap>
             {[
-              ["Logo", new URL("./brand/rai.svg", import.meta.url).href],
-              ["Favicon", new URL("./brand/favicon.svg", import.meta.url).href],
-              ["App icon", new URL("./brand/app-icon.svg", import.meta.url).href],
-              ["Pattern tile", new URL("./brand/pattern.svg", import.meta.url).href],
+              ["Logo", new URL("../../brand/rai.svg", import.meta.url).href],
+              ["Favicon", new URL("../../brand/favicon.svg", import.meta.url).href],
+              ["App icon", new URL("../../brand/app-icon.svg", import.meta.url).href],
+              ["Pattern tile", new URL("../../brand/pattern.svg", import.meta.url).href],
             ].map(([name, href]) => (
               <a
                 key={name}
@@ -169,7 +169,6 @@ const meta = {
   title: "Brand/Identity",
   component: Brand,
   parameters: { layout: "fullscreen" },
-  tags: ["!autodocs"],
 } satisfies Meta<typeof Brand>;
 export default meta;
 export const Overview: StoryObj<typeof meta> = {};

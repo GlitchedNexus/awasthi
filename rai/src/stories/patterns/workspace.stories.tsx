@@ -9,7 +9,7 @@ import {
   Stack,
   Toolbar,
   ToolbarButton,
-} from "./index";
+} from "../../index";
 
 const assets = [
   {
@@ -98,7 +98,6 @@ function Workspace() {
 const meta = {
   title: "Patterns/Workspace",
   component: Workspace,
-  tags: ["!autodocs"],
 } satisfies Meta<typeof Workspace>;
 export default meta;
 export const Library: StoryObj<typeof meta> = {};

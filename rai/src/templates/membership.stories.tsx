@@ -4,7 +4,6 @@ import { Authentication, Membership } from "./membership";
 const meta = {
   title: "Templates/Membership",
   parameters: { layout: "fullscreen" },
-  tags: ["!autodocs"],
 } satisfies Meta;
 export default meta;
 export const SignIn: StoryObj = { render: () => <Authentication /> };

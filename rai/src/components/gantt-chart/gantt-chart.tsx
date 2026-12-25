@@ -10,8 +10,8 @@ import {
   textWidth,
   type ChartColor,
 } from "../chart/chart-core";
-import { flattenTree, indexTree, type TreeAccessors } from "../tree/tree-core";
-import { TreeTable, type TreeTableColumn } from "../tree/tree-table";
+import { flattenTree, indexTree, type TreeAccessors } from "../../internal/tree/tree-core";
+import { TreeTable, type TreeTableColumn } from "../tree-table/tree-table";
 
 export type GanttZoom = "day" | "week" | "month" | "quarter";
 

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { TreeTable, type TreeTableColumn } from "../../index";
-import { fileAccessors, files, moveNode, type FileNode } from "./story-data";
+import { fileAccessors, files, moveNode, type FileNode } from "../../internal/tree/story-data";
 
 const columns: TreeTableColumn<FileNode>[] = [
   { id: "name", header: "Name", cell: (node) => node.name },

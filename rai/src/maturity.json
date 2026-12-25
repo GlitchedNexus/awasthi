@@ -57,7 +57,8 @@
     "toggle-group",
     "toolbar",
     "tooltip",
-    "tree"
+    "tree-list",
+    "tree-table"
   ],
   "preview": [
     "accordion",
@@ -80,6 +81,7 @@
     "pin-input",
     "scatter-chart",
     "stepper",
+    "text",
     "user-menu",
     "waterfall-chart"
   ]

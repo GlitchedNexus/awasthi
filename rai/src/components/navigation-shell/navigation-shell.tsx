@@ -1,6 +1,6 @@
-import { Fragment, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ChevronDownIcon, ChevronRightIcon, MenuIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, MenuIcon, XIcon } from "lucide-react";
 import { Sidebar } from "../sidebar/sidebar";
 import { BaseLayout } from "../base-layout/base-layout";
 import { Icon } from "../icon/icon";
@@ -63,6 +63,12 @@ export function NavigationShell({
   }
   const sidebarId = useId();
   const toggle = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open || !nav.current) return;
+    const current = nav.current.querySelector<HTMLButtonElement>('button[aria-current="page"]');
+    (current ?? nav.current.querySelector("button"))?.focus();
+  }, [open]);
   const page = pages.find((item) => item.id === (pageId ?? selectedPage)) ?? pages[0];
   const tabs = page?.tabs ?? [];
   const selectedTab =
@@ -80,12 +86,23 @@ export function NavigationShell({
       setSelection(undefined);
       onPageChange?.(id);
     }
-    if (window.matchMedia?.("(max-width: 48rem)").matches) close();
   }
 
   return (
     <TabsRoot
       className="rai-shell"
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape" && !event.defaultPrevented) close();
+      }}
+      onClick={(event) => {
+        if (
+          open &&
+          event.target instanceof Element &&
+          event.target.closest(".rai-layout-header") &&
+          !toggle.current?.contains(event.target)
+        )
+          setOpen(false);
+      }}
       value={activeTab?.id ?? null}
       onValueChange={(value) => {
         if (page && typeof value === "string") {
@@ -93,13 +110,11 @@ export function NavigationShell({
           onTabChange?.(value);
         }
       }}
-      onKeyDown={(event) => {
-        if (open && event.key === "Escape" && !event.defaultPrevented) close();
-      }}
     >
       <BaseLayout
         sidebarId={sidebarId}
         sidebarOpen={open}
+        onSidebarDismiss={close}
         header={
           <>
             <div className="rai-shell-brand">
@@ -116,7 +131,7 @@ export function NavigationShell({
                 aria-controls={sidebarId}
                 onClick={() => setOpen(!open)}
               >
-                <Icon icon={MenuIcon} />
+                <Icon icon={open ? XIcon : MenuIcon} />
               </button>
               <div className="rai-shell-logo">{logo}</div>
             </div>
@@ -132,7 +147,7 @@ export function NavigationShell({
           </>
         }
         sidebar={
-          <Sidebar aria-label={labels?.main ?? "Main"} className="rai-shell-nav">
+          <Sidebar ref={nav} aria-label={labels?.main ?? "Main"} className="rai-shell-nav">
             {pages.map((item, index) => {
               const group = item.group;
               const hidden = group ? collapsed.includes(group) : false;

@@ -19,7 +19,7 @@ import {
   TabsList,
   TabsTab,
   TabsPanel,
-} from "./index";
+} from "../../index";
 
 const palette = [
   "berry",
@@ -132,7 +132,6 @@ const meta = {
   title: "Foundations/Design guide",
   component: DesignGuide,
   parameters: { layout: "fullscreen" },
-  tags: ["!autodocs"],
 } satisfies Meta<typeof DesignGuide>;
 export default meta;
 export const Overview: StoryObj<typeof meta> = {};

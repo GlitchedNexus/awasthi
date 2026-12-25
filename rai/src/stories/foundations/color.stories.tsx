@@ -163,7 +163,6 @@ const meta = {
   title: "Foundations/Color",
   component: Color,
   parameters: { layout: "fullscreen" },
-  tags: ["!autodocs"],
 } satisfies Meta<typeof Color>;
 
 export default meta;

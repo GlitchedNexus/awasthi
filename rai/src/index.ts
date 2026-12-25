@@ -140,9 +140,13 @@ export {
   type SegmentedBarPart,
 } from "./components/segmented-bar/segmented-bar";
 export { Heatmap, type HeatmapProps } from "./components/heatmap/heatmap";
-export { TreeList, type TreeListProps } from "./components/tree/tree-list";
-export { TreeTable, type TreeTableColumn, type TreeTableProps } from "./components/tree/tree-table";
-export type { TreeAccessors, TreeLabels, TreeMove, TreeOptions } from "./components/tree/tree-core";
+export { TreeList, type TreeListProps } from "./components/tree-list/tree-list";
+export {
+  TreeTable,
+  type TreeTableColumn,
+  type TreeTableProps,
+} from "./components/tree-table/tree-table";
+export type { TreeAccessors, TreeLabels, TreeMove, TreeOptions } from "./internal/tree/tree-core";
 export {
   GanttChart,
   type GanttChartProps,
@@ -166,6 +170,7 @@ export {
 } from "./components/sheet/sheet";
 export { FileUpload, type FileUploadProps } from "./components/file-upload/file-upload";
 export { Container, type ContainerProps } from "./components/container/container";
+export { Text, type TextProps } from "./components/text/text";
 export { Sidebar, type SidebarProps } from "./components/sidebar/sidebar";
 export {
   Toolbar,

@@ -57,6 +57,7 @@ import {
   Pagination,
   BarChart,
   StatTile,
+  Text,
   TreeList,
   type ButtonProps,
   type ChartSeries,
@@ -210,6 +211,9 @@ if (root) {
         category={(row) => row.week}
         series={series}
       />
+      <Text as="time" dateTime="2026-01-01" variant="code" tone="muted">
+        Jan 1
+      </Text>
       <TreeList
         aria-label="Sections"
         items={sections}

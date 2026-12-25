@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { withClassName } from "../../class-name";
-import { useTree, type TreeOptions } from "./tree-core";
-import { TreeRowLead, TreeStatus, rowClick } from "./tree-parts";
+import { useTree, type TreeOptions } from "../../internal/tree/tree-core";
+import { TreeRowLead, TreeStatus, rowClick } from "../../internal/tree/tree-parts";
 
 export type TreeListProps<Item> = TreeOptions<Item> & {
   /** Names the tree, such as "Files". */

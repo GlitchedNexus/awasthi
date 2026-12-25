@@ -1,5 +1,8 @@
 import type { Preview } from "@storybook/react-vite";
-import { useLayoutEffect } from "react";
+import { DocsContainer } from "@storybook/addon-docs/blocks";
+import { GLOBALS_UPDATED } from "storybook/internal/core-events";
+import { isDark, preference, raiTheme } from "./theme";
+import { useLayoutEffect, useSyncExternalStore, type ComponentProps } from "react";
 import type { ReactNode } from "react";
 import "./preview.css";
 
@@ -29,9 +32,29 @@ function Theme({
   return children;
 }
 
+function RaiDocs({ context, children }: ComponentProps<typeof DocsContainer>) {
+  const dark = useSyncExternalStore(
+    (refresh) => {
+      context.channel.on(GLOBALS_UPDATED, refresh);
+      preference.addEventListener("change", refresh);
+      return () => {
+        context.channel.off(GLOBALS_UPDATED, refresh);
+        preference.removeEventListener("change", refresh);
+      };
+    },
+    () => isDark(context.getStoryContext(context.storyById()).globals.theme),
+  );
+  return (
+    <DocsContainer context={context} theme={raiTheme(dark)}>
+      {children}
+    </DocsContainer>
+  );
+}
+
 const preview: Preview = {
   tags: ["autodocs"],
   parameters: {
+    docs: { container: RaiDocs },
     a11y: { test: "error" },
   },
   globalTypes: {
