@@ -10,7 +10,7 @@ from deployments.models import ConfigRevision, Deployment, DeploymentStatus
 from deployments.schemas import ApplicationConfig
 from environments.models import Placement
 from environments.services.environment import lock_approved_application
-from integrations.kubernetes.namespaces import NamespaceUnavailable, OwnershipConflict
+from integrations.kubernetes.client import NamespaceUnavailable, OwnershipConflict, cluster_client
 from integrations.kubernetes.rollouts import Report, observe_rollout
 from integrations.kubernetes.workloads import apply_workloads
 from provisioning.models import NamespaceStatus
@@ -80,22 +80,32 @@ def _apply(target: Deployment) -> tuple[DeploymentStatus, Report]:
         return DeploymentStatus.BLOCKED, _unknown("ApplicationNotApproved")
     try:
         config = _check_target(placement, target.revision)
-        state = reconcile_namespace(placement_id=placement.pk)
-        if state != NamespaceStatus.READY:
-            return (
-                DeploymentStatus(state)
-                if state in (NamespaceStatus.FAILED, NamespaceStatus.CONFLICT)
-                else DeploymentStatus.BLOCKED
-            ), _unknown(f"Namespace{state.capitalize()}")
-        # Namespace reconciliation can take several seconds. Recheck intent before writing.
-        if not Deployment.objects.filter(pk=target.pk, updated_at=target.updated_at).exists():
-            return DeploymentStatus.QUEUED, {}
-        apply_workloads(
-            context=placement.cluster.code,
-            namespace=placement.namespace,
-            owner=str(placement.provisioning.owner_id),
-            config=config,
-        )
+        with cluster_client(placement.cluster.code) as kube:
+            state = reconcile_namespace(placement_id=placement.pk, client=kube)
+            if state != NamespaceStatus.READY:
+                return (
+                    DeploymentStatus(state)
+                    if state in (NamespaceStatus.FAILED, NamespaceStatus.CONFLICT)
+                    else DeploymentStatus.BLOCKED
+                ), _unknown(f"Namespace{state.capitalize()}")
+            # Namespace reconciliation can take several seconds. Recheck intent before writing.
+            if not Deployment.objects.filter(pk=target.pk, updated_at=target.updated_at).exists():
+                return DeploymentStatus.QUEUED, {}
+            apply_workloads(
+                client=kube,
+                namespace=placement.namespace,
+                owner=str(placement.provisioning.owner_id),
+                config=config,
+            )
+            try:
+                report = observe_rollout(
+                    client=kube,
+                    namespace=placement.namespace,
+                    owner=str(placement.provisioning.owner_id),
+                    config=config,
+                )
+            except NamespaceUnavailable:
+                report = _unknown("ObservationUnavailable")
     except ConflictError as exc:
         return DeploymentStatus.BLOCKED, _unknown(exc.message)
     except ValidationError:
@@ -104,15 +114,6 @@ def _apply(target: Deployment) -> tuple[DeploymentStatus, Report]:
         return DeploymentStatus.CONFLICT, _unknown("OwnershipConflict")
     except NamespaceUnavailable:
         return DeploymentStatus.FAILED, _unknown("ApplyFailed")
-    try:
-        report = observe_rollout(
-            context=placement.cluster.code,
-            namespace=placement.namespace,
-            owner=str(placement.provisioning.owner_id),
-            config=config,
-        )
-    except NamespaceUnavailable:
-        report = _unknown("ObservationUnavailable")
     return DeploymentStatus.APPLIED, report
 
 

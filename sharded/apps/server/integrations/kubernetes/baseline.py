@@ -4,12 +4,12 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from integrations.kubernetes.namespaces import (
+from integrations.kubernetes.client import (
+    ClusterClient,
     NamespaceUnavailable,
     OwnershipConflict,
-    ensure_namespace,
-    run_kubectl,
 )
+from integrations.kubernetes.namespaces import ensure_namespace
 
 
 @dataclass(frozen=True)
@@ -79,10 +79,9 @@ def _owned(
 
 
 def _ensure_resource(
-    context: str, namespace: str, labels: dict[str, str], resource: Resource
+    client: ClusterClient, namespace: str, labels: dict[str, str], resource: Resource
 ) -> None:
-    target = [resource.kind, resource.name, "--namespace", namespace]
-    current = run_kubectl(context, "get", *target, "--ignore-not-found", "-o", "json")
+    current = client.read(resource.kind, resource.name, namespace=namespace)
     if not current:
         manifest = {
             "apiVersion": resource.api_version,
@@ -90,17 +89,7 @@ def _ensure_resource(
             "metadata": {"name": resource.name, "namespace": namespace, "labels": labels},
             resource.field: resource.value,
         }
-        output = run_kubectl(
-            context,
-            "create",
-            "--namespace",
-            namespace,
-            "-f",
-            "-",
-            "-o",
-            "json",
-            payload=json.dumps(manifest).encode(),
-        )
+        output = client.create(manifest, namespace=namespace)
     else:
         observed = _owned(current, resource, namespace, labels)
         if observed.get(resource.field) == resource.value:
@@ -117,9 +106,7 @@ def _ensure_resource(
             },
             {"op": "add", "path": f"/{resource.field}", "value": resource.value},
         ]
-        output = run_kubectl(
-            context, "patch", *target, "--type=json", "-p", json.dumps(patch), "-o", "json"
-        )
+        output = client.patch(resource.kind, resource.name, namespace, patch)
     confirmed = _owned(output, resource, namespace, labels)
     if confirmed.get(resource.field) != resource.value:
         raise NamespaceUnavailable
@@ -127,7 +114,7 @@ def _ensure_resource(
 
 def ensure_baseline(
     *,
-    context: str,
+    client: ClusterClient,
     name: str,
     labels: dict[str, str],
     max_pods: int,
@@ -135,9 +122,9 @@ def ensure_baseline(
     memory_mib: int,
 ) -> None:
     """Only touch namespaced resources after confirming the namespace owner."""
-    ensure_namespace(context=context, name=name, labels=labels)
+    ensure_namespace(client=client, name=name, labels=labels)
     try:
         for resource in _baseline(max_pods, cpu_millicores, memory_mib):
-            _ensure_resource(context, name, labels, resource)
+            _ensure_resource(client, name, labels, resource)
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise NamespaceUnavailable from exc

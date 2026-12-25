@@ -1,18 +1,23 @@
 from collections import Counter
+from contextlib import nullcontext
 
 from django.utils import timezone
 
 from environments.models import Placement
 from integrations.kubernetes.baseline import ensure_baseline
-from integrations.kubernetes.namespaces import (
+from integrations.kubernetes.client import (
+    ClusterClient,
     NamespaceUnavailable,
     OwnershipConflict,
+    cluster_client,
 )
 from provisioning.models import Namespace, NamespaceStatus
 from registry.models import ApplicationStatus
 
 
-def reconcile_namespace(*, placement_id: int) -> NamespaceStatus:
+def reconcile_namespace(
+    *, placement_id: int, client: ClusterClient | None = None
+) -> NamespaceStatus:
     # Fetch fresh eligibility for each target. Persist the marker before any
     # external call so a retry can recognize a create whose response was lost.
     placement = Placement.objects.select_related(
@@ -27,20 +32,26 @@ def reconcile_namespace(*, placement_id: int) -> NamespaceStatus:
         status = NamespaceStatus.CONFLICT
     else:
         try:
-            ensure_baseline(
-                context=placement.cluster.code,
-                name=placement.namespace,
-                max_pods=placement.profile.max_pods,
-                cpu_millicores=placement.profile.cpu_millicores,
-                memory_mib=placement.profile.memory_mib,
-                labels={
-                    "app.kubernetes.io/managed-by": "sharded",
-                    "sharded.io/application": application.code,
-                    "sharded.io/environment": environment.code,
-                    "sharded.io/placement-id": str(placement.pk),
-                    "sharded.io/owner-id": str(record.owner_id),
-                },
+            scope = (
+                cluster_client(placement.cluster.code) if client is None else nullcontext(client)
             )
+            with scope as kube:
+                if kube.context != placement.cluster.code:
+                    raise OwnershipConflict
+                ensure_baseline(
+                    client=kube,
+                    name=placement.namespace,
+                    max_pods=placement.profile.max_pods,
+                    cpu_millicores=placement.profile.cpu_millicores,
+                    memory_mib=placement.profile.memory_mib,
+                    labels={
+                        "app.kubernetes.io/managed-by": "sharded",
+                        "sharded.io/application": application.code,
+                        "sharded.io/environment": environment.code,
+                        "sharded.io/placement-id": str(placement.pk),
+                        "sharded.io/owner-id": str(record.owner_id),
+                    },
+                )
         except OwnershipConflict:
             status = NamespaceStatus.CONFLICT
         except NamespaceUnavailable:

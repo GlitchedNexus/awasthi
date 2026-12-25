@@ -1,11 +1,10 @@
 """Render one application revision and reconcile only its owned objects."""
 
-import json
 from typing import Any
 
 from deployments.schemas import ApplicationConfig
 from integrations.kubernetes.baseline import _quantity
-from integrations.kubernetes.namespaces import NamespaceUnavailable, OwnershipConflict, run_kubectl
+from integrations.kubernetes.client import ClusterClient, NamespaceUnavailable, OwnershipConflict
 
 type Object = dict[str, Any]
 type Key = tuple[str, str]
@@ -97,7 +96,7 @@ def matches_manifest(current: Any, desired: Any) -> bool:
     return bool(current == desired)
 
 
-def _patch(context: str, namespace: str, obj: Object, changes: Object) -> None:
+def _patch(client: ClusterClient, namespace: str, obj: Object, changes: Object) -> None:
     spec = obj["spec"]
     if all(
         matches_manifest(spec if path == "/spec" else spec.get(path.removeprefix("/spec/")), value)
@@ -110,30 +109,17 @@ def _patch(context: str, namespace: str, obj: Object, changes: Object) -> None:
         {"op": "test", "path": "/metadata/resourceVersion", "value": metadata["resourceVersion"]},
         *[{"op": "add", "path": path, "value": value} for path, value in changes.items()],
     ]
-    run_kubectl(
-        context,
-        "patch",
-        obj["kind"],
-        metadata["name"],
-        "--namespace",
-        namespace,
-        "--type=json",
-        "--patch-file=/dev/stdin",
-        "-o",
-        "name",
-        payload=json.dumps(operations).encode(),
-    )
+    client.patch(obj["kind"], metadata["name"], namespace, operations)
 
 
-def apply_workloads(*, context: str, namespace: str, owner: str, config: ApplicationConfig) -> None:
+def apply_workloads(
+    *, client: ClusterClient, namespace: str, owner: str, config: ApplicationConfig
+) -> None:
     """Preflight ownership, retire removed workloads, then converge on desired resources."""
     desired = manifests(config, namespace, owner)
-    raw = run_kubectl(
-        context, "get", "deployments.apps,services", "--namespace", namespace, "-o", "json"
-    )
     try:
         owned = {}
-        for obj in json.loads(raw)["items"]:
+        for obj in client.items(namespace, ("Deployment", "Service")):
             meta = obj["metadata"]
             name = meta["name"]
             key = (obj["kind"], name)
@@ -155,10 +141,10 @@ def apply_workloads(*, context: str, namespace: str, owner: str, config: Applica
         # select no managed pods, even when a web workload becomes a worker.
         for key in owned.keys() - desired.keys():
             if key[0] == "Deployment":
-                _patch(context, namespace, owned[key], {"/spec/replicas": 0})
+                _patch(client, namespace, owned[key], {"/spec/replicas": 0})
             else:
                 _patch(
-                    context,
+                    client,
                     namespace,
                     owned[key],
                     {"/spec/selector": {"sharded.io/retired": owner}},
@@ -166,23 +152,13 @@ def apply_workloads(*, context: str, namespace: str, owner: str, config: Applica
 
         for key, manifest in desired.items():
             if key not in owned:
-                run_kubectl(
-                    context,
-                    "create",
-                    "--namespace",
-                    namespace,
-                    "-f",
-                    "-",
-                    "-o",
-                    "name",
-                    payload=json.dumps(manifest).encode(),
-                )
+                client.create(manifest, namespace=namespace)
             elif key[0] == "Deployment":
-                _patch(context, namespace, owned[key], {"/spec": manifest["spec"]})
+                _patch(client, namespace, owned[key], {"/spec": manifest["spec"]})
             else:
                 # Preserve the server-assigned cluster IP and IP family.
                 _patch(
-                    context,
+                    client,
                     namespace,
                     owned[key],
                     {f"/spec/{k}": v for k, v in manifest["spec"].items()},

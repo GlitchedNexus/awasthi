@@ -122,7 +122,7 @@ apps/server/
   profiles/               # Shared resource quotas for placements
   environments/           # Application environments and cluster placements
   clusters/               # Kubernetes targets and readiness observations
-  integrations/kubernetes/ # Explicit-context kubectl adapter
+  integrations/kubernetes/ # Kubernetes Python SDK with per-context clients
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
     models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/teams/
   registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
@@ -152,8 +152,16 @@ context on the server. Use a dedicated server kubeconfig with one context per
 target and access to GET /readyz. Keep credentials outside Sharded. Never
 repoint a registered context at another cluster.
 
-For Minikube, verify readiness from the server account with
-`kubectl --context=minikube get --raw=/readyz`. Register with
+Sharded uses the Kubernetes Python SDK. Set `KUBECONFIG` before starting
+the server or worker, or use the service account's `~/.kube/config`. Each
+readiness probe opens a client for the requested context. Each deployment
+pass reuses one client for the placement's namespace, workloads and health
+checks, then closes the connection pool. The adapter never switches the
+process default or writes back to the kubeconfig. It requires no `kubectl`
+binary. Credentials and any authentication helpers must be available to the
+process using that context.
+
+For Minikube, register with
 `POST /api/v1/clusters/` using this JSON body.
 
 ```json
@@ -165,7 +173,7 @@ For Minikube, verify readiness from the server account with
   to enabled. Disabled targets remain available for diagnostics.
 - POST `/api/v1/clusters/minikube/check/` to probe the API server on demand.
   Health starts as `unknown`. A completed check returns HTTP 200 with
-  `checked_at` and either `ready` or `failed`. Missing kubectl, missing
+  `checked_at` and either `ready` or `failed`. Missing kubeconfig files, unknown
   contexts, denied access and timeouts also produce `failed`. Inspect the
   context locally to diagnose failures. This check does not assess node
   capacity or workload health.
@@ -390,9 +398,8 @@ excluded from health reports.
 
 ## Namespace provisioning
 
-Run `make migrate` before starting the worker. Install `kubectl` on the worker
-host and provide a trusted kubeconfig with contexts matching cluster codes.
-The worker needs Kubernetes API discovery, OpenAPI access and the following
+Run `make migrate` before starting the worker. Provide a trusted kubeconfig
+with contexts matching cluster codes. The worker needs the following
 permissions on each target. Keep its credentials separate from the API
 server's readiness credentials. The worker never patches or deletes namespaces.
 
