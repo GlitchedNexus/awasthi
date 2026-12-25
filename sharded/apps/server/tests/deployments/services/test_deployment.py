@@ -12,7 +12,7 @@ from deployments.models import Deployment, DeploymentStatus
 from deployments.schemas import ApplicationConfig
 from deployments.services import reconcile_deployments
 from deployments.services.deployment import _check_target
-from integrations.kubernetes.namespaces import NamespaceUnavailable, OwnershipConflict
+from integrations.kubernetes.client import ClusterClient, NamespaceUnavailable, OwnershipConflict
 from provisioning.models import NamespaceStatus
 from registry.models import ApplicationStatus
 from tests.deployments.factories import ConfigRevisionFactory, DeploymentFactory, config
@@ -24,7 +24,10 @@ MODULE = "deployments.services.deployment."
 
 @pytest.fixture(autouse=True)
 def observe() -> Iterator[Mock]:
-    with patch(MODULE + "observe_rollout", return_value={"state": "ready"}) as mock:
+    with (
+        patch("integrations.kubernetes.client.config.new_client_from_config"),
+        patch(MODULE + "observe_rollout", return_value={"state": "ready"}) as mock,
+    ):
         yield mock
 
 
@@ -89,7 +92,9 @@ def test_namespace(state: NamespaceStatus, result: str) -> None:
         patch(MODULE + "apply_workloads") as apply,
     ):
         assert reconcile_deployments() == {result: 1}
-    ensure.assert_called_once_with(placement_id=target.placement.pk)
+    kube = ensure.call_args.kwargs["client"]
+    assert kube.context == target.placement.cluster.code
+    ensure.assert_called_once_with(placement_id=target.placement.pk, client=kube)
     apply.assert_not_called()
     target.refresh_from_db()
     assert target.status == result
@@ -99,7 +104,7 @@ def test_namespace(state: NamespaceStatus, result: str) -> None:
 def test_replaced_request() -> None:
     target = DeploymentFactory.create()
 
-    def supersede(*, placement_id: int) -> NamespaceStatus:
+    def supersede(*, placement_id: int, client: ClusterClient) -> NamespaceStatus:
         Deployment.objects.filter(placement_id=placement_id).update(updated_at=timezone.now())
         return NamespaceStatus.READY
 
@@ -121,7 +126,7 @@ def test_independent_results(observe: Mock) -> None:
     NamespaceFactory.create(placement=second.placement)
     record = NamespaceFactory.create(placement=third.placement)
     with (
-        patch(MODULE + "reconcile_namespace", return_value=NamespaceStatus.READY),
+        patch(MODULE + "reconcile_namespace", return_value=NamespaceStatus.READY) as ensure,
         patch(
             MODULE + "apply_workloads", side_effect=[OwnershipConflict, NamespaceUnavailable, None]
         ) as apply,
@@ -137,9 +142,12 @@ def test_independent_results(observe: Mock) -> None:
         {"state": "unknown", "reason": "ApplyFailed"},
         {"state": "ready"},
     ]
+    assert ensure.call_args.kwargs["client"] is apply.call_args.kwargs["client"]
     observe.assert_called_once_with(**apply.call_args.kwargs)
+    kube = apply.call_args.kwargs["client"]
+    assert kube.context == third.placement.cluster.code
     apply.assert_called_with(
-        context=third.placement.cluster.code,
+        client=kube,
         namespace=third.placement.namespace,
         owner=str(record.owner_id),
         config=ApplicationConfig.model_validate(config()),
@@ -190,7 +198,7 @@ def test_superseded_request_with_another_matching_timestamp() -> None:
     second = DeploymentFactory.create()
     Deployment.objects.filter(pk=second.pk).update(updated_at=first.updated_at)
 
-    def supersede(*, placement_id: int) -> NamespaceStatus:
+    def supersede(*, placement_id: int, client: ClusterClient) -> NamespaceStatus:
         Deployment.objects.filter(placement_id=placement_id).update(
             updated_at=timezone.now(), status=DeploymentStatus.APPLIED
         )

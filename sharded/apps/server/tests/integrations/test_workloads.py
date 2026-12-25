@@ -1,17 +1,15 @@
-import json
 from copy import deepcopy
 from typing import Any
-from unittest.mock import call, patch
+from unittest.mock import Mock, call
 
 import pytest
 
 from deployments.schemas import ApplicationConfig
-from integrations.kubernetes.namespaces import NamespaceUnavailable, OwnershipConflict
+from integrations.kubernetes.client import ClusterClient, NamespaceUnavailable, OwnershipConflict
 from integrations.kubernetes.workloads import apply_workloads, manifests
 from tests.deployments.factories import config
 
-RUN = "integrations.kubernetes.workloads.run_kubectl"
-GET = call("east", "get", "deployments.apps,services", "--namespace", "pay-dev", "-o", "json")
+GET = call.items("pay-dev", ("Deployment", "Service"))
 SELECTOR = {"sharded.io/owner-id": "owner", "sharded.io/workload": "api"}
 LABELS = {**SELECTOR, "app.kubernetes.io/managed-by": "sharded"}
 META = {"name": "api", "namespace": "pay-dev", "labels": LABELS}
@@ -85,26 +83,18 @@ def web() -> ApplicationConfig:
     return ApplicationConfig.model_validate(data)
 
 
-def apply(spec: ApplicationConfig) -> None:
-    apply_workloads(context="east", namespace="pay-dev", owner="owner", config=spec)
+def apply(spec: ApplicationConfig, run: Mock) -> None:
+    apply_workloads(client=run, namespace="pay-dev", owner="owner", config=spec)
 
 
-def output(*items: object) -> bytes:
-    return json.dumps({"items": items}).encode()
+def output(*items: object) -> Mock:
+    kube = Mock(spec=ClusterClient)
+    kube.items.return_value = list(items)
+    return kube
 
 
 def create(obj: object) -> Any:
-    return call(
-        "east",
-        "create",
-        "--namespace",
-        "pay-dev",
-        "-f",
-        "-",
-        "-o",
-        "name",
-        payload=json.dumps(obj).encode(),
-    )
+    return call.create(obj, namespace="pay-dev")
 
 
 def repair(kind: str, changes: dict[str, Any]) -> Any:
@@ -113,19 +103,7 @@ def repair(kind: str, changes: dict[str, Any]) -> Any:
         {"op": "test", "path": "/metadata/resourceVersion", "value": "42"},
         *[{"op": "add", "path": p, "value": v} for p, v in changes.items()],
     ]
-    return call(
-        "east",
-        "patch",
-        kind,
-        "api",
-        "--namespace",
-        "pay-dev",
-        "--type=json",
-        "--patch-file=/dev/stdin",
-        "-o",
-        "name",
-        payload=json.dumps(ops).encode(),
-    )
+    return call.patch(kind, "api", "pay-dev", ops)
 
 
 def test_render_and_create() -> None:
@@ -133,9 +111,9 @@ def test_render_and_create() -> None:
         ("Deployment", "api"): DEPLOYMENT,
         ("Service", "api"): SERVICE,
     }
-    with patch(RUN, return_value=output()) as run:
-        apply(web())
-    assert run.call_args_list == [GET, create(DEPLOYMENT), create(SERVICE)]
+    run = output()
+    apply(web(), run)
+    assert run.mock_calls == [GET, create(DEPLOYMENT), create(SERVICE)]
 
 
 @pytest.mark.parametrize(
@@ -161,9 +139,9 @@ def test_idempotent() -> None:
     deployment = deepcopy(DEPLOYMENT)
     deployment["spec"]["template"]["spec"]["containers"][0]["ports"][0]["protocol"] = "TCP"
     unrelated = {"kind": "Service", "metadata": {"name": "foreign", "namespace": "pay-dev"}}
-    with patch(RUN, return_value=output(service, deployment, unrelated)) as run:
-        apply(web())
-    assert run.call_args_list == [GET]
+    run = output(service, deployment, unrelated)
+    apply(web(), run)
+    assert run.mock_calls == [GET]
 
 
 def test_guarded_patch() -> None:
@@ -173,9 +151,9 @@ def test_guarded_patch() -> None:
         "spec": {**DEPLOYMENT["spec"], "replicas": 1},
     }
     service = {**SERVICE, "metadata": {**META, **VERSION}, "spec": {**SERVICE["spec"], "ports": []}}
-    with patch(RUN, return_value=output(deployment, service)) as run:
-        apply(web())
-    assert run.call_args_list == [
+    run = output(deployment, service)
+    apply(web(), run)
+    assert run.mock_calls == [
         GET,
         repair("Deployment", {"/spec": DEPLOYMENT["spec"]}),
         repair(
@@ -192,13 +170,11 @@ def test_guarded_patch() -> None:
 def test_retire() -> None:
     deployment = {**DEPLOYMENT, "metadata": {**META, **VERSION}}
     service = {**SERVICE, "metadata": {**META, **VERSION}}
-    with patch(RUN, return_value=output(deployment, service)) as run:
-        apply(ApplicationConfig.model_validate(config()))
-    assert run.call_count == 4
-    assert repair("Deployment", {"/spec/replicas": 0}) in run.call_args_list
-    assert (
-        repair("Service", {"/spec/selector": {"sharded.io/retired": "owner"}}) in run.call_args_list
-    )
+    run = output(deployment, service)
+    apply(ApplicationConfig.model_validate(config()), run)
+    assert len(run.mock_calls) == 4
+    assert repair("Deployment", {"/spec/replicas": 0}) in run.mock_calls
+    assert repair("Service", {"/spec/selector": {"sharded.io/retired": "owner"}}) in run.mock_calls
 
 
 @pytest.mark.parametrize(
@@ -211,22 +187,20 @@ def test_retire() -> None:
     ],
 )
 def test_foreign(metadata: dict[str, Any]) -> None:
-    with (
-        patch(RUN, return_value=output({**SERVICE, "metadata": metadata})) as run,
-        pytest.raises(OwnershipConflict),
-    ):
-        apply(web())
-    assert run.call_args_list == [GET]
+    run = output({**SERVICE, "metadata": metadata})
+    with pytest.raises(OwnershipConflict):
+        apply(web(), run)
+    assert run.mock_calls == [GET]
 
 
 @pytest.mark.parametrize(
-    "raw",
-    [b"bad", b"{}", b"null", output({**SERVICE, "metadata": {**META, "deletionTimestamp": "now"}})],
+    "obj", [{}, {"metadata": None}, {**SERVICE, "metadata": {**META, "deletionTimestamp": "now"}}]
 )
-def test_unavailable(raw: bytes) -> None:
-    with patch(RUN, return_value=raw) as run, pytest.raises(NamespaceUnavailable):
-        apply(web())
-    assert run.call_args_list == [GET]
+def test_unavailable(obj: dict[str, Any]) -> None:
+    run = output(obj)
+    with pytest.raises(NamespaceUnavailable):
+        apply(web(), run)
+    assert run.mock_calls == [GET]
 
 
 def test_omitted_empty_lists() -> None:
@@ -234,9 +208,9 @@ def test_omitted_empty_lists() -> None:
     obj = manifests(spec, "pay-dev", "owner")["Deployment", "jobs"]
     container = obj["spec"]["template"]["spec"]["containers"][0]
     del container["command"], container["ports"], container["env"]
-    with patch(RUN, return_value=output(obj)) as run:
-        apply(spec)
-    assert run.call_args_list == [GET]
+    run = output(obj)
+    apply(spec, run)
+    assert run.mock_calls == [GET]
 
 
 def test_repair_missing_template_after_unrelated_item() -> None:
@@ -246,6 +220,6 @@ def test_repair_missing_template_after_unrelated_item() -> None:
         "metadata": {**META, **VERSION},
         "spec": {**DEPLOYMENT["spec"], "template": None},
     }
-    with patch(RUN, return_value=output(other, broken, SERVICE)) as run:
-        apply(web())
-    assert run.call_args_list == [GET, repair("Deployment", {"/spec": DEPLOYMENT["spec"]})]
+    run = output(other, broken, SERVICE)
+    apply(web(), run)
+    assert run.mock_calls == [GET, repair("Deployment", {"/spec": DEPLOYMENT["spec"]})]

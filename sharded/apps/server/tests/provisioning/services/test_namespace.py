@@ -1,10 +1,11 @@
-from unittest.mock import patch
+from collections.abc import Iterator
+from unittest.mock import Mock, patch
 
 import pytest
 from django.utils import timezone
 from pytest_django import DjangoAssertNumQueries
 
-from integrations.kubernetes.namespaces import NamespaceUnavailable, OwnershipConflict
+from integrations.kubernetes.client import NamespaceUnavailable, OwnershipConflict, cluster_client
 from provisioning.models import Namespace, NamespaceStatus
 from provisioning.services import reconcile_namespace, reconcile_namespaces
 from registry.models import ApplicationStatus
@@ -13,6 +14,12 @@ from tests.provisioning.factories import NamespaceFactory
 
 pytestmark = pytest.mark.django_db
 ENSURE = "provisioning.services.namespace.ensure_baseline"
+
+
+@pytest.fixture(autouse=True)
+def sdk() -> Iterator[Mock]:
+    with patch("integrations.kubernetes.client.config.new_client_from_config") as factory:
+        yield factory
 
 
 @pytest.mark.parametrize(
@@ -46,9 +53,9 @@ def test_retry(django_assert_num_queries: DjangoAssertNumQueries) -> None:
         previous = record.updated_at
         with django_assert_num_queries(3):
             assert reconcile_namespace(placement_id=placement.pk) == NamespaceStatus.READY
-        assert ensure.call_args_list[0] == ensure.call_args_list[1]
+        assert [c.kwargs["client"].context for c in ensure.call_args_list] == ["east", "east"]
         ensure.assert_called_with(
-            context="east",
+            client=ensure.call_args.kwargs["client"],
             name="pay-dev",
             max_pods=10,
             cpu_millicores=2000,
@@ -119,3 +126,20 @@ def test_shared_profile_limits_are_read_on_every_pass() -> None:
         (c.kwargs["max_pods"], c.kwargs["cpu_millicores"], c.kwargs["memory_mib"])
         for c in ensure.call_args_list
     ] == [(3, 750, 512), (3, 350, 512), (3, 350, 512)]
+
+
+def test_wrong_context() -> None:
+    placement = PlacementFactory.create(cluster__code="east")
+    with cluster_client("west") as kube, patch(ENSURE) as ensure:
+        assert (
+            reconcile_namespace(placement_id=placement.pk, client=kube) == NamespaceStatus.CONFLICT
+        )
+    ensure.assert_not_called()
+
+
+def test_reuse_supplied_client(sdk: Mock) -> None:
+    placement = PlacementFactory.create(cluster__code="east")
+    with cluster_client("east") as kube, patch(ENSURE) as ensure:
+        assert reconcile_namespace(placement_id=placement.pk, client=kube) == NamespaceStatus.READY
+    assert ensure.call_args.kwargs["client"] is kube
+    assert sdk.call_count == 1

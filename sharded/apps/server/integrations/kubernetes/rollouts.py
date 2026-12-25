@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ValidationError
 
 from deployments.schemas import ApplicationConfig
-from integrations.kubernetes.namespaces import NamespaceUnavailable, run_kubectl
+from integrations.kubernetes.client import ClusterClient, NamespaceUnavailable
 from integrations.kubernetes.workloads import manifests, matches_manifest
 
 type Report = dict[str, Any]
@@ -133,21 +133,13 @@ def _workload(desired: Report, deployment: _Resource | None, pods: list[Report])
 
 
 def observe_rollout(
-    *, context: str, namespace: str, owner: str, config: ApplicationConfig
+    *, client: ClusterClient, namespace: str, owner: str, config: ApplicationConfig
 ) -> Report:
-    raw = run_kubectl(
-        context,
-        "get",
-        "deployments.apps,pods",
-        "--namespace",
-        namespace,
-        "-l",
-        f"sharded.io/owner-id={owner}",
-        "-o",
-        "json",
+    items = client.items(
+        namespace, ("Deployment", "Pod"), label_selector=f"sharded.io/owner-id={owner}"
     )
     try:
-        snapshot = _Snapshot.model_validate_json(raw)
+        snapshot = _Snapshot.model_validate({"items": items})
     except ValidationError as exc:
         raise NamespaceUnavailable from exc
 

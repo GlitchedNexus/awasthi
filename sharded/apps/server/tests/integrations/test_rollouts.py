@@ -1,17 +1,15 @@
-import json
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock
 
 import pytest
 
 from deployments.schemas import ApplicationConfig
-from integrations.kubernetes.namespaces import NamespaceUnavailable
+from integrations.kubernetes.client import ClusterClient, NamespaceUnavailable
 from integrations.kubernetes.rollouts import observe_rollout
 from integrations.kubernetes.workloads import manifests
 from tests.deployments.factories import config
 
 type Object = dict[str, Any]
-RUN = "integrations.kubernetes.rollouts.run_kubectl"
 CONFIG = ApplicationConfig.model_validate(config())
 DEPLOYMENT = manifests(CONFIG, "pay-dev", "owner")["Deployment", "jobs"]
 META = DEPLOYMENT["metadata"]
@@ -46,18 +44,11 @@ def deployment(**status: Any) -> Object:
 
 
 def report(*items: Object, spec: ApplicationConfig = CONFIG) -> Object:
-    with patch(RUN, return_value=json.dumps({"items": items}).encode()) as run:
-        result = observe_rollout(context="east", namespace="pay-dev", owner="owner", config=spec)
-    run.assert_called_once_with(
-        "east",
-        "get",
-        "deployments.apps,pods",
-        "--namespace",
-        "pay-dev",
-        "-l",
-        "sharded.io/owner-id=owner",
-        "-o",
-        "json",
+    kube = Mock(spec=ClusterClient)
+    kube.items.return_value = list(items)
+    result = observe_rollout(client=kube, namespace="pay-dev", owner="owner", config=spec)
+    kube.items.assert_called_once_with(
+        "pay-dev", ("Deployment", "Pod"), label_selector="sharded.io/owner-id=owner"
     )
     return result
 
