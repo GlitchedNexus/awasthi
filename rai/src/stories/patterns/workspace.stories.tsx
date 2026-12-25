@@ -9,7 +9,7 @@ import {
   Stack,
   Toolbar,
   ToolbarButton,
-} from "./index";
+} from "../../index";
 
 const assets = [
   {

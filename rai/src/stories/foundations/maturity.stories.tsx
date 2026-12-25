@@ -10,8 +10,8 @@ import {
   PageHeader,
   SearchInput,
   Stack,
-} from "./index";
-import maturity from "./maturity.json";
+} from "../../index";
+import maturity from "../../maturity.json";
 
 function Maturity() {
   const [search, setSearch] = useState("");

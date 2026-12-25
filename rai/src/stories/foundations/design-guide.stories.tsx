@@ -19,7 +19,7 @@ import {
   TabsList,
   TabsTab,
   TabsPanel,
-} from "./index";
+} from "../../index";
 
 const palette = [
   "berry",

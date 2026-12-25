@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Card, Grid, Stack, Button, FieldRoot, FieldLabel, Input } from "./index";
+import { Card, Grid, Stack, Button, FieldRoot, FieldLabel, Input } from "../../index";
 
 function Density() {
   return (

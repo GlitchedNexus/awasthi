@@ -24,6 +24,8 @@ Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and s
 
 The catalog groups stories under **Brand**, **Foundations**, **Layout**, **Components**, **Data Visualization**, **Patterns** and **Templates**. When moving an existing story, keep its original metadata `id` so bookmarked stories and docs keep working.
 
+Group standalone stories by their Storybook section in `src/stories/brand/`, `src/stories/foundations/` or `src/stories/patterns/`. Keep template stories in `src/templates/`.
+
 Each component has a folder under `src/components/` for its implementation, styles, and any tests or stories that cover it. The Field examples and tests also cover Input.
 
 | Command                    | Checks or output                                                       |

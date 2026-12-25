@@ -13,7 +13,7 @@ import {
   ToggleGroupItem,
   FieldRoot,
   FieldLabel,
-} from "./index";
+} from "../../index";
 
 const families = ["Sans", "Mono"] as const;
 function Settings() {

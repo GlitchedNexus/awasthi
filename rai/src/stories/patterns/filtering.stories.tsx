@@ -14,7 +14,7 @@ import {
   FieldRoot,
   FieldLabel,
   EmptyState,
-} from "./index";
+} from "../../index";
 
 const files = [
   { name: "Primary wordmark", type: "SVG", id: "ID-001" },

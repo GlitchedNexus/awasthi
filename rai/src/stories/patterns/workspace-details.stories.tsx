@@ -14,7 +14,7 @@ import {
   Container,
   Stack,
   PageHeader,
-} from "./index";
+} from "../../index";
 
 function WorkspaceDetails() {
   const [show, setShow] = useState(true);
