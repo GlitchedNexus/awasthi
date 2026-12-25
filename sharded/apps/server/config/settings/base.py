@@ -57,6 +57,11 @@ INSTALLED_APPS = [
     "teams",
     "registry",
     "approvals",
+    "clusters",
+    "profiles",
+    "environments",
+    "provisioning",
+    "deployments",
     "agents",
     # After our apps, so templates in them override its own (the consent page,
     # users/templates/oauth2_provider/authorize.html).

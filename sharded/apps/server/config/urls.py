@@ -8,6 +8,11 @@ from oauth2_provider import urls as oauth2_urls
 # Reverse its URLs as "v1:<app>:<name>".
 api_v1: list[URLPattern | URLResolver] = [
     path("users/", include("users.urls")),
+    path("clusters/", include("clusters.urls")),
+    path("environments/", include("environments.urls")),
+    path("provisioning/", include("provisioning.urls")),
+    path("resource-profiles/", include("profiles.urls")),
+    path("deployments/", include("deployments.urls")),
     path("teams/", include("teams.urls")),
     path("registry/", include("registry.urls")),
     path("approvals/", include("approvals.urls")),

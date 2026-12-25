@@ -1760,6 +1760,7 @@ dependencies = [
     { name = "drf-spectacular" },
     { name = "mcp" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic" },
     { name = "python-dotenv" },
 ]
 
@@ -1793,6 +1794,7 @@ requires-dist = [
     { name = "drf-spectacular", specifier = ">=0.30.0" },
     { name = "mcp", specifier = ">=2.3.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
+    { name = "pydantic", specifier = ">=2.14.4,<3" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
 ]
 

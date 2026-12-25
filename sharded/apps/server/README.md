@@ -117,6 +117,12 @@ apps/server/
     templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
+  deployments/            # Immutable configuration revisions and deployment targets
+  provisioning/           # Namespace ownership, reconciliation and observations
+  profiles/               # Shared resource quotas for placements
+  environments/           # Application environments and cluster placements
+  clusters/               # Kubernetes targets and readiness observations
+  integrations/kubernetes/ # Explicit-context kubectl adapter
   teams/                  # Team and TeamMembership; teams own applications (slugs may become label values)
     models/  services/  serializers/  views/  urls.py  admin.py  migrations/   # /api/v1/teams/
   registry/               # Application: registration and lifecycle (draft -> submitted -> approved ...)
@@ -134,6 +140,329 @@ apps/server/
 ```
 
 ---
+
+## Kubernetes clusters
+
+After `make migrate`, grant operators the Django permission
+`clusters.manage_clusters`. All cluster endpoints require it, alongside the
+usual `registry:read` or `registry:write` token scope.
+
+Each cluster code is an immutable DNS label and must match a trusted kubeconfig
+context on the server. Use a dedicated server kubeconfig with one context per
+target and access to GET /readyz. Keep credentials outside Sharded. Never
+repoint a registered context at another cluster.
+
+For Minikube, verify readiness from the server account with
+`kubectl --context=minikube get --raw=/readyz`. Register with
+`POST /api/v1/clusters/` using this JSON body.
+
+```json
+{"code":"minikube","name":"Local development","provider":"minikube","region":"local"}
+```
+
+- GET the collection or `/api/v1/clusters/minikube/` for the last observation.
+- PATCH the detail URL to change name, region or enabled. Registration defaults
+  to enabled. Disabled targets remain available for diagnostics.
+- POST `/api/v1/clusters/minikube/check/` to probe the API server on demand.
+  Health starts as `unknown`. A completed check returns HTTP 200 with
+  `checked_at` and either `ready` or `failed`. Missing kubectl, missing
+  contexts, denied access and timeouts also produce `failed`. Inspect the
+  context locally to diagnose failures. This check does not assess node
+  capacity or workload health.
+
+## Environments and placements
+
+Each approved application can have several environments. An environment may
+have zero or more placements, one per cluster. The API reserves names in
+PostgreSQL. It does not contact Kubernetes or create namespaces.
+
+| Endpoint | GET | POST |
+|---|---|---|
+| `/api/v1/environments/payments/` | List environments | Create with `{"code":"dev"}` |
+| `/api/v1/environments/payments/dev/` | Inspect environment | — |
+| `/api/v1/environments/payments/dev/placements/` | List targets | Assign with `{"cluster":"minikube"}` |
+
+The owning team, org admins and cluster managers can read these records for
+catalog applications. Team maintainers and org admins create environments.
+Only operators with `clusters.manage_clusters` can assign enabled clusters.
+Both writes require an approved application. Suspending an application or
+disabling a cluster preserves existing reservations. The usual
+`registry:read` and `registry:write` scopes apply.
+
+Environment codes are immutable DNS labels up to 12 characters. Sharded
+derives `payments-dev` from the application and environment codes. Two
+applications that derive the same namespace cannot claim it on the same
+cluster. A duplicate assignment or name collision returns HTTP 409.
+The application code `kube` cannot host environments because every resulting
+namespace would have the reserved `kube-` prefix.
+
+## Resource profiles
+
+A placement references one shared profile. Its limits cap the namespace on
+that cluster. They do not start pods or set replica counts. Existing placements
+and new ones that omit `profile` use `small`. Initial values are below.
+
+| Profile code | Max pods | CPU in millicores | Memory in MiB |
+|---|---:|---:|---:|
+| micro | 5 | 1000 | 1024 |
+| small | 10 | 2000 | 2048 |
+| medium | 25 | 4000 | 8192 |
+| large | 50 | 8000 | 16384 |
+
+Signed-in users can browse `GET /api/v1/resource-profiles/` or look up one
+profile at `GET /api/v1/resource-profiles/small/` with `registry:read`.
+Cluster managers with `registry:write` can create a named custom profile by
+sending this JSON to `POST /api/v1/resource-profiles/`. Codes are immutable
+DNS labels. All three limits must be positive integers.
+
+```json
+{"code":"preview","max_pods":3,"cpu_millicores":750,"memory_mib":512}
+```
+
+- Assign at creation with `POST /api/v1/environments/payments/dev/placements/`
+  and `{"cluster":"minikube","profile":"preview"}`.
+- Change one placement with `PATCH /api/v1/environments/payments/dev/placements/minikube/`
+  and `{"profile":"medium"}`. This preserves its namespace and ownership.
+  Assignment requires an approved app and an enabled cluster.
+- Change **all placements sharing a profile** with
+  `PATCH /api/v1/resource-profiles/preview/` and e.g. `{"max_pods":5}`.
+  Create a separate profile to avoid changing other placements.
+
+The worker reads the current limits on each pass and repairs the managed
+ResourceQuota for eligible placements. Provisioning status reports the last
+observation. A profile edit can take until the next pass to appear in Kubernetes.
+
+## Deployment configurations
+
+Each application has one configuration history shared by its environments.
+Publishing records a complete snapshot in PostgreSQL. It does not select a
+placement, change a quota, pull images, start pods or contact Kubernetes.
+Applications can publish before their first environment exists.
+
+| Method | Endpoint | Result |
+|---|---|---|
+| POST | `/api/v1/deployments/payments/revisions/` | Validate and append a snapshot |
+| GET | `/api/v1/deployments/payments/revisions/` | Paginated history, newest first |
+| GET | `/api/v1/deployments/payments/revisions/latest/` | Latest snapshot or 404 |
+| GET | `/api/v1/deployments/payments/revisions/1/` | A specific snapshot or 404 |
+
+Visibility follows environments. The owning team, org admins and cluster
+managers can read configurations of approved apps with `registry:read`.
+Only owning-team maintainers and org admins with `registry:write` can publish,
+and only while the application is approved. Revisions retain the author and
+creation time. PostgreSQL blocks updates and deletes.
+
+To create the first revision, send this JSON body with the POST request.
+
+```json
+{
+  "base_revision": 0,
+  "config": {
+    "apiVersion": "sharded.io/v1alpha1",
+    "kind": "ApplicationConfig",
+    "workloads": {
+      "api": {
+        "type": "web",
+        "image": "registry.example.com/payments:1.0.0",
+        "replicas": 2,
+        "ports": [{"name": "http", "containerPort": 8000}],
+        "limits": {"cpu_millicores": 250, "memory_mib": 256},
+        "env": {"LOG_LEVEL": "info"},
+        "secrets": {"DATABASE_URL": {"secretRef": "payments-db", "key": "url"}}
+      },
+      "jobs": {
+        "type": "worker",
+        "image": "registry.example.com/payments:1.0.0",
+        "command": ["python", "worker.py"],
+        "limits": {"cpu_millicores": 250, "memory_mib": 128}
+      }
+    }
+  }
+}
+```
+
+The response includes `application`, `number`, normalized `config`, `created_by`
+and `created_at`. Each successful POST gets a new number starting at 1.
+For edits, set `base_revision` to the number you read. A newer save returns
+409 so you can review it before retrying. Omitting the precondition appends
+unconditionally. To restore an earlier configuration as a new revision,
+resubmit its `config` with the current revision number.
+
+- Use one or more DNS-label workload names. Each workload requires an image
+  with an explicit tag or SHA-256 digest, a type and positive per-replica
+  limits. A tag can move. Use a digest to pin the image bytes.
+- Replicas default to one and can be zero. Web workloads require at least
+  one port. Port names and numbers must each be unique within a workload.
+  Commands and ports default to empty lists. Environment variables and
+  secret references default to empty maps.
+- Keep credentials out of commands, images and `env`. These fields are
+  stored verbatim in immutable history and are visible to readers. Use
+  `secrets` for references to existing Kubernetes secret names and keys.
+  The API rejects literal values in that map.
+- The schema is in `deployments/schemas/v1alpha1.py`. Validation covers
+  configuration shape and consistency. Image availability, secret existence
+  and placement capacity are outside this step.
+
+## Deployment execution
+
+Publishing a revision never queues it automatically. An owning-team maintainer
+or org admin can use `registry:write` to send a request to
+`POST /api/v1/deployments/payments/targets/` with this JSON body.
+
+```json
+{"environment":"dev","cluster":"minikube","revision":1}
+```
+
+The API returns 202 and records one desired revision per placement. Send
+another revision number to update or roll back just that placement. Use
+`GET /api/v1/deployments/payments/targets/` with `registry:read` to list the
+latest requests and observations. Visibility follows the environment rules.
+
+Both the placement and revision must belong to the approved application.
+The cluster must be enabled. Sharded checks the total replicas and sums
+CPU and memory limits multiplied by each workload's replica count against
+the placement profile. The check does not reserve capacity or account for
+other resources, terminating pods or cluster scheduling constraints. Web
+workload names must start with a letter for Service compatibility.
+
+Run the worker separately from the API. Use a trusted server kubeconfig
+and review all queued targets before starting it. The worker uses the
+namespace permissions below, plus get, list, create and patch access to
+apps/v1 deployments and core/v1 services, plus list access to core/v1 pods
+in the target namespaces. Only
+grant deployment access to teams trusted to run code and read workload
+secrets in their own namespaces.
+
+```sh
+uv run python manage.py reconcile_deployments          # One pass over all targets
+uv run python manage.py reconcile_deployments --watch  # Repeat 30 seconds after each pass
+```
+
+The worker rechecks eligibility and reconciles the namespace baseline
+before applying workloads. It creates one Deployment per workload using
+`sharded-workload`, sets requests equal to limits and exposes web workloads
+through ClusterIP Services. No public ingress is created. Rolling updates
+use zero surge and one unavailable replica, so a single replica can have
+downtime. Removed workloads scale down to zero. Removed Services stop
+selecting managed pods. These objects are retained for rollback.
+
+| Status | Meaning |
+|---|---|
+| `queued` | Waiting for the worker to process the latest request. |
+| `blocked` | Eligibility or quota check failed. Existing workloads remain in place. |
+| `conflict` | A resource name or ownership check failed. |
+| `failed` | A Kubernetes operation failed. Partial changes can remain until the next pass. |
+| `applied` | Kubernetes accepted the requested objects. See `rollout` for availability. |
+
+Use one worker per control plane. The worker rechecks intent after namespace
+provisioning and guards writes with object IDs and versions. Changes already
+in flight can finish after a newer request is saved. Subsequent passes retry
+and converge on the current target. The one-shot command exits nonzero if
+any target was not applied.
+
+### Rollout health and events
+
+Each new request clears `rollout` to `{}`. After applying resources the
+worker reads Deployments and pods for the placement. Check `rollout.state`
+alongside `status`. A successful one-shot command can still report a
+progressing or degraded rollout.
+
+| State | Meaning |
+|---|---|
+| `ready` | All controllers observed the current generation, replica counts match the request and all expected pods are running and ready. This includes scaling to zero once active pods are gone. |
+| `progressing` | The controller or pods have yet to converge. |
+| `degraded` | At least one workload has a failure reason, is missing or differs from the requested spec. |
+| `unknown` | See `rollout.reason`. For example, `ObservationUnavailable` means the worker could not read health after applying the workload. |
+
+`rollout.workloads` is keyed by workload name. Each entry lists its state,
+desired, updated, ready and available replica counts, reasons and pods.
+Pod entries contain name, phase, readiness, restart count including init
+containers and selected reasons such as `ImagePullBackOff` or `OOMKilled`.
+Terminating pods are ignored. Health describes the latest worker pass.
+Check `updated_at` for freshness.
+
+Use `GET /api/v1/deployments/payments/events/` with `registry:read` for a
+paginated timeline across the application's placements, newest first.
+Sharded records changes to the request, status or health in append-only
+history. Identical observations add no events. Polling can miss short-lived
+transitions. Raw Kubernetes messages, logs and environment values are
+excluded from health reports.
+
+## Namespace provisioning
+
+Run `make migrate` before starting the worker. Install `kubectl` on the worker
+host and provide a trusted kubeconfig with contexts matching cluster codes.
+The worker needs Kubernetes API discovery, OpenAPI access and the following
+permissions on each target. Keep its credentials separate from the API
+server's readiness credentials. The worker never patches or deletes namespaces.
+
+| API group | Resource | Verbs |
+|---|---|---|
+| Core | namespaces | get, create |
+| Core | resourcequotas, serviceaccounts | get, create, patch |
+| networking.k8s.io | networkpolicies | get, create, patch |
+
+From `apps/server`, run one of these commands in a separate process.
+
+| Command | Behavior |
+|---|---|
+| `make provision` | Visit all placements once. Exit nonzero for conflicts or failures. |
+| `make provision-watch` | Run a pass, wait 30 seconds and repeat until stopped. |
+
+For example, a placement for `payments/dev` on `minikube` creates
+`payments-dev` on that context when the worker runs. Each pass checks the
+current application approval and cluster enablement before contacting the
+target. An in-flight Kubernetes request can finish after a status change.
+A missing namespace is recreated on a later pass, including after manual
+deletion. Restoring a namespace does not restore its contents.
+
+Use `GET /api/v1/provisioning/namespaces/` with `registry:read` to inspect
+placements visible to you under the same access rules as environments.
+Results include application, environment, cluster, namespace, status and
+the last observation time. Check the timestamp when diagnosing a stopped worker.
+
+| Status | Meaning |
+|---|---|
+| `pending` | No completed pass yet. |
+| `paused` | Cluster disabled or application outside approved status. |
+| `ready` | The namespace is active and all three managed resources match. |
+| `conflict` | Reserved name or ownership differs. Investigate before making changes. |
+| `failed` | Kubernetes could not confirm readiness. Check context, access and namespace phase. |
+
+The worker persists a unique owner ID before creation and compares it along
+with placement, application, environment and managed-by labels on every pass.
+These labels help avoid accidental adoption. Restrict who may edit them.
+The worker retries failures and conflicts on later passes.
+
+### Managed namespace resources
+
+The next worker pass applies these defaults to **existing and new eligible
+placements**. Review existing workloads and ingress routes before upgrading.
+The worker takes quota limits from each placement’s resource profile.
+
+| Resource | Name | Behavior |
+|---|---|---|
+| NetworkPolicy | `sharded-ingress` | Selects all pods and allows ingress from pods in the same namespace. Leaves egress unchanged. |
+| ResourceQuota | `sharded-quota` | Caps non-terminal pods and aggregate CPU and memory limits using the placement profile. |
+| ServiceAccount | `sharded-workload` | Disables automatic API token mounting. Sharded adds no role bindings. |
+
+Workloads must select `serviceAccountName: sharded-workload` and specify CPU
+and memory limits for each container unless the cluster supplies defaults.
+The namespace's default service account remains unchanged. The namespace-only worker does
+not deploy workloads.
+
+Network enforcement requires a network plugin that supports NetworkPolicy.
+Other policies can allow additional traffic. For example, a gateway in
+another namespace may need a separate allow policy. Ready status verifies
+the Kubernetes objects, not packet delivery.
+
+The worker creates missing resources and checks ownership before repairing
+each one. It owns the entire quota and network policy specs and only the
+token mounting setting on the service account. Repairs check the observed UID
+and resource version. A competing change fails the pass for that placement
+and triggers a fresh read on the next pass. Partial successes are retained.
+If a named object has different ownership labels, the worker reports a
+conflict and leaves that object alone.
 
 ## Conventions
 

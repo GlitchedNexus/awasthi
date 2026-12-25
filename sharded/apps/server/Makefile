@@ -1,4 +1,4 @@
-.PHONY: install format lint typecheck test test-parallel check \
+.PHONY: provision provision-watch install format lint typecheck test test-parallel check \
 	coverage-diff mutate migrations-check dev run migrate makemigrations schema \
 	db-up db-down db-logs db-shell db-reset
 
@@ -77,6 +77,12 @@ dev:
 # server: deploy behind gunicorn/uvicorn instead.
 run:
 	DJANGO_SETTINGS_MODULE=config.settings.prod $(MANAGE) runserver $(HOST):$(PORT) --noreload
+
+provision:
+	$(MANAGE) reconcile_namespaces
+
+provision-watch:
+	$(MANAGE) reconcile_namespaces --watch
 
 migrate:
 	$(MANAGE) migrate
