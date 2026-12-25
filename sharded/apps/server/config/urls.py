@@ -12,6 +12,7 @@ api_v1: list[URLPattern | URLResolver] = [
     path("environments/", include("environments.urls")),
     path("provisioning/", include("provisioning.urls")),
     path("resource-profiles/", include("profiles.urls")),
+    path("deployments/", include("deployments.urls")),
     path("teams/", include("teams.urls")),
     path("registry/", include("registry.urls")),
     path("approvals/", include("approvals.urls")),

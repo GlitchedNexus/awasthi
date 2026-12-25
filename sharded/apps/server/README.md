@@ -117,6 +117,7 @@ apps/server/
     templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
+  deployments/            # Versioned workload definitions and immutable revision history
   provisioning/           # Namespace ownership, reconciliation and observations
   profiles/               # Shared resource quotas for placements
   environments/           # Application environments and cluster placements
@@ -230,6 +231,77 @@ DNS labels. All three limits must be positive integers.
 The worker reads the current limits on each pass and repairs the managed
 ResourceQuota for eligible placements. Provisioning status reports the last
 observation. A profile edit can take until the next pass to appear in Kubernetes.
+
+## Deployment configurations
+
+Each application has one configuration history shared by its environments.
+Publishing records a complete snapshot in PostgreSQL. It does not select a
+placement, change a quota, pull images, start pods or contact Kubernetes.
+Applications can publish before their first environment exists.
+
+| Method | Endpoint | Result |
+|---|---|---|
+| POST | `/api/v1/deployments/payments/revisions/` | Validate and append a snapshot |
+| GET | `/api/v1/deployments/payments/revisions/` | Paginated history, newest first |
+| GET | `/api/v1/deployments/payments/revisions/latest/` | Latest snapshot or 404 |
+| GET | `/api/v1/deployments/payments/revisions/1/` | A specific snapshot or 404 |
+
+Visibility follows environments. The owning team, org admins and cluster
+managers can read configurations of approved apps with `registry:read`.
+Only owning-team maintainers and org admins with `registry:write` can publish,
+and only while the application is approved. Revisions retain the author and
+creation time. PostgreSQL blocks updates and deletes.
+
+To create the first revision, send this JSON body with the POST request.
+
+```json
+{
+  "base_revision": 0,
+  "config": {
+    "apiVersion": "sharded.io/v1alpha1",
+    "kind": "ApplicationConfig",
+    "workloads": {
+      "api": {
+        "type": "web",
+        "image": "registry.example.com/payments:1.0.0",
+        "replicas": 2,
+        "ports": [{"name": "http", "containerPort": 8000}],
+        "limits": {"cpu_millicores": 250, "memory_mib": 256},
+        "env": {"LOG_LEVEL": "info"},
+        "secrets": {"DATABASE_URL": {"secretRef": "payments-db", "key": "url"}}
+      },
+      "jobs": {
+        "type": "worker",
+        "image": "registry.example.com/payments:1.0.0",
+        "command": ["python", "worker.py"],
+        "limits": {"cpu_millicores": 250, "memory_mib": 128}
+      }
+    }
+  }
+}
+```
+
+The response includes `application`, `number`, normalized `config`, `created_by`
+and `created_at`. Each successful POST gets a new number starting at 1.
+For edits, set `base_revision` to the number you read. A newer save returns
+409 so you can review it before retrying. Omitting the precondition appends
+unconditionally. To restore an earlier configuration as a new revision,
+resubmit its `config` with the current revision number.
+
+- Use one or more DNS-label workload names. Each workload requires an image
+  with an explicit tag or SHA-256 digest, a type and positive per-replica
+  limits. A tag can move. Use a digest to pin the image bytes.
+- Replicas default to one and can be zero. Web workloads require at least
+  one port. Port names and numbers must each be unique within a workload.
+  Commands and ports default to empty lists. Environment variables and
+  secret references default to empty maps.
+- Keep credentials out of commands, images and `env`. These fields are
+  stored verbatim in immutable history and are visible to readers. Use
+  `secrets` for references to existing Kubernetes secret names and keys.
+  The API rejects literal values in that map.
+- The schema is in `deployments/schemas/v1alpha1.py`. Validation covers
+  configuration shape and consistency. Image availability, secret existence
+  and placement capacity are outside this step.
 
 ## Namespace provisioning
 
