@@ -6,7 +6,7 @@ import {
   LoaderCircleIcon,
   MinusIcon,
 } from "lucide-react";
-import { Icon } from "../icon/icon";
+import { Icon } from "../../components/icon/icon";
 import type { TreeItemRow, TreeState, TreeStatusRow } from "./tree-core";
 
 /** The leading controls of a tree row: grip, expand toggle and checkbox. */

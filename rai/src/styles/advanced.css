@@ -1,4 +1,6 @@
 @import "../components/timeline/timeline.css";
 @import "../components/diff-view/diff-view.css";
-@import "../components/tree/tree.css";
+@import "../internal/tree/tree.css";
+@import "../components/tree-list/tree-list.css";
+@import "../components/tree-table/tree-table.css";
 @import "../components/gantt-chart/gantt-chart.css";

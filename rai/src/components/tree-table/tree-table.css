@@ -1,0 +1,64 @@
+.rai-tree-table-root {
+  @apply min-w-0;
+  /* Sticky header and columns paint this, to cover rows scrolling beneath. Set it to the
+     color behind the table, such as the surface of a card. */
+  --rai-tree-surface: var(--rai-color-background);
+}
+.rai-tree-table-scroll {
+  @apply relative min-w-0 overflow-auto;
+}
+.rai-tree-table-frame {
+  @apply relative;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+.rai-tree-table thead th {
+  @apply sticky top-0;
+  background: var(--rai-tree-surface);
+  z-index: 2;
+}
+.rai-tree-table .rai-tree-sticky {
+  @apply sticky;
+  background: var(--rai-tree-surface);
+  z-index: 1;
+}
+.rai-tree-table thead .rai-tree-sticky {
+  z-index: 3;
+}
+.rai-tree-row {
+  @apply relative cursor-default;
+}
+.rai-tree-row:hover > td {
+  background-color: color-mix(in srgb, var(--rai-color-surface-raised) 60%, transparent);
+}
+.rai-tree-row:hover > td.rai-tree-sticky {
+  background-color: color-mix(
+    in srgb,
+    var(--rai-color-surface-raised) 60%,
+    var(--rai-tree-surface)
+  );
+}
+.rai-tree-row:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: -2px;
+}
+.rai-tree-row[aria-selected="true"] > td {
+  background-color: var(--rai-color-surface-raised);
+}
+.rai-tree-row[aria-selected="true"] > td:first-child {
+  box-shadow: inset 2px 0 0 var(--rai-color-text);
+}
+.rai-tree-cell {
+  @apply flex min-w-0 items-center gap-1;
+  padding-inline-start: calc((var(--rai-tree-level, 1) - 1) * 1.25rem);
+}
+.rai-tree-table .rai-tree-label {
+  overflow-wrap: anywhere;
+}
+/* Fixed-height rows keep one line and cut long text short. */
+[data-fixed-rows] .rai-tree-row > td {
+  @apply py-0 whitespace-nowrap;
+}
+[data-fixed-rows] .rai-tree-table .rai-tree-label {
+  @apply overflow-hidden text-ellipsis whitespace-nowrap;
+}

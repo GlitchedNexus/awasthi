@@ -1,0 +1,21 @@
+.rai-text {
+  @apply m-0 font-rai text-rai-md text-rai-text;
+  font-weight: var(--rai-weight-light);
+  line-height: var(--rai-line-height);
+  overflow-wrap: anywhere;
+}
+.rai-text[data-variant="heading"] {
+  @apply text-rai-lg;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-text[data-variant="label"] {
+  @apply text-rai-sm;
+  font-weight: var(--rai-weight-medium);
+}
+.rai-text[data-variant="caption"] {
+  @apply text-rai-sm text-rai-text-muted;
+}
+.rai-text[data-variant="code"] {
+  @apply font-rai-mono text-rai-xs;
+  font-weight: var(--rai-weight-regular);
+}

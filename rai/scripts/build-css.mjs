@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename } from "node:path";
 import postcss from "postcss";
 
@@ -55,7 +55,23 @@ for (const [group, names] of groups) {
   all += content;
   writeFileSync("dist/" + group + ".css", (group === "core" ? base : "") + wrap(content));
 }
-writeFileSync("dist/styles.css", base + wrap(all));
+// Preserve Fontsource's relative URLs and unicode ranges so browsers fetch only needed subsets.
+mkdirSync("dist/files", { recursive: true });
+let fonts = "";
+read("fonts.css").walkAtRules("import", (rule) => {
+  const source = new URL(import.meta.resolve(rule.params.slice(1, -1)));
+  const family = source.pathname.split("/").at(-2);
+  copyFileSync(new URL("LICENSE", source), `dist/files/${family}-LICENSE`);
+  const css = readFileSync(source, "utf8");
+  for (const [, file] of css.matchAll(/url\(\.\/files\/([\w-]+\.woff2)\)/g)) {
+    copyFileSync(new URL("files/" + file, source), "dist/files/" + file);
+  }
+  fonts += css + "\n";
+});
+const styles = base + wrap(all);
+writeFileSync("dist/fonts.css", fonts);
+writeFileSync("dist/styles-no-fonts.css", styles);
+writeFileSync("dist/styles.css", fonts + styles);
 // Keep analysis data outside the published package.
 mkdirSync("node_modules/.cache/rai", { recursive: true });
 writeFileSync("node_modules/.cache/rai/parts.json", JSON.stringify(Object.fromEntries(parts)));

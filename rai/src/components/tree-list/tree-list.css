@@ -1,0 +1,36 @@
+.rai-tree-root {
+  @apply min-w-0 font-rai text-rai-sm text-rai-text;
+  font-weight: var(--rai-weight-regular);
+  line-height: var(--rai-line-height);
+}
+.rai-tree {
+  @apply grid min-w-0;
+}
+.rai-tree-item {
+  @apply relative flex min-w-0 cursor-default items-center gap-1 pe-2;
+  min-block-size: 2rem;
+  padding-inline-start: calc((var(--rai-tree-level, 1) - 1) * 1.25rem + 0.25rem);
+}
+.rai-tree-item:hover {
+  background: color-mix(in srgb, var(--rai-color-surface-raised) 60%, transparent);
+}
+.rai-tree-item:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: -2px;
+}
+/* Selection shows as a fill and a leading rule, never color alone. */
+.rai-tree-item[aria-selected="true"] {
+  font-weight: var(--rai-weight-medium);
+  background: var(--rai-color-surface-raised);
+  box-shadow: inset 2px 0 0 var(--rai-color-text);
+}
+.rai-tree-item[aria-selected="true"]:dir(rtl) {
+  box-shadow: inset -2px 0 0 var(--rai-color-text);
+}
+@media (forced-colors: active) {
+  .rai-tree-item[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

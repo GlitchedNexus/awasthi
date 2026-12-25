@@ -1,43 +1,34 @@
+import { GLOBALS_UPDATED, SET_GLOBALS } from "storybook/internal/core-events";
 import { addons } from "storybook/manager-api";
-import { create } from "storybook/theming";
+import { isDark, preference, raiTheme } from "./theme";
 
-const preference = window.matchMedia("(prefers-color-scheme: dark)");
+let dark = preference.matches;
+addons.setConfig({
+  layoutCustomisations: {
+    showPanel: (state, visible) => (state.storyId?.startsWith("start-here--") ? false : visible),
+  },
+  sidebar: {
+    renderLabel: ({ name, type }) =>
+      type === "component" || type === "root"
+        ? name.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())
+        : name,
+  },
+  theme: raiTheme(dark),
+});
 
-function applyTheme() {
-  const dark = preference.matches;
-  const text = dark ? "#f7f7f4" : "#151513";
-  const surface = dark ? "#1c1c1a" : "#ffffff";
-  const background = dark ? "#100f0d" : "#f7f7f4";
-  addons.setConfig({
-    layoutCustomisations: {
-      showPanel: (state, visible) => (state.storyId?.startsWith("start-here--") ? false : visible),
-    },
-    sidebar: {
-      renderLabel: ({ name, type }) =>
-        type === "component" || type === "root"
-          ? name.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())
-          : name,
-    },
-    theme: create({
-      base: dark ? "dark" : "light",
-      brandTitle: "Rai",
-      brandImage: "./identity/favicon.svg",
-      brandUrl: "./?path=/story/start-here--overview",
-      brandTarget: "_self",
-      fontBase: "Geist, system-ui, sans-serif",
-      colorPrimary: text,
-      colorSecondary: dark ? "#94b6ff" : "#1b4efb",
-      appBg: background,
-      appContentBg: surface,
-      appPreviewBg: surface,
-      appBorderColor: dark ? "#434240" : "#e0e0dd",
-      appBorderRadius: 4,
-      textColor: text,
-      barBg: surface,
-      barTextColor: dark ? "#bebebb" : "#565553",
-    }),
-  });
-}
-
-applyTheme();
-preference.addEventListener("change", applyTheme);
+addons.register("rai/theme", (api) => {
+  let choice: unknown;
+  function refresh() {
+    const next = isDark(choice);
+    if (next === dark) return;
+    dark = next;
+    addons.setConfig({ theme: raiTheme(dark) });
+  }
+  function update({ globals }: { globals: { theme?: unknown } }) {
+    choice = globals.theme;
+    refresh();
+  }
+  api.on(SET_GLOBALS, update);
+  api.on(GLOBALS_UPDATED, update);
+  preference.addEventListener("change", refresh);
+});

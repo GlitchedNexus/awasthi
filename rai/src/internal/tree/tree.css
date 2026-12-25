@@ -1,0 +1,83 @@
+.rai-tree-label {
+  @apply min-w-0 flex-1;
+  overflow-wrap: anywhere;
+}
+.rai-tree-toggle {
+  @apply grid size-5 shrink-0 place-items-center text-rai-text-muted;
+}
+.rai-tree-toggle:not(:empty) {
+  cursor: pointer;
+}
+.rai-tree-toggle[data-expanded] {
+  rotate: 90deg;
+}
+.rai-tree-toggle[data-expanded]:dir(rtl) {
+  rotate: -90deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rai-tree-toggle {
+    transition: rotate var(--rai-duration);
+  }
+  .rai-tree-spinner {
+    animation: rai-tree-spin 1s linear infinite;
+  }
+}
+@keyframes rai-tree-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.rai-tree-check {
+  @apply size-4;
+}
+.rai-tree-status {
+  @apply text-rai-text-muted;
+}
+.rai-tree-status[data-status="error"] {
+  @apply cursor-pointer;
+  color: var(--rai-color-danger);
+}
+.rai-tree-retry {
+  @apply text-rai-text underline underline-offset-2;
+  font-weight: var(--rai-weight-medium);
+}
+
+/* Reordering */
+.rai-tree-grip {
+  @apply grid size-5 shrink-0 cursor-grab place-items-center text-rai-text-muted opacity-0;
+  touch-action: none;
+}
+:is(.rai-tree-item, .rai-tree-row):is(:hover, :focus-visible, :focus-within) .rai-tree-grip,
+[data-dragging] .rai-tree-grip {
+  opacity: 1;
+}
+@media (hover: none) {
+  .rai-tree-grip {
+    opacity: 1;
+  }
+}
+[data-drag-active],
+[data-drag-active] * {
+  cursor: grabbing;
+  user-select: none;
+}
+[data-dragging="true"] {
+  opacity: 0.5;
+}
+[data-drop]::after {
+  @apply pointer-events-none absolute inset-x-0;
+  content: "";
+}
+[data-drop="before"]::after {
+  top: -1px;
+  border-top: 2px solid var(--rai-color-text);
+}
+[data-drop="after"]::after {
+  bottom: -1px;
+  border-bottom: 2px solid var(--rai-color-text);
+}
+[data-drop="inside"]::after {
+  inset-block: 0;
+  outline: 2px dashed var(--rai-color-text);
+  outline-offset: -2px;
+}

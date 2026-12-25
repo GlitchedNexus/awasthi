@@ -208,7 +208,12 @@ test("@cross-browser Mobile navigation groups and focus restoration", async ({ p
   await expect(page.getByRole("button", { name: "Settings" })).toHaveCount(0);
   await group.press("Enter");
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(toggle).toBeFocused();
+  await expect(page.getByRole("button", { name: "Settings" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await page.getByRole("button", { name: "Close navigation" }).click();
+  await expect(toggle).toBeVisible();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await toggle.press("Enter");
   await page.keyboard.press("Escape");
@@ -274,4 +279,41 @@ test("@cross-browser Inspect a distribution and switch between figures and table
   if (!box) throw new Error("Missing ring");
   await page.mouse.move(box.x + box.width / 2 + 70, box.y + box.height / 2 - 70);
   await expect(ring.locator(".rai-chart-tooltip")).toContainText("Europe West");
+});
+
+test("@cross-browser Desktop navigation overlays the page without resizing it", async ({
+  page,
+}) => {
+  await open(page, "components-navigation-shell--grouped", "dark");
+  const main = page.locator(".rai-layout-page");
+  const before = await main.boundingBox();
+  const toggle = page.getByRole("button", { name: "Open navigation" });
+  await toggle.click();
+  await expect(page.getByRole("navigation")).toBeVisible();
+  expect(await main.boundingBox()).toEqual(before);
+  await expect(main).toHaveAttribute("inert", "");
+  await page.mouse.click(850, 220);
+  await expect(toggle).toBeFocused();
+  await expect(main).not.toHaveAttribute("inert", "");
+  await toggle.click();
+  await page.getByRole("button", { name: "Settings" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Settings" })).toBeFocused();
+  await expect(main).toHaveAttribute("inert", "");
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  expect(await main.boundingBox()).toEqual(before);
+});
+
+test("Text presets and overrides use Rai typography", async ({ page }) => {
+  await open(page, "components-text--presets", "light");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("text-transform", "uppercase");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCSS("font-size", "18px");
+  await expect(page.getByText("PRJ-042")).toHaveCSS("font-family", /Geist Mono/);
+  await audit(page);
+  await open(page, "components-text--overrides", "dark");
+  await expect(page.getByRole("heading")).toHaveCSS("font-size", "16px");
+  await expect(page.getByText("Checks passed")).toHaveCSS("font-weight", "500");
+  await expect(page.getByText("build-1024")).toHaveCSS("font-family", /Geist Mono/);
+  await audit(page);
 });

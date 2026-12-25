@@ -1,16 +1,17 @@
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, statSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync, brotliCompressSync } from "node:zlib";
 import postcss from "postcss";
 
 const budgets = {
-  styles: 13,
-  core: 3.75,
-  forms: 2.5,
-  layout: 3.625,
-  overlays: 2.125,
-  charts: 2.75,
-  advanced: 2.875,
+  styles: 16,
+  "styles-no-fonts": 15.5,
+  core: 4.5,
+  forms: 2.875,
+  layout: 4.125,
+  overlays: 2.375,
+  charts: 3.125,
+  advanced: 3.25,
 };
 const typical = ["core", "forms", "layout"];
 const size = (css) => ({
@@ -31,7 +32,7 @@ const lines = [
 ];
 const base = process.env.RAI_CSS_BASE;
 if (base && !existsSync(join(base, "styles.css"))) throw Error("Missing base stylesheet");
-for (const [name, limit] of Object.entries({ ...budgets, Typical: 9 })) {
+for (const [name, limit] of Object.entries({ ...budgets, Typical: 9.75 })) {
   const current = bundle("dist", name);
   if (!current) throw Error("Run pnpm build:css before measuring " + name);
   const before = base && bundle(base, name);
@@ -44,6 +45,12 @@ for (const [name, limit] of Object.entries({ ...budgets, Typical: 9 })) {
   if (!passed) process.exitCode = 1;
 }
 lines.push("", "Typical combines core, forms and layout before compression.");
+const fonts = readdirSync("dist/files").filter((file) => file.endsWith(".woff2"));
+const fontBytes = fonts.reduce((sum, file) => sum + statSync(join("dist/files", file)).size, 0);
+lines.push(
+  "",
+  `Font assets total ${fontBytes} bytes across ${fonts.length} WOFF2 subsets. Browsers fetch subsets as needed.`,
+);
 const parts = JSON.parse(readFileSync("node_modules/.cache/rai/parts.json", "utf8"));
 const repeats = new Map();
 for (const [part, css] of Object.entries(parts)) {

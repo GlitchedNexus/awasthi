@@ -6,6 +6,10 @@
 
 Replace `zai` imports with `@glitchednexus/rai` and update local dependencies to point to `rai/`. Rename the CSS layer to `rai` and replace the `zai-` prefix with `rai-` in classes, custom properties, Tailwind utilities and data attributes. The Lattice mark keeps its existing shape.
 
+### Stylesheet imports
+
+`styles.css` now includes self-hosted Geist and Geist Mono. Remove the extra `fonts.css` import when using the full bundle. Apps with their own font loader can switch to `styles-no-fonts.css`. The modular bundles still support a separate `fonts.css` import.
+
 ### Added
 
 - Optional core, forms, layout, overlays, charts and advanced CSS imports. The existing `@glitchednexus/rai/styles.css` includes every group.

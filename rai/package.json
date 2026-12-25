@@ -22,7 +22,6 @@
     "dist",
     "src/brand/*.svg",
     "src/styles/css.d.ts",
-    "src/styles/fonts.css",
     "src/styles/tailwind.css"
   ],
   "type": "module",
@@ -36,11 +35,15 @@
     },
     "./fonts.css": {
       "types": "./src/styles/css.d.ts",
-      "default": "./src/styles/fonts.css"
+      "default": "./dist/fonts.css"
     },
     "./styles.css": {
       "types": "./src/styles/css.d.ts",
       "default": "./dist/styles.css"
+    },
+    "./styles-no-fonts.css": {
+      "types": "./src/styles/css.d.ts",
+      "default": "./dist/styles-no-fonts.css"
     },
     "./core.css": {
       "types": "./src/styles/css.d.ts",
@@ -106,14 +109,14 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
     "d3-scale": "^4.0.3",
     "d3-shape": "^3.2.1",
     "lucide-react": "^1.91.0",
     "react-day-picker": "^9.14.0"
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@playwright/test": "1.64.0",
     "@storybook/addon-a11y": "11.0.5",
     "@storybook/addon-docs": "11.0.5",

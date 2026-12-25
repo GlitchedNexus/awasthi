@@ -43,11 +43,11 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 The **Rai Next.js integration** CI job runs separately from `pnpm verify` on Ubuntu. It installs Chromium and its system dependencies before running the same package check you can run locally.
 
-Run `pnpm test:next` from `rai/` after installing Playwright Chromium. This separate integration check needs registry access on a cold cache and a free loopback port. It builds the library, packs a tarball, and installs it in a temporary Next.js App Router project outside the repository. It checks the production server HTML, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors. The fixture pins its direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit. Edit the fixture in `test/next`, then rerun the command.
+Run `pnpm test:next` from `rai/` after installing Playwright Chromium. This separate integration check needs registry access on a cold cache and a free loopback port. It builds the library, packs a tarball, and installs it in a temporary Next.js App Router project outside the repository. It checks the production server HTML, both packaged fonts, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors. The fixture pins its direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit. Edit the fixture in `test/next`, then rerun the command.
 
 ## Size budgets and releases
 
-After the package and sample consumer builds, `pnpm verify` runs `pnpm check:size`. Gzip limits are 35 KiB for the JavaScript entry, 228 KiB for consumer JavaScript including dependencies, 13 KiB for the full stylesheet and 9 KiB for core, forms and layout compressed together. Separate downloads can cost more because each file is compressed independently.
+After the package and sample consumer builds, `pnpm verify` runs `pnpm check:size`. Gzip limits are 35 KiB for the JavaScript entry, 228 KiB for consumer JavaScript including dependencies, 16 KiB for the full stylesheet, 15.5 KiB for the font-free stylesheet and 9.75 KiB for core, forms and layout compressed together. The report lists WOFF2 assets separately. Separate downloads can cost more because each file is compressed independently.
 
 Run `pnpm report:css` to inspect individual group budgets, source sizes and repeated declarations. PR summaries compare gzip sizes with the base commit. To compare locally, set `RAI_CSS_BASE` to the previous build’s absolute `dist` path. Review the changes before adjusting limits in `scripts/check-css.mjs` or `scripts/check-size.mjs`.
 
@@ -97,7 +97,6 @@ In the web app’s global CSS, declare the layer order before imports. Include T
 ```css
 @layer theme, base, rai, components, utilities;
 @import "tailwindcss";
-@import "@glitchednexus/rai/fonts.css";
 @import "@glitchednexus/rai/styles.css";
 @import "@glitchednexus/rai/tailwind.css";
 ```
@@ -108,7 +107,11 @@ Use a Client Component for interactive examples. Keep router state, saved prefer
 
 ## Choosing CSS imports
 
-Use `@glitchednexus/rai/styles.css` for the complete library. For a smaller app, replace that single import with core and the groups you use. A form inside a navigation shell can start with these imports.
+Import `@glitchednexus/rai/styles.css` once in React’s `main.tsx` or the Next.js App Router’s `app/layout.tsx`. It includes every component and self-hosted Geist and Geist Mono. Remove any separate `fonts.css` import when using this bundle.
+
+If your app manages fonts, use `@glitchednexus/rai/styles-no-fonts.css` instead. Set `--rai-font-body` and `--rai-font-mono` on the document root in your app CSS. With `next/font`, apply both generated variable classes to `<html>` and reference their variables in these tokens.
+
+For a smaller app, import core and the groups you use. Modular styles leave font loading to you. Add `@glitchednexus/rai/fonts.css` to use Rai’s fonts. A form inside a navigation shell can start with these imports.
 
 ```css
 @import "@glitchednexus/rai/core.css";
@@ -118,14 +121,14 @@ Use `@glitchednexus/rai/styles.css` for the complete library. For a smaller app,
 
 Keep the groups in the order below and load core once. Combining the full stylesheet with individual groups duplicates rules.
 
-| Import                            | Includes                                                                           |
-| --------------------------------- | ---------------------------------------------------------------------------------- |
-| `@glitchednexus/rai/core.css`     | Required tokens, typography, shared states, Button, Checkbox, Input, Icon and Logo |
-| `@glitchednexus/rai/forms.css`    | Fields, pickers, filters, calendars, Popover and selection controls                |
-| `@glitchednexus/rai/layout.css`   | Navigation, cards, layout primitives, badges, avatars and loading states           |
-| `@glitchednexus/rai/overlays.css` | Dialogs, menus, sheets, alerts, tooltips and toasts                                |
-| `@glitchednexus/rai/charts.css`   | Charts, DataTable, Pagination, StatTile and Meter                                  |
-| `@glitchednexus/rai/advanced.css` | Timeline, DiffView, Tree and GanttChart                                            |
+| Import                            | Includes                                                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `@glitchednexus/rai/core.css`     | Required tokens, typography, Text, shared states, Button, Checkbox, Input, Icon and Logo |
+| `@glitchednexus/rai/forms.css`    | Fields, pickers, filters, calendars, Popover and selection controls                      |
+| `@glitchednexus/rai/layout.css`   | Navigation, cards, layout primitives, badges, avatars and loading states                 |
+| `@glitchednexus/rai/overlays.css` | Dialogs, menus, sheets, alerts, tooltips and toasts                                      |
+| `@glitchednexus/rai/charts.css`   | Charts, DataTable, Pagination, StatTile and Meter                                        |
+| `@glitchednexus/rai/advanced.css` | Timeline, DiffView, TreeList, TreeTable and GanttChart                                   |
 
 Include groups for nested components too. UserMenu needs layout for Avatar, ConfirmDialog needs forms for its fields and GanttChart needs charts for its frame. The import lists in [src/styles](src/styles/) show the exact contents of each group.
 
@@ -301,6 +304,33 @@ Apps using Tailwind v4 can add this to their Tailwind input CSS and keep the usu
 
 This adds utilities such as `bg-rai-surface`, `text-rai-text`, `border-rai-border`, and `rounded-rai-control`. Apps that need a theme adjustment can override a `--rai-*` variable in app CSS loaded after `@glitchednexus/rai/styles.css`.
 
+## Text
+
+`Text` defaults to a span with body styling. Choose the HTML element with `as` and the appearance with `variant`. For example, use the same heading preset at different levels in the document outline.
+
+```tsx
+import { Stack, Text } from "@glitchednexus/rai";
+
+export function ProjectSummary() {
+  return (
+    <Stack gap={2}>
+      <Text as="h2" variant="heading">
+        Project access
+      </Text>
+      <Text as="p">Only team members can see this project.</Text>
+      <Text as="code" variant="code" size="sm">
+        PRJ-042
+      </Text>
+      <Text variant="caption" tone="success" weight="medium">
+        Access granted
+      </Text>
+    </Stack>
+  );
+}
+```
+
+The presets are `display`, `heading`, `body`, `label`, `caption` and `code`. Override any preset with `size` (xs, sm, md, lg, display), `weight` (light, regular, medium), `font` (body, mono) or `tone` (default, muted, info, success, warning, danger, inherit). Use `as="label"` with `htmlFor` for a form label. The styles ship in `core.css`.
+
 ## Logo
 
 [Lattice](src/brand/rai.svg) is Rai’s text-free mark. Its interwoven bars follow the 4px spacing grid. Import `@glitchednexus/rai/logo.svg` through an SVG asset loader. Keep its square proportions and transparent background. Use `alt="Rai"` when the mark stands alone and `alt=""` beside the visible name.
@@ -330,7 +360,7 @@ Download the SVGs under **Brand → Identity → Overview** or resolve them with
 Open **Foundations → Design guide → Overview** in Storybook. Switch between light, dark and system in the toolbar.
 
 1. **Colour.** Use the surface and text tokens for working areas. Use berry, ultramarine and jade for expressive areas. Keep dense work areas neutral. Pair danger colours with a descriptive label or error message.
-2. **Type.** Import `@glitchednexus/rai/fonts.css` alongside `@glitchednexus/rai/styles.css` to load self-hosted Geist and Geist Mono. Use 14px for controls, 16px for body copy and 18px for dialog titles at the default root size. Use mono for identifiers, timestamps, counts and statuses. Page titles scale from 32px to 40px. Use Light (300) for body text, Regular (400) for inputs, table values and metadata, and Medium (500) for headings, navigation, buttons and labels. The matching utilities are `font-rai-light`, `font-rai-regular` and `font-rai-medium`. The Tailwind alias is `font-rai-mono`.
+2. **Type.** The default stylesheet loads self-hosted Geist and Geist Mono. Use 14px for controls, 16px for body copy and 18px for dialog titles at the default root size. Use mono for identifiers, timestamps, counts and statuses. Page titles scale from 32px to 40px. Use Light (300) for body text, Regular (400) for inputs, table values and metadata, and Medium (500) for headings, navigation, buttons and labels. The matching utilities are `font-rai-light`, `font-rai-regular` and `font-rai-medium`. The Tailwind alias is `font-rai-mono`.
 3. **Geometry.** Use 4px, 8px, 12px and 16px spacing for compact layouts. Use `--rai-color-divider` for structural rules and `--rai-color-border` for control boundaries. Use 32px controls for compact toolbars, 40px by default and 48px for large actions. Use square corners across controls and panels, with underlined fields and softly elevated overlays. Set display headings in tightly spaced uppercase and keep body text in sentence case.
 4. **Interaction.** Input, Textarea and Select indicate focus with a thicker underline. Buttons, tabs, checkboxes, radios and switches use an offset keyboard focus ring. Pair invalid fields with FieldError. Use short colour transitions and respect the system motion preference.
 5. **Loading.** Loader uses dots by default. Use `variant="lattice"` for branded loading. Both variants respect reduced motion. Give it a task-specific accessible label. Use a progress bar when the completion fraction is known. Under reduced motion the dots stay static.
@@ -378,11 +408,11 @@ export function Workspace() {
 
 Page `h1` elements in `NavigationShell` and `BaseLayout` use the design guide’s responsive uppercase heading style. Use `rai-display` for the same treatment elsewhere, `rai-description` for muted supporting copy and `rai-metadata` for compact monospace details.
 
-The shell starts with the first page and tab selected. Set `defaultOpen` to start expanded. The sidebar shifts desktop content and covers the page on screens up to 48rem, where selecting a page closes the menu. Escape closes it and restores focus to the toggle. The slide respects reduced motion.
+The shell starts with the first page and tab selected. Set `defaultOpen` to start expanded. The sidebar opens below the header without changing the page width. It covers the full page area up to 48rem. Selecting a page keeps the drawer open on desktop and mobile. Use the close button, click outside the drawer or press Escape to dismiss it. Escape and clicks on the page backdrop return focus to the toggle. The slide respects reduced motion.
 
 To connect a router, supply `pageId` and `tabId` from the route and update the route through `onPageChange` and `onTabChange`. Clear the tab ID when switching pages. The app owns URL and history management.
 
-For custom navigation, use `BaseLayout` directly with `header`, `pageLayout` and an optional `sidebar`. Control it with `sidebarOpen` and use `sidebarId` to associate your toggle. The layout supplies the header and main landmarks. Give the app root zero outer margin for an edge-to-edge layout.
+For custom navigation, use `BaseLayout` directly with `header`, `pageLayout` and an optional `sidebar`. Control it with `sidebarOpen` and use `sidebarId` to associate your toggle. Pass `onSidebarDismiss` to handle clicks on the page backdrop and make the page inert while open. With a custom header, handle Escape and focus restoration in your app. The layout supplies the header and main landmarks. Give the app root zero outer margin for an edge-to-edge layout.
 
 ## Workspace components
 

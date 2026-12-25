@@ -1,5 +1,6 @@
 .rai-display,
-:where(.rai-layout-page) h1 {
+.rai-text[data-variant="display"],
+:where(.rai-layout-page) h1:where(:not(.rai-text)) {
   @apply font-rai text-rai-display uppercase;
   line-height: var(--rai-leading-display);
   letter-spacing: var(--rai-tracking-display);
