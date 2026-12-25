@@ -49,6 +49,7 @@ def test_select_and_rollback(
         **DATA,
         "namespace": "pay-dev",
         "status": "queued",
+        "rollout": {},
         "requested_by": user.username,
         "updated_at": api_datetime(target.updated_at),
     }

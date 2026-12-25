@@ -26,6 +26,7 @@ class Deployment(TimeStampedModel):
     requested_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="deployment_requests"
     )
+    rollout = models.JSONField(default=dict, blank=True)
     status = models.CharField(
         max_length=12, choices=DeploymentStatus, default=DeploymentStatus.QUEUED
     )

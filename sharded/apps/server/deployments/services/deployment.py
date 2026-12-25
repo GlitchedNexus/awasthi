@@ -11,6 +11,7 @@ from deployments.schemas import ApplicationConfig
 from environments.models import Placement
 from environments.services.environment import lock_approved_application
 from integrations.kubernetes.namespaces import NamespaceUnavailable, OwnershipConflict
+from integrations.kubernetes.rollouts import Report, observe_rollout
 from integrations.kubernetes.workloads import apply_workloads
 from provisioning.models import NamespaceStatus
 from provisioning.services import reconcile_namespace
@@ -63,15 +64,20 @@ def request_deployment(
             "revision": snapshot,
             "requested_by": actor,
             "status": DeploymentStatus.QUEUED,
+            "rollout": {},
         },
     )
     return deployment
 
 
-def _apply(target: Deployment) -> DeploymentStatus:
+def _unknown(reason: str) -> Report:
+    return {"state": "unknown", "reason": reason}
+
+
+def _apply(target: Deployment) -> tuple[DeploymentStatus, Report]:
     placement = target.placement
     if placement.environment.application.status != ApplicationStatus.APPROVED:
-        return DeploymentStatus.BLOCKED
+        return DeploymentStatus.BLOCKED, _unknown("ApplicationNotApproved")
     try:
         config = _check_target(placement, target.revision)
         state = reconcile_namespace(placement_id=placement.pk)
@@ -80,23 +86,34 @@ def _apply(target: Deployment) -> DeploymentStatus:
                 DeploymentStatus(state)
                 if state in (NamespaceStatus.FAILED, NamespaceStatus.CONFLICT)
                 else DeploymentStatus.BLOCKED
-            )
+            ), _unknown(f"Namespace{state.capitalize()}")
         # Namespace reconciliation can take several seconds. Recheck intent before writing.
         if not Deployment.objects.filter(pk=target.pk, updated_at=target.updated_at).exists():
-            return DeploymentStatus.QUEUED
+            return DeploymentStatus.QUEUED, {}
         apply_workloads(
             context=placement.cluster.code,
             namespace=placement.namespace,
             owner=str(placement.provisioning.owner_id),
             config=config,
         )
-    except ConflictError, ValidationError:
-        return DeploymentStatus.BLOCKED
+    except ConflictError as exc:
+        return DeploymentStatus.BLOCKED, _unknown(exc.message)
+    except ValidationError:
+        return DeploymentStatus.BLOCKED, _unknown("InvalidRevision")
     except OwnershipConflict:
-        return DeploymentStatus.CONFLICT
+        return DeploymentStatus.CONFLICT, _unknown("OwnershipConflict")
     except NamespaceUnavailable:
-        return DeploymentStatus.FAILED
-    return DeploymentStatus.APPLIED
+        return DeploymentStatus.FAILED, _unknown("ApplyFailed")
+    try:
+        report = observe_rollout(
+            context=placement.cluster.code,
+            namespace=placement.namespace,
+            owner=str(placement.provisioning.owner_id),
+            config=config,
+        )
+    except NamespaceUnavailable:
+        report = _unknown("ObservationUnavailable")
+    return DeploymentStatus.APPLIED, report
 
 
 def reconcile_deployments() -> Counter[DeploymentStatus]:
@@ -108,9 +125,9 @@ def reconcile_deployments() -> Counter[DeploymentStatus]:
             "placement__cluster",
             "placement__profile",
         ).get(pk=pk)
-        status = _apply(target)
+        status, report = _apply(target)
         Deployment.objects.filter(pk=pk, updated_at=target.updated_at).update(
-            status=status, updated_at=timezone.now()
+            status=status, rollout=report, updated_at=timezone.now()
         )
         counts[status] += 1
     return counts

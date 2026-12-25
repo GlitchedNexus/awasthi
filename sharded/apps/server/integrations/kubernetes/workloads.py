@@ -82,17 +82,17 @@ def manifests(config: ApplicationConfig, namespace: str, owner: str) -> dict[Key
     return result
 
 
-def _matches(current: Any, desired: Any) -> bool:
+def matches_manifest(current: Any, desired: Any) -> bool:
     """Compare managed fields, ignoring API defaults and omitted empty lists."""
     if isinstance(desired, dict) and isinstance(current, dict):
-        return all(_matches(current.get(key), value) for key, value in desired.items())
+        return all(matches_manifest(current.get(key), value) for key, value in desired.items())
     if isinstance(desired, list):
         if current is None:
             return not desired
         return (
             isinstance(current, list)
             and len(current) == len(desired)
-            and all(_matches(current[index], item) for index, item in enumerate(desired))
+            and all(matches_manifest(current[index], item) for index, item in enumerate(desired))
         )
     return bool(current == desired)
 
@@ -100,7 +100,7 @@ def _matches(current: Any, desired: Any) -> bool:
 def _patch(context: str, namespace: str, obj: Object, changes: Object) -> None:
     spec = obj["spec"]
     if all(
-        _matches(spec if path == "/spec" else spec.get(path.removeprefix("/spec/")), value)
+        matches_manifest(spec if path == "/spec" else spec.get(path.removeprefix("/spec/")), value)
         for path, value in changes.items()
     ):
         return

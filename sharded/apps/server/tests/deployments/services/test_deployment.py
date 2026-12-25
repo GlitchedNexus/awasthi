@@ -1,6 +1,8 @@
-from unittest.mock import patch
+from collections.abc import Iterator
+from unittest.mock import Mock, patch
 
 import pytest
+from django.apps import apps
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from pytest_django import DjangoAssertNumQueries
@@ -18,6 +20,12 @@ from tests.provisioning.factories import NamespaceFactory
 
 pytestmark = pytest.mark.django_db
 MODULE = "deployments.services.deployment."
+
+
+@pytest.fixture(autouse=True)
+def observe() -> Iterator[Mock]:
+    with patch(MODULE + "observe_rollout", return_value={"state": "ready"}) as mock:
+        yield mock
 
 
 def test_invalid_status() -> None:
@@ -49,16 +57,21 @@ def test_invalid_revision() -> None:
 
 
 @pytest.mark.parametrize(
-    ("status", "enabled"),
-    [(ApplicationStatus.SUSPENDED, True), (ApplicationStatus.APPROVED, False)],
+    ("status", "enabled", "reason"),
+    [
+        (ApplicationStatus.SUSPENDED, True, "ApplicationNotApproved"),
+        (ApplicationStatus.APPROVED, False, "This cluster is disabled."),
+    ],
 )
-def test_recheck(status: ApplicationStatus, enabled: bool) -> None:
-    DeploymentFactory.create(
+def test_recheck(status: ApplicationStatus, enabled: bool, reason: str) -> None:
+    target = DeploymentFactory.create(
         placement__environment__application__status=status, placement__cluster__enabled=enabled
     )
     with patch(MODULE + "reconcile_namespace") as ensure:
         assert reconcile_deployments() == {"blocked": 1}
     ensure.assert_not_called()
+    target.refresh_from_db()
+    assert target.rollout == {"state": "unknown", "reason": reason}
 
 
 @pytest.mark.parametrize(
@@ -80,6 +93,7 @@ def test_namespace(state: NamespaceStatus, result: str) -> None:
     apply.assert_not_called()
     target.refresh_from_db()
     assert target.status == result
+    assert target.rollout == {"state": "unknown", "reason": f"Namespace{state.capitalize()}"}
 
 
 def test_replaced_request() -> None:
@@ -99,7 +113,7 @@ def test_replaced_request() -> None:
     assert target.status == DeploymentStatus.QUEUED
 
 
-def test_independent_results() -> None:
+def test_independent_results(observe: Mock) -> None:
     first = DeploymentFactory.create()
     second = DeploymentFactory.create()
     third = DeploymentFactory.create()
@@ -118,6 +132,12 @@ def test_independent_results() -> None:
         "failed",
         "applied",
     ]
+    assert list(Deployment.objects.values_list("rollout", flat=True)) == [
+        {"state": "unknown", "reason": "OwnershipConflict"},
+        {"state": "unknown", "reason": "ApplyFailed"},
+        {"state": "ready"},
+    ]
+    observe.assert_called_once_with(**apply.call_args.kwargs)
     apply.assert_called_with(
         context=third.placement.cluster.code,
         namespace=third.placement.namespace,
@@ -183,3 +203,30 @@ def test_superseded_request_with_another_matching_timestamp() -> None:
         assert reconcile_deployments() == {"queued": 2}
     apply.assert_not_called()
     assert list(Deployment.objects.values_list("status", flat=True)) == ["applied", "applied"]
+
+
+def test_observation_recovery(observe: Mock) -> None:
+    target = DeploymentFactory.create()
+    NamespaceFactory.create(placement=target.placement)
+    observe.side_effect = [NamespaceUnavailable("private"), {"state": "ready"}, {"state": "ready"}]
+    with (
+        patch(MODULE + "reconcile_namespace", return_value=NamespaceStatus.READY),
+        patch(MODULE + "apply_workloads"),
+    ):
+        assert reconcile_deployments() == {"applied": 1}
+        target.refresh_from_db()
+        assert target.rollout == {"state": "unknown", "reason": "ObservationUnavailable"}
+        assert reconcile_deployments() == reconcile_deployments() == {"applied": 1}
+    events = apps.get_model("deployments", "DeploymentEvent")
+    assert list(events.objects.order_by("pgh_id").values_list("rollout", flat=True)) == [
+        {},
+        target.rollout,
+        {"state": "ready"},
+    ]
+
+
+def test_invalid_snapshot() -> None:
+    target = DeploymentFactory.create(revision__config={**config(), "workloads": {"jobs": {}}})
+    assert reconcile_deployments() == {"blocked": 1}
+    target.refresh_from_db()
+    assert target.rollout == {"state": "unknown", "reason": "InvalidRevision"}

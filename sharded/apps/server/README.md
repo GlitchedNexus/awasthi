@@ -328,7 +328,8 @@ workload names must start with a letter for Service compatibility.
 Run the worker separately from the API. Use a trusted server kubeconfig
 and review all queued targets before starting it. The worker uses the
 namespace permissions below, plus get, list, create and patch access to
-apps/v1 deployments and core/v1 services in the target namespaces. Only
+apps/v1 deployments and core/v1 services, plus list access to core/v1 pods
+in the target namespaces. Only
 grant deployment access to teams trusted to run code and read workload
 secrets in their own namespaces.
 
@@ -351,13 +352,41 @@ selecting managed pods. These objects are retained for rollback.
 | `blocked` | Eligibility or quota check failed. Existing workloads remain in place. |
 | `conflict` | A resource name or ownership check failed. |
 | `failed` | A Kubernetes operation failed. Partial changes can remain until the next pass. |
-| `applied` | Kubernetes accepted the requested objects. Check pod availability separately. |
+| `applied` | Kubernetes accepted the requested objects. See `rollout` for availability. |
 
 Use one worker per control plane. The worker rechecks intent after namespace
 provisioning and guards writes with object IDs and versions. Changes already
 in flight can finish after a newer request is saved. Subsequent passes retry
 and converge on the current target. The one-shot command exits nonzero if
 any target was not applied.
+
+### Rollout health and events
+
+Each new request clears `rollout` to `{}`. After applying resources the
+worker reads Deployments and pods for the placement. Check `rollout.state`
+alongside `status`. A successful one-shot command can still report a
+progressing or degraded rollout.
+
+| State | Meaning |
+|---|---|
+| `ready` | All controllers observed the current generation, replica counts match the request and all expected pods are running and ready. This includes scaling to zero once active pods are gone. |
+| `progressing` | The controller or pods have yet to converge. |
+| `degraded` | At least one workload has a failure reason, is missing or differs from the requested spec. |
+| `unknown` | See `rollout.reason`. For example, `ObservationUnavailable` means the worker could not read health after applying the workload. |
+
+`rollout.workloads` is keyed by workload name. Each entry lists its state,
+desired, updated, ready and available replica counts, reasons and pods.
+Pod entries contain name, phase, readiness, restart count including init
+containers and selected reasons such as `ImagePullBackOff` or `OOMKilled`.
+Terminating pods are ignored. Health describes the latest worker pass.
+Check `updated_at` for freshness.
+
+Use `GET /api/v1/deployments/payments/events/` with `registry:read` for a
+paginated timeline across the application's placements, newest first.
+Sharded records changes to the request, status or health in append-only
+history. Identical observations add no events. Polling can miss short-lived
+transitions. Raw Kubernetes messages, logs and environment values are
+excluded from health reports.
 
 ## Namespace provisioning
 

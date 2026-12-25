@@ -23,6 +23,7 @@ class DeploymentSerializer(serializers.ModelSerializer[Deployment]):
             "revision",
             "requested_by",
             "status",
+            "rollout",
             "updated_at",
         ]
 
