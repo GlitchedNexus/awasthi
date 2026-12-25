@@ -1,0 +1,7 @@
+# Local dependencies and pnpm artifacts
+node_modules/
+.pnpm-store/
+pnpm-debug.log*
+
+# macOS Finder metadata
+.DS_Store
