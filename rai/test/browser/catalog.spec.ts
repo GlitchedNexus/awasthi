@@ -154,6 +154,7 @@ test("@cross-browser Sign in, edit preferences and manage members", async ({ pag
   await expect(page.getByRole("status")).toContainText("Saved");
   await button("Open navigation").click();
   await button("Team").click();
+  await button("Close navigation").click();
   await page.getByLabel("Member name").fill("Alex");
   await button("Add member").click();
   await page.getByRole("combobox", { name: /Role for Alex/ }).click();
@@ -161,7 +162,9 @@ test("@cross-browser Sign in, edit preferences and manage members", async ({ pag
   await expect(page.getByRole("status")).toContainText("Role updated");
   await button("Remove Alex").click();
   await expect(page.getByRole("status")).toContainText("Alex removed");
+  await button("Open navigation").click();
   await button("Account").click();
+  await button("Close navigation").click();
   await expect(display).toHaveValue("Morgan");
   await expect(topics).toContainText("Comments");
 });
