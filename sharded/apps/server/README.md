@@ -117,7 +117,7 @@ apps/server/
     templates/            # sign-in and OAuth consent pages
     admin.py
     migrations/
-  deployments/            # Versioned workload definitions and immutable revision history
+  deployments/            # Immutable configuration revisions and deployment targets
   provisioning/           # Namespace ownership, reconciliation and observations
   profiles/               # Shared resource quotas for placements
   environments/           # Application environments and cluster placements
@@ -303,6 +303,62 @@ resubmit its `config` with the current revision number.
   configuration shape and consistency. Image availability, secret existence
   and placement capacity are outside this step.
 
+## Deployment execution
+
+Publishing a revision never queues it automatically. An owning-team maintainer
+or org admin can use `registry:write` to send a request to
+`POST /api/v1/deployments/payments/targets/` with this JSON body.
+
+```json
+{"environment":"dev","cluster":"minikube","revision":1}
+```
+
+The API returns 202 and records one desired revision per placement. Send
+another revision number to update or roll back just that placement. Use
+`GET /api/v1/deployments/payments/targets/` with `registry:read` to list the
+latest requests and observations. Visibility follows the environment rules.
+
+Both the placement and revision must belong to the approved application.
+The cluster must be enabled. Sharded checks the total replicas and sums
+CPU and memory limits multiplied by each workload's replica count against
+the placement profile. The check does not reserve capacity or account for
+other resources, terminating pods or cluster scheduling constraints. Web
+workload names must start with a letter for Service compatibility.
+
+Run the worker separately from the API. Use a trusted server kubeconfig
+and review all queued targets before starting it. The worker uses the
+namespace permissions below, plus get, list, create and patch access to
+apps/v1 deployments and core/v1 services in the target namespaces. Only
+grant deployment access to teams trusted to run code and read workload
+secrets in their own namespaces.
+
+```sh
+uv run python manage.py reconcile_deployments          # One pass over all targets
+uv run python manage.py reconcile_deployments --watch  # Repeat 30 seconds after each pass
+```
+
+The worker rechecks eligibility and reconciles the namespace baseline
+before applying workloads. It creates one Deployment per workload using
+`sharded-workload`, sets requests equal to limits and exposes web workloads
+through ClusterIP Services. No public ingress is created. Rolling updates
+use zero surge and one unavailable replica, so a single replica can have
+downtime. Removed workloads scale down to zero. Removed Services stop
+selecting managed pods. These objects are retained for rollback.
+
+| Status | Meaning |
+|---|---|
+| `queued` | Waiting for the worker to process the latest request. |
+| `blocked` | Eligibility or quota check failed. Existing workloads remain in place. |
+| `conflict` | A resource name or ownership check failed. |
+| `failed` | A Kubernetes operation failed. Partial changes can remain until the next pass. |
+| `applied` | Kubernetes accepted the requested objects. Check pod availability separately. |
+
+Use one worker per control plane. The worker rechecks intent after namespace
+provisioning and guards writes with object IDs and versions. Changes already
+in flight can finish after a newer request is saved. Subsequent passes retry
+and converge on the current target. The one-shot command exits nonzero if
+any target was not applied.
+
 ## Namespace provisioning
 
 Run `make migrate` before starting the worker. Install `kubectl` on the worker
@@ -363,7 +419,7 @@ The worker takes quota limits from each placement’s resource profile.
 
 Workloads must select `serviceAccountName: sharded-workload` and specify CPU
 and memory limits for each container unless the cluster supplies defaults.
-The namespace's default service account remains unchanged. The worker does
+The namespace's default service account remains unchanged. The namespace-only worker does
 not deploy workloads.
 
 Network enforcement requires a network plugin that supports NetworkPolicy.
