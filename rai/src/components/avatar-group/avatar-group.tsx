@@ -25,6 +25,7 @@ export function AvatarGroup({
       {rest.length > 0 && (
         <li>
           <Avatar
+            className="rai-avatar-count"
             size={size}
             name={rest.map((person) => person.name).join(", ")}
             initials={`+${rest.length}`}

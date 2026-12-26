@@ -354,3 +354,35 @@ test("@cross-browser FilterBar clears a registry and restores focus when reset d
   await expect(status).toHaveText("All statuses");
   await expect(page.getByRole("status")).toHaveText("Atlas, Signal, Beacon");
 });
+
+test("@cross-browser Workspace details fit a narrow screen with decorative branding", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const theme of ["light", "dark"] as const) {
+    await open(page, "components-description-list--workspace", theme);
+    await expect(page.getByRole("heading", { name: "Rai studio" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Alex Morgan, Taylor Wong" })).toHaveText("+2");
+    await expect(page.getByRole("img")).toHaveCount(4);
+    await expect(page.locator("kbd")).toHaveText(["Ctrl", "K"]);
+    expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    await audit(page);
+  }
+});
+
+test("@cross-browser Avatar images, fallback initials and large counts", async ({ page }) => {
+  await open(page, "components-avatar--image", "light");
+  const image = page.getByRole("img", { name: "Rai studio" }).locator("img");
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() => image.evaluate((el) => (el instanceof HTMLImageElement ? el.naturalWidth : 0)))
+    .toBeGreaterThan(0);
+  await open(page, "components-avatar--unavailable-image", "dark");
+  await expect(page.getByRole("img", { name: "Éva Park" })).toHaveText("ÉP");
+  await open(page, "components-avatar-group--large-team", "light");
+  const count = page.getByRole("img").filter({ hasText: "+100" });
+  await expect(count).toBeVisible();
+  expect(await count.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});

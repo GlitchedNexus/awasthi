@@ -352,6 +352,15 @@ export function ProjectSummary() {
 
 The presets are `display`, `heading`, `body`, `label`, `caption` and `code`. Override any preset with `size` (xs, sm, md, lg, display), `weight` (light, regular, medium), `font` (body, mono) or `tone` (default, muted, info, success, warning, danger, inherit). Use `as="label"` with `htmlFor` for a form label. The styles ship in `core.css`.
 
+## Workspace details
+
+Open **Description List → Workspace** in Storybook for a narrow layout combining text, a decorative logo, people and a keyboard shortcut.
+
+- Give each `DescriptionList` item a unique `term` and a `description` containing text or React content. Use `stacked` to put each value below its term.
+- Use one `Kbd` per key, such as `<Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>`. The app handles keyboard events.
+- Give `Avatar` a meaningful `name`. It falls back to first and last initials when `src` is absent or fails. Provide `initials` to override the abbreviation. Use `aria-hidden="true"` beside a visible copy of the same name.
+- Give `AvatarGroup` an accessible label and each member a stable `id`. The default limit is five visible members. The extra tile shows the remaining count and exposes their names to assistive technology. Set `limit={0}` for the count alone.
+
 ## Logo
 
 [Lattice](src/brand/rai.svg) is Rai’s text-free mark. Its interwoven bars follow the 4px spacing grid. Import `@glitchednexus/rai/logo.svg` through an SVG asset loader. Keep its square proportions and transparent background. Use `alt="Rai"` when the mark stands alone and `alt=""` beside the visible name.

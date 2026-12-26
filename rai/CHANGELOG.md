@@ -17,13 +17,14 @@ Replace `zai` imports with `@glitchednexus/rai` and update local dependencies to
 
 - Preview DonutChart, ScatterChart, Histogram and WaterfallChart with keyboard inspection, table views and a responsive analytics dashboard.
 
-- Preview Logo, AppSwitcher and UserMenu.
+- Preview AppSwitcher and UserMenu.
+- Text, Logo, Kbd, DescriptionList, Avatar and AvatarGroup are now established with their existing APIs. Avatar initials preserve combined characters in environments with Intl.Segmenter. Large overflow counts have room to expand.
 - FilterBar is now established with its existing controlled API. No migration is required.
 - Lattice favicon, app icon, pattern tile, Storybook downloads and a reduced-motion-aware Loader variant.
 - NavigationShell group disclosures, local DataTable pagination and resizable columns.
 - Isolated Next.js App Router check for the packed library and Tailwind v4.
 
-- Preview Accordion, Avatar, AvatarGroup, Banner, CodeBlock, DescriptionList and Kbd with a workspace details pattern.
+- Preview Accordion, Banner and CodeBlock with a workspace details pattern.
 - DataTable filtering, column visibility and translated selection labels.
 - Controlled NavigationShell visibility and customizable navigation labels.
 - DateRangePicker locale, direction and translated actions with an Arabic example.

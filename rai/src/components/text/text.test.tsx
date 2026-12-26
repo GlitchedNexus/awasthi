@@ -22,3 +22,15 @@ test("keeps heading semantics, native props and refs independent of presentation
   expect(heading).toHaveAttribute("id", "status");
   expect(heading).toHaveAttribute("data-variant", "caption");
 });
+
+test("a label styled as a caption still names its control", () => {
+  render(
+    <>
+      <Text as="label" variant="caption" htmlFor="project">
+        Project
+      </Text>
+      <input id="project" />
+    </>,
+  );
+  expect(screen.getByRole("textbox", { name: "Project" })).toBeVisible();
+});
