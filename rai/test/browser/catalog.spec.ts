@@ -247,8 +247,14 @@ test("@cross-browser Switch apps and clear a filtered project list", async ({ pa
   await expect(page.getByRole("button", { name: "Switch app, Library" })).toBeFocused();
   await open(page, "components-filter-bar--default", "dark");
   const search = page.getByRole("searchbox", { name: "Search projects" });
+  const status = page.getByRole("combobox", { name: "Status" });
+  await expect(page.getByRole("button", { name: "Reset filters" })).toHaveCount(0);
+  await status.click();
+  await page.getByRole("option", { name: "Archived" }).click();
+  await expect(page.getByRole("status")).toHaveText("Archive");
   await search.fill("archive");
-  await page.getByRole("checkbox", { name: "Active only" }).click();
+  await status.click();
+  await page.getByRole("option", { name: "Active", exact: true }).click();
   await expect(page.getByText("No matching projects")).toBeVisible();
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(search).toBeFocused();
@@ -319,4 +325,102 @@ test("Text presets and overrides use Rai typography", async ({ page }) => {
   await expect(page.getByText("Checks passed")).toHaveCSS("font-weight", "500");
   await expect(page.getByText("build-1024")).toHaveCSS("font-family", /Geist Mono/);
   await audit(page);
+});
+
+test("@cross-browser FilterBar clears a registry and restores focus when reset disappears", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page, "components-filter-bar--application-registry", "light");
+  const region = page.getByRole("search", { name: "Search applications" });
+  const search = region.getByRole("searchbox", { name: "Search applications" });
+  const status = region.getByRole("combobox", { name: "Status" });
+  const reset = region.getByRole("button", { name: "Clear filters" });
+  await expect(reset).toHaveCount(0);
+  await status.click();
+  await page.getByRole("option", { name: "Draft" }).click();
+  await expect(page.getByRole("status")).toHaveText("Signal");
+  await search.fill("Atlas");
+  await expect(page.getByRole("status")).toHaveText("No matching applications");
+  await expect(reset).toBeInViewport();
+  expect(await region.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    await region.evaluate((el) => el.clientWidth),
+  );
+  await audit(page);
+  await reset.press("Enter");
+  await expect(reset).toHaveCount(0);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(status).toHaveText("All statuses");
+  await expect(page.getByRole("status")).toHaveText("Atlas, Signal, Beacon");
+});
+
+test("@cross-browser Workspace details fit a narrow screen with decorative branding", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const theme of ["light", "dark"] as const) {
+    await open(page, "components-description-list--workspace", theme);
+    await expect(page.getByRole("heading", { name: "Rai studio" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Alex Morgan, Taylor Wong" })).toHaveText("+2");
+    await expect(page.getByRole("img")).toHaveCount(4);
+    await expect(page.locator("kbd")).toHaveText(["Ctrl", "K"]);
+    expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    await audit(page);
+  }
+});
+
+test("@cross-browser Avatar images, fallback initials and large counts", async ({ page }) => {
+  await open(page, "components-avatar--image", "light");
+  const image = page.getByRole("img", { name: "Rai studio" }).locator("img");
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() => image.evaluate((el) => (el instanceof HTMLImageElement ? el.naturalWidth : 0)))
+    .toBeGreaterThan(0);
+  await open(page, "components-avatar--unavailable-image", "dark");
+  await expect(page.getByRole("img", { name: "Éva Park" })).toHaveText("ÉP");
+  await open(page, "components-avatar-group--large-team", "light");
+  const count = page.getByRole("img").filter({ hasText: "+100" });
+  await expect(count).toBeVisible();
+  expect(await count.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("@cross-browser Channel setup keeps selections and moves focus across steps", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await open(page, "patterns-channel-setup--overview", "dark");
+  const review = page.getByRole("button", { name: "Review selection" });
+  await expect(review).toBeDisabled();
+  expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: "Select available channels" }).click();
+  await page.getByRole("button", { name: "Dismiss channel notice" }).press("Enter");
+  const trigger = page.getByRole("combobox", { name: "Publishing channels" });
+  await expect(trigger).toBeFocused();
+  await trigger.press("Enter");
+  await page.getByRole("option", { name: "Mobile", selected: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  const toggle = page.getByRole("button", { name: "Where will updates appear?" });
+  await toggle.press("Space");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle.locator("svg").first()).toHaveCSS("rotate", "none");
+  await expect(toggle.locator("svg").last()).toHaveCSS("rotate", "180deg");
+  await review.press("Enter");
+  await expect(page.getByRole("heading", { name: "Review channels" })).toBeFocused();
+  await expect(page.getByText("Web", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Channels", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Choose channels" })).toBeFocused();
+  await expect(trigger).toHaveText("Web");
+});
+
+test("@cross-browser MultiSelect wraps long options on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "components-multi-select--long-labels", "light");
+  await page.getByRole("combobox").click();
+  const list = page.getByRole("listbox");
+  await expect(page.getByRole("option")).toBeVisible();
+  expect(await list.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

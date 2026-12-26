@@ -13,7 +13,7 @@
   font-weight: var(--rai-weight-medium);
   min-block-size: var(--rai-control-height);
 }
-.rai-accordion-trigger[aria-expanded="true"] .rai-icon {
+.rai-accordion-trigger[aria-expanded="true"] > .rai-accordion-chevron {
   rotate: 180deg;
 }
 .rai-accordion-trigger[data-disabled] {

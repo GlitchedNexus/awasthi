@@ -1,3 +1,8 @@
 .rai-avatar-group {
   @apply m-0 flex list-none flex-wrap gap-1 p-0;
 }
+.rai-avatar-group .rai-avatar-count {
+  min-inline-size: max-content;
+  padding-inline: var(--rai-space);
+  box-sizing: border-box;
+}

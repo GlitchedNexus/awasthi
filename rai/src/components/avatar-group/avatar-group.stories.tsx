@@ -14,3 +14,12 @@ const meta = {
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
 export const Limited: StoryObj<typeof meta> = { args: { limit: 1 } };
+
+export const CountOnly: StoryObj<typeof meta> = { args: { limit: 0 } };
+
+export const LargeTeam: StoryObj<typeof meta> = {
+  args: {
+    limit: 2,
+    members: Array.from({ length: 102 }, (_, i) => ({ id: String(i), name: `Member ${i + 1}` })),
+  },
+};

@@ -51,3 +51,24 @@ test("disabled options remain unavailable to keyboard users", async () => {
   await user.keyboard("{Enter}");
   expect(screen.getByRole("option", { name: "Web", selected: true })).toBeVisible();
 });
+
+test("removing the last choice restores the placeholder and clears submitted values", async () => {
+  const user = userEvent.setup();
+  render(
+    <form aria-label="Publish">
+      <MultiSelect
+        triggerProps={{ "aria-label": "Channels" }}
+        name="channels"
+        defaultValue={["web"]}
+        placeholder="Choose channels"
+        options={[{ value: "web", label: "Web" }]}
+      />
+    </form>,
+  );
+  const trigger = screen.getByRole("combobox", { name: "Channels" });
+  await user.click(trigger);
+  await user.click(await screen.findByRole("option", { name: "Web", selected: true }));
+  await user.keyboard("{Escape}");
+  expect(trigger).toHaveTextContent("Choose channels");
+  expect(new FormData(screen.getByRole<HTMLFormElement>("form")).getAll("channels")).toEqual([]);
+});

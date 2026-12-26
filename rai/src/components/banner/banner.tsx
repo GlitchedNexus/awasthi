@@ -19,7 +19,13 @@ export function Banner({
         onDismiss ? (
           <>
             {action}
-            <Button size="sm" variant="secondary" aria-label={dismissLabel} onClick={onDismiss}>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              aria-label={dismissLabel}
+              onClick={onDismiss}
+            >
               <Icon icon={XIcon} />
             </Button>
           </>

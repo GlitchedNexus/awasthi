@@ -23,7 +23,7 @@ export function AccordionTrigger({
     <Base.Header render={<Heading />} className="rai-accordion-heading">
       <Base.Trigger {...props} className={withClassName("rai-accordion-trigger", className)}>
         {children}
-        <Icon icon={ChevronDownIcon} />
+        <Icon icon={ChevronDownIcon} className="rai-accordion-chevron" />
       </Base.Trigger>
     </Base.Header>
   );

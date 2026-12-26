@@ -58,6 +58,15 @@ Open **Foundations → Maturity → Catalog** to look up component families. Reg
 - **Preview** components can change in a minor release. Note changes and migration steps in the changelog.
 - **Established** components follow semantic versioning. Document a replacement and deprecate an API before removing it in a major release.
 
+### Promoting a component to Established
+
+- Review the public props, types and defaults against a real usage example. Resolve API changes while the family is in Preview.
+- Cover meaningful states and edge cases in Storybook. Check light and dark themes, density settings and narrow layouts with the shared tokens.
+- Test user-visible behaviour, including accessible names, keyboard and pointer interaction, focus and relevant disabled or invalid states. Run the relevant browser checks and review accessibility results.
+- Document usage and migration steps, move the family from Preview to Established in `src/maturity.json`, update the changelog and run `pnpm verify` to check the package and catalog.
+
+### Preparing a release
+
 Add release notes to **Unreleased** in [CHANGELOG.md](CHANGELOG.md). Run `pnpm release:prepare minor` to preview the next version and dated notes. Use `patch` for fixes or `major` for breaking changes. Append `--write` to update the local package version and move the pending notes under the new heading. Review the diff, run verification and commit both files together. This command leaves publishing and tagging to the maintainer.
 
 ## Browser checks
@@ -262,6 +271,15 @@ import { Calendar, DateRangePicker } from "@glitchednexus/rai";
 </>;
 ```
 
+### Interactive setup
+
+Open **Patterns → Channel setup → Overview** to try the four controls together. Select channels, review the choices and return to the completed step to edit them.
+
+- Give each `AccordionItem` a stable `value`. Match `headingLevel` on its trigger to the surrounding outline. The root accepts an array of open values, even in single-panel mode. Enable `multiple` to keep several panels open.
+- Use a `Banner` for a persistent page message. Danger messages announce urgently. Provide an `action` for the relevant task, and `onDismiss` to show the close button. The parent removes the banner and moves focus to the next useful control. Translate the close button with `dismissLabel`.
+- Keep the `MultiSelect` value in the parent to preserve choices when switching steps. Use `value` and `onValueChange` for a controlled selection, or `defaultValue` for an initial one.
+- After a step change, focus the new content heading so keyboard users can continue from there. Omit `onStepChange` for a read-only progress indicator.
+
 ### Membership and navigation controls
 
 - Use `FieldRoot` and `FieldLabel` around `MultiSelect`, `PasswordInput` and `PinInput`. Use `FieldError` for validation. Give each multi-select option a unique string value. The form receives repeated entries under its `name`.
@@ -343,6 +361,15 @@ export function ProjectSummary() {
 
 The presets are `display`, `heading`, `body`, `label`, `caption` and `code`. Override any preset with `size` (xs, sm, md, lg, display), `weight` (light, regular, medium), `font` (body, mono) or `tone` (default, muted, info, success, warning, danger, inherit). Use `as="label"` with `htmlFor` for a form label. The styles ship in `core.css`.
 
+## Workspace details
+
+Open **Description List → Workspace** in Storybook for a narrow layout combining text, a decorative logo, people and a keyboard shortcut.
+
+- Give each `DescriptionList` item a unique `term` and a `description` containing text or React content. Use `stacked` to put each value below its term.
+- Use one `Kbd` per key, such as `<Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>`. The app handles keyboard events.
+- Give `Avatar` a meaningful `name`. It falls back to first and last initials when `src` is absent or fails. Provide `initials` to override the abbreviation. Use `aria-hidden="true"` beside a visible copy of the same name.
+- Give `AvatarGroup` an accessible label and each member a stable `id`. The default limit is five visible members. The extra tile shows the remaining count and exposes their names to assistive technology. Set `limit={0}` for the count alone.
+
 ## Logo
 
 [Lattice](src/brand/rai.svg) is Rai’s text-free mark. Its interwoven bars follow the 4px spacing grid. Import `@glitchednexus/rai/logo.svg` through an SVG asset loader. Keep its square proportions and transparent background. Use `alt="Rai"` when the mark stands alone and `alt=""` beside the visible name.
@@ -388,6 +415,31 @@ import { Loader } from "@glitchednexus/rai";
 - **AppSwitcher** takes an `apps` array of unique IDs and labels. Pass the current app ID as `value`. Route or update state in `onValueChange`. Mark unavailable entries with `disabled`. The current item has a check mark.
 - **UserMenu** takes a display `name` and optional avatar `src`. Supply `MenuItem` and `MenuSeparator` children. The app owns account actions. Use the `label` prop to translate either menu trigger.
 - **FilterBar** takes a search `label`, controlled `query` and `onQueryChange`. Put extra filters in its children. Supply `onReset` to show the reset action. It clears the query, calls your handler to reset the other filters, then focuses search.
+
+### FilterBar in a registry
+
+Use a distinct `label` for each search region. Give each additional control its own accessible name. Keep filtering and result announcements in the parent. Omit `onReset` for search alone, or pass it only while a filter is active. The reset button never submits an enclosing form.
+
+```tsx
+<FilterBar
+  label="Search applications"
+  query={query}
+  onQueryChange={setQuery}
+  resetLabel="Clear filters"
+  onReset={query || status ? () => setStatus("") : undefined}
+>
+  <SelectRoot value={status} onValueChange={(value) => setStatus(value ?? "")}>
+    <SelectTrigger aria-label="Status" placeholder="All statuses" />
+    <SelectContent>
+      <SelectItem value="">All statuses</SelectItem>
+      <SelectItem value="Live">Live</SelectItem>
+      <SelectItem value="Draft">Draft</SelectItem>
+    </SelectContent>
+  </SelectRoot>
+</FilterBar>
+```
+
+See **Filter Bar → Application Registry** for a controlled status selector and an empty result state.
 
 ## Navigation
 
