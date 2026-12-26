@@ -1,10 +1,12 @@
 {
   "established": [
+    "accordion",
     "alert",
     "alert-dialog",
     "avatar",
     "avatar-group",
     "badge",
+    "banner",
     "bar-chart",
     "base-layout",
     "breadcrumbs",
@@ -36,6 +38,7 @@
     "logo",
     "menu",
     "meter",
+    "multi-select",
     "navigation-shell",
     "number-input",
     "page-header",
@@ -55,6 +58,7 @@
     "split-pane",
     "stack",
     "stat-tile",
+    "stepper",
     "switch",
     "tabs",
     "text",
@@ -68,20 +72,16 @@
     "tree-table"
   ],
   "preview": [
-    "accordion",
     "app-switcher",
-    "banner",
     "calendar",
     "code-block",
     "context-menu",
     "date-range-picker",
     "donut-chart",
     "histogram",
-    "multi-select",
     "password-input",
     "pin-input",
     "scatter-chart",
-    "stepper",
     "user-menu",
     "waterfall-chart"
   ]

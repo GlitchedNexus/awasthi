@@ -271,6 +271,15 @@ import { Calendar, DateRangePicker } from "@glitchednexus/rai";
 </>;
 ```
 
+### Interactive setup
+
+Open **Patterns → Channel setup → Overview** to try the four controls together. Select channels, review the choices and return to the completed step to edit them.
+
+- Give each `AccordionItem` a stable `value`. Match `headingLevel` on its trigger to the surrounding outline. The root accepts an array of open values, even in single-panel mode. Enable `multiple` to keep several panels open.
+- Use a `Banner` for a persistent page message. Danger messages announce urgently. Provide an `action` for the relevant task, and `onDismiss` to show the close button. The parent removes the banner and moves focus to the next useful control. Translate the close button with `dismissLabel`.
+- Keep the `MultiSelect` value in the parent to preserve choices when switching steps. Use `value` and `onValueChange` for a controlled selection, or `defaultValue` for an initial one.
+- After a step change, focus the new content heading so keyboard users can continue from there. Omit `onStepChange` for a read-only progress indicator.
+
 ### Membership and navigation controls
 
 - Use `FieldRoot` and `FieldLabel` around `MultiSelect`, `PasswordInput` and `PinInput`. Use `FieldError` for validation. Give each multi-select option a unique string value. The form receives repeated entries under its `name`.

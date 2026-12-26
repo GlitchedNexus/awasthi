@@ -23,7 +23,7 @@ export function MultiSelect({
         className={withClassName("rai-multi-select", triggerProps?.className)}
         placeholder={placeholder}
       />
-      <SelectContent>
+      <SelectContent className="rai-multi-select-popup">
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}

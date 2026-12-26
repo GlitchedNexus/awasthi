@@ -1,4 +1,5 @@
-.rai-multi-select .rai-select-value {
+.rai-multi-select .rai-select-value,
+.rai-multi-select-popup .rai-select-item {
   @apply whitespace-normal text-start;
   overflow-wrap: anywhere;
 }

@@ -24,13 +24,14 @@ Replace `zai` imports with `@glitchednexus/rai` and update local dependencies to
 - NavigationShell group disclosures, local DataTable pagination and resizable columns.
 - Isolated Next.js App Router check for the packed library and Tailwind v4.
 
-- Preview Accordion, Banner and CodeBlock with a workspace details pattern.
+- Accordion, Banner, MultiSelect and Stepper are now established with their existing APIs. Only the accordion chevron rotates when expanded. Banner actions and long multi-select options wrap in narrow layouts.
+- Preview CodeBlock with a workspace details pattern.
 - DataTable filtering, column visibility and translated selection labels.
 - Controlled NavigationShell visibility and customizable navigation labels.
 - DateRangePicker locale, direction and translated actions with an Arabic example.
 - Local package setup guide for Sharded, workspace screenshots and cross-browser interaction tests.
 
-- Preview Calendar, DateRangePicker, ContextMenu, Stepper, MultiSelect, PasswordInput and PinInput.
+- Preview Calendar, DateRangePicker, ContextMenu, PasswordInput and PinInput.
 - Membership templates for sign-in, profile settings and team management.
 - Component maturity catalog, browser interaction checks and compressed size budgets.
 

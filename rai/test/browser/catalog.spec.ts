@@ -386,3 +386,41 @@ test("@cross-browser Avatar images, fallback initials and large counts", async (
   await expect(count).toBeVisible();
   expect(await count.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
+
+test("@cross-browser Channel setup keeps selections and moves focus across steps", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await open(page, "patterns-channel-setup--overview", "dark");
+  const review = page.getByRole("button", { name: "Review selection" });
+  await expect(review).toBeDisabled();
+  expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: "Select available channels" }).click();
+  await page.getByRole("button", { name: "Dismiss channel notice" }).press("Enter");
+  const trigger = page.getByRole("combobox", { name: "Publishing channels" });
+  await expect(trigger).toBeFocused();
+  await trigger.press("Enter");
+  await page.getByRole("option", { name: "Mobile", selected: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  const toggle = page.getByRole("button", { name: "Where will updates appear?" });
+  await toggle.press("Space");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle.locator("svg").first()).toHaveCSS("rotate", "none");
+  await expect(toggle.locator("svg").last()).toHaveCSS("rotate", "180deg");
+  await review.press("Enter");
+  await expect(page.getByRole("heading", { name: "Review channels" })).toBeFocused();
+  await expect(page.getByText("Web", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Channels", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Choose channels" })).toBeFocused();
+  await expect(trigger).toHaveText("Web");
+});
+
+test("@cross-browser MultiSelect wraps long options on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "components-multi-select--long-labels", "light");
+  await page.getByRole("combobox").click();
+  const list = page.getByRole("listbox");
+  await expect(page.getByRole("option")).toBeVisible();
+  expect(await list.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
