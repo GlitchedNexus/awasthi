@@ -17,7 +17,8 @@ Replace `zai` imports with `@glitchednexus/rai` and update local dependencies to
 
 - Preview DonutChart, ScatterChart, Histogram and WaterfallChart with keyboard inspection, table views and a responsive analytics dashboard.
 
-- Preview Logo, AppSwitcher, UserMenu and FilterBar.
+- Preview Logo, AppSwitcher and UserMenu.
+- FilterBar is now established with its existing controlled API. No migration is required.
 - Lattice favicon, app icon, pattern tile, Storybook downloads and a reduced-motion-aware Loader variant.
 - NavigationShell group disclosures, local DataTable pagination and resizable columns.
 - Isolated Next.js App Router check for the packed library and Tailwind v4.

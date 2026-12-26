@@ -58,6 +58,15 @@ Open **Foundations → Maturity → Catalog** to look up component families. Reg
 - **Preview** components can change in a minor release. Note changes and migration steps in the changelog.
 - **Established** components follow semantic versioning. Document a replacement and deprecate an API before removing it in a major release.
 
+### Promoting a component to Established
+
+- Review the public props, types and defaults against a real usage example. Resolve API changes while the family is in Preview.
+- Cover meaningful states and edge cases in Storybook. Check light and dark themes, density settings and narrow layouts with the shared tokens.
+- Test user-visible behaviour, including accessible names, keyboard and pointer interaction, focus and relevant disabled or invalid states. Run the relevant browser checks and review accessibility results.
+- Document usage and migration steps, move the family from Preview to Established in `src/maturity.json`, update the changelog and run `pnpm verify` to check the package and catalog.
+
+### Preparing a release
+
 Add release notes to **Unreleased** in [CHANGELOG.md](CHANGELOG.md). Run `pnpm release:prepare minor` to preview the next version and dated notes. Use `patch` for fixes or `major` for breaking changes. Append `--write` to update the local package version and move the pending notes under the new heading. Review the diff, run verification and commit both files together. This command leaves publishing and tagging to the maintainer.
 
 ## Browser checks
@@ -388,6 +397,31 @@ import { Loader } from "@glitchednexus/rai";
 - **AppSwitcher** takes an `apps` array of unique IDs and labels. Pass the current app ID as `value`. Route or update state in `onValueChange`. Mark unavailable entries with `disabled`. The current item has a check mark.
 - **UserMenu** takes a display `name` and optional avatar `src`. Supply `MenuItem` and `MenuSeparator` children. The app owns account actions. Use the `label` prop to translate either menu trigger.
 - **FilterBar** takes a search `label`, controlled `query` and `onQueryChange`. Put extra filters in its children. Supply `onReset` to show the reset action. It clears the query, calls your handler to reset the other filters, then focuses search.
+
+### FilterBar in a registry
+
+Use a distinct `label` for each search region. Give each additional control its own accessible name. Keep filtering and result announcements in the parent. Omit `onReset` for search alone, or pass it only while a filter is active. The reset button never submits an enclosing form.
+
+```tsx
+<FilterBar
+  label="Search applications"
+  query={query}
+  onQueryChange={setQuery}
+  resetLabel="Clear filters"
+  onReset={query || status ? () => setStatus("") : undefined}
+>
+  <SelectRoot value={status} onValueChange={(value) => setStatus(value ?? "")}>
+    <SelectTrigger aria-label="Status" placeholder="All statuses" />
+    <SelectContent>
+      <SelectItem value="">All statuses</SelectItem>
+      <SelectItem value="Live">Live</SelectItem>
+      <SelectItem value="Draft">Draft</SelectItem>
+    </SelectContent>
+  </SelectRoot>
+</FilterBar>
+```
+
+See **Filter Bar → Application Registry** for a controlled status selector and an empty result state.
 
 ## Navigation
 

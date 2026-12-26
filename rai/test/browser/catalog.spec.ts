@@ -247,8 +247,14 @@ test("@cross-browser Switch apps and clear a filtered project list", async ({ pa
   await expect(page.getByRole("button", { name: "Switch app, Library" })).toBeFocused();
   await open(page, "components-filter-bar--default", "dark");
   const search = page.getByRole("searchbox", { name: "Search projects" });
+  const status = page.getByRole("combobox", { name: "Status" });
+  await expect(page.getByRole("button", { name: "Reset filters" })).toHaveCount(0);
+  await status.click();
+  await page.getByRole("option", { name: "Archived" }).click();
+  await expect(page.getByRole("status")).toHaveText("Archive");
   await search.fill("archive");
-  await page.getByRole("checkbox", { name: "Active only" }).click();
+  await status.click();
+  await page.getByRole("option", { name: "Active", exact: true }).click();
   await expect(page.getByText("No matching projects")).toBeVisible();
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(search).toBeFocused();
@@ -319,4 +325,32 @@ test("Text presets and overrides use Rai typography", async ({ page }) => {
   await expect(page.getByText("Checks passed")).toHaveCSS("font-weight", "500");
   await expect(page.getByText("build-1024")).toHaveCSS("font-family", /Geist Mono/);
   await audit(page);
+});
+
+test("@cross-browser FilterBar clears a registry and restores focus when reset disappears", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page, "components-filter-bar--application-registry", "light");
+  const region = page.getByRole("search", { name: "Search applications" });
+  const search = region.getByRole("searchbox", { name: "Search applications" });
+  const status = region.getByRole("combobox", { name: "Status" });
+  const reset = region.getByRole("button", { name: "Clear filters" });
+  await expect(reset).toHaveCount(0);
+  await status.click();
+  await page.getByRole("option", { name: "Draft" }).click();
+  await expect(page.getByRole("status")).toHaveText("Signal");
+  await search.fill("Atlas");
+  await expect(page.getByRole("status")).toHaveText("No matching applications");
+  await expect(reset).toBeInViewport();
+  expect(await region.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    await region.evaluate((el) => el.clientWidth),
+  );
+  await audit(page);
+  await reset.press("Enter");
+  await expect(reset).toHaveCount(0);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(status).toHaveText("All statuses");
+  await expect(page.getByRole("status")).toHaveText("Atlas, Signal, Beacon");
 });
