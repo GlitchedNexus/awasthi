@@ -60,6 +60,16 @@ Keep sibling application imports, routing, data fetching and application-specifi
 
 Place extracted production helpers in the narrowest suitable internal area. Keep shared example data in fixtures and family-specific helpers with their owner.
 
+## Check boundaries
+
+Run `pnpm check` from `rai/`. Oxlint reports runtime cycles and self-imports under ARC-007. Run `pnpm check:boundaries` on its own to trace a folder violation to the importing file, line and rule. The [boundary tests](../../test/boundaries.test.mjs) resolve literal TypeScript imports and re-exports, including directory imports and dynamic imports with a literal path.
+
+For ARC-005, use `import type { TreeMove } from "../index"`. With Rai’s TypeScript settings, `import { type TreeMove }` can leave an empty runtime import.
+
+For ARC-008, run `pnpm build && pnpm test:package`. The [public API baseline](../../test/public-api.json) records package paths, their targets, runtime names and type-only names. For an intentional API change, review the diff and edit the affected entries by hand. Add a [consumer example](../../test/consumer/contracts.ts) for changed type contracts. The name check alone cannot detect signature changes.
+
+Review computed paths, CSS dependencies, application-specific logic and ownership decisions manually.
+
 ## Review an internal move
 
 1. Check every importer, including tests, stories and stylesheet entry points. Preserve the public names, types and package paths.

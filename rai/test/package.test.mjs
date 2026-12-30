@@ -100,6 +100,35 @@ import {
 import { CheckIcon } from "lucide-react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
+import ts from "typescript";
+import pkg from "../package.json" with { type: "json" };
+import api from "./public-api.json" with { type: "json" };
+
+await test("ARC-008 package paths and built exports match the reviewed public API", async () => {
+  assert.deepEqual(pkg.exports, api.entryPoints);
+  const runtime = await import("@glitchednexus/rai");
+  assert.deepEqual(Object.keys(runtime).sort(), api.runtime);
+
+  const entry = pkg.exports["."].types;
+  const program = ts.createProgram([entry], { noLib: true, noResolve: true });
+  const checker = program.getTypeChecker();
+  const module = checker.getSymbolAtLocation(program.getSourceFile(entry));
+  const names = checker.getExportsOfModule(module).map((symbol) => symbol.name);
+  assert.deepEqual(names.sort(), [...api.runtime, ...api.types].sort());
+});
+
+await test("ARC-008 private helpers and fixtures cannot be imported from the package", async () => {
+  for (const path of [
+    "internal/tree/tree-core",
+    "fixtures/charts",
+    "src/internal/utils/class-name",
+    "src/fixtures/tree",
+  ]) {
+    await assert.rejects(import(`@glitchednexus/rai/${path}`), {
+      code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
+    });
+  }
+});
 
 await test("the public component entry keeps its client boundary and renders on the server", () => {
   const entry = readFileSync(new URL(import.meta.resolve("@glitchednexus/rai")), "utf8");

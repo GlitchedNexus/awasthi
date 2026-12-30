@@ -14,7 +14,8 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 | Command                    | Checks or output                                                       |
 | -------------------------- | ---------------------------------------------------------------------- |
-| `pnpm check`               | Vite+ formatting, lint, and TypeScript checks                          |
+| `pnpm check`               | Formatting, lint, types and import boundaries                          |
+| `pnpm check:boundaries`    | [Source import rules](architecture.md#check-boundaries)                |
 | `pnpm exec vp check --fix` | Formatting and lint fixes                                              |
 | `pnpm test`                | Component behavior and accessible semantics                            |
 | `pnpm build`               | JavaScript, declarations, and CSS in `dist/`                           |
