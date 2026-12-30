@@ -23,7 +23,7 @@ Each component has a folder under `src/components/` for its implementation, styl
 | `pnpm report:css`          | Rebuild CSS and report raw, gzip and Brotli sizes by bundle and source |
 | `pnpm build:storybook`     | Static component catalog in `storybook-static/`                        |
 
-`pnpm verify` runs the same checks as the **Verify Rai** CI job. See [AGENTS.md](../../AGENTS.md) for the numbered contribution rules.
+`pnpm verify` runs the same checks as the **Verify Rai** CI job. See [RAI-007](../../AGENTS.md#rai-007-verification) for verification requirements.
 
 See [testing](testing.md) for package and browser checks.
 

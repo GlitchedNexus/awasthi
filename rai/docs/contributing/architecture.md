@@ -1,6 +1,6 @@
 # Source layout and import boundaries
 
-[Rai documentation](../README.md) · [Contributing](../../CONTRIBUTING.md)
+[Rai documentation](../README.md) · [Contributing](../../CONTRIBUTING.md) · [Rule registry](rules.md)
 
 Start in the component family that owns the behaviour. When another family needs the same code, decide whether the original family still owns it or the two families share a responsibility.
 
@@ -20,16 +20,45 @@ A second consumer is a reason to review ownership. For example, Avatar still own
 
 ## Follow dependency direction
 
-- **R1. Production code.** Keep fixtures, family-local sample data, tests, stories and templates out of the dependency graph rooted at `src/index.ts`.
-- **R2. Components.** Import implementations directly. Importing the public entry point inside a component can introduce a cycle through its own re-export.
-- **R3. Internals.** Use direct imports for shared helpers. An internal renderer can depend on a specific primitive such as Icon. Keep the public entry point out of internal modules.
-- **R4. Component composition.** Reuse existing components through their defining modules. For example, a component can import `Button` from `../button/button`.
-- **R5. Fixtures.** Share data and pure helpers without importing stories, tests or runtime components. Use type-only imports for public contracts, as in [the tree fixture](../../src/fixtures/tree.ts).
-- **R6. Templates.** Compose the public API through `../index` in repository templates. Show `@glitchednexus/rai` in examples intended for copying into an application.
-- **R7. Cycles.** Keep runtime imports acyclic. If two families need each other, review ownership and extract their common dependency where appropriate.
-- **R8. Public API.** Keep internal paths out of the `exports` map in [package.json](../../package.json). Types deliberately re-exported by [the public entry point](../../src/index.ts) remain supported even when their definitions live in `internal/`.
-- **R9. Package independence.** Keep sibling application imports, routing, data fetching and application-specific business logic outside Rai.
-- **R10. Shared implementation.** Place extracted production helpers in the narrowest suitable internal area. Keep shared example data in fixtures and family-specific helpers with their owner.
+### ARC-001 Production code
+
+Keep fixtures, family-local sample data, tests, stories and templates out of the dependency graph rooted at `src/index.ts`.
+
+### ARC-002 Components
+
+Import implementations directly. Importing the public entry point inside a component can introduce a cycle through its own re-export.
+
+### ARC-003 Internals
+
+Use direct imports for shared helpers. An internal renderer can depend on a specific primitive such as Icon. Keep the public entry point out of internal modules.
+
+### ARC-004 Component composition
+
+Reuse existing components through their defining modules. For example, a component can import `Button` from `../button/button`.
+
+### ARC-005 Fixtures
+
+Share data and pure helpers without importing stories, tests or runtime components. Use type-only imports for public contracts, as in [the tree fixture](../../src/fixtures/tree.ts).
+
+### ARC-006 Templates
+
+Compose the public API through `../index` in repository templates. Show `@glitchednexus/rai` in examples intended for copying into an application.
+
+### ARC-007 Cycles
+
+Keep runtime imports acyclic. If two families need each other, review ownership and extract their common dependency where appropriate.
+
+### ARC-008 Public API
+
+Keep internal paths out of the `exports` map in [package.json](../../package.json). Types deliberately re-exported by [the public entry point](../../src/index.ts) remain supported even when their definitions live in `internal/`.
+
+### ARC-009 Package independence
+
+Keep sibling application imports, routing, data fetching and application-specific business logic outside Rai.
+
+### ARC-010 Shared implementation
+
+Place extracted production helpers in the narrowest suitable internal area. Keep shared example data in fixtures and family-specific helpers with their owner.
 
 ## Review an internal move
 
