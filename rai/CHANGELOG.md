@@ -2,13 +2,33 @@
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-30
+
+### Upgrading from 0.1.0
+
+- `styles.css` now includes self-hosted Geist and Geist Mono. Remove the separate `fonts.css` import when using the full bundle. Apps that load their own fonts can use `styles-no-fonts.css`. Modular stylesheets still support a separate `fonts.css` import.
+- `NavigationShell` keeps the navigation overlay open after page selection. Use Escape, the close button or the backdrop to dismiss it. `BaseLayout` now accepts `onSidebarDismiss` for a dismissible sidebar.
+
+### Added
+
+- `Text` and `TextProps` provide typography presets and token overrides independently of the HTML element.
+- Storybook includes new application registry, workspace and channel setup examples.
+
+### Changed
+
+- Accordion, Avatar, AvatarGroup, Banner, DescriptionList, FilterBar, Kbd, Logo, MultiSelect and Stepper moved from Preview to Established with their existing APIs. Text is also Established.
+- The maturity catalog lists TreeList and TreeTable separately. Their package imports stay the same.
+
+### Fixed
+
+- Avatar initials preserve combined characters when `Intl.Segmenter` is available. AvatarGroup overflow counts expand to fit larger numbers.
+- Expanding an accordion rotates only its chevron. Banner actions and long MultiSelect options wrap in narrow layouts.
+
+## 0.1.0 — 2026-12-18
+
 ### Migration to Rai
 
 Replace `zai` imports with `@glitchednexus/rai` and update local dependencies to point to `rai/`. Rename the CSS layer to `rai` and replace the `zai-` prefix with `rai-` in classes, custom properties, Tailwind utilities and data attributes. The Lattice mark keeps its existing shape.
-
-### Stylesheet imports
-
-`styles.css` now includes self-hosted Geist and Geist Mono. Remove the extra `fonts.css` import when using the full bundle. Apps with their own font loader can switch to `styles-no-fonts.css`. The modular bundles still support a separate `fonts.css` import.
 
 ### Added
 
@@ -17,21 +37,18 @@ Replace `zai` imports with `@glitchednexus/rai` and update local dependencies to
 
 - Preview DonutChart, ScatterChart, Histogram and WaterfallChart with keyboard inspection, table views and a responsive analytics dashboard.
 
-- Preview AppSwitcher and UserMenu.
-- Text, Logo, Kbd, DescriptionList, Avatar and AvatarGroup are now established with their existing APIs. Avatar initials preserve combined characters in environments with Intl.Segmenter. Large overflow counts have room to expand.
-- FilterBar is now established with its existing controlled API. No migration is required.
+- Preview Logo, AppSwitcher, UserMenu and FilterBar.
 - Lattice favicon, app icon, pattern tile, Storybook downloads and a reduced-motion-aware Loader variant.
 - NavigationShell group disclosures, local DataTable pagination and resizable columns.
 - Isolated Next.js App Router check for the packed library and Tailwind v4.
 
-- Accordion, Banner, MultiSelect and Stepper are now established with their existing APIs. Only the accordion chevron rotates when expanded. Banner actions and long multi-select options wrap in narrow layouts.
-- Preview CodeBlock with a workspace details pattern.
+- Preview Accordion, Avatar, AvatarGroup, Banner, CodeBlock, DescriptionList and Kbd with a workspace details pattern.
 - DataTable filtering, column visibility and translated selection labels.
 - Controlled NavigationShell visibility and customizable navigation labels.
 - DateRangePicker locale, direction and translated actions with an Arabic example.
 - Local package setup guide for Sharded, workspace screenshots and cross-browser interaction tests.
 
-- Preview Calendar, DateRangePicker, ContextMenu, PasswordInput and PinInput.
+- Preview Calendar, DateRangePicker, ContextMenu, Stepper, MultiSelect, PasswordInput and PinInput.
 - Membership templates for sign-in, profile settings and team management.
 - Component maturity catalog, browser interaction checks and compressed size budgets.
 

@@ -1,6 +1,6 @@
 {
   "name": "@glitchednexus/rai",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React 19 components, charts and design tokens with modular CSS and optional Tailwind CSS v4 support.",
   "keywords": [
     "charts",
