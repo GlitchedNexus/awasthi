@@ -90,7 +90,8 @@
   "scripts": {
     "prepack": "pnpm build",
     "build": "vp pack --minify && pnpm build:css && node scripts/export-tokens.mjs",
-    "check": "vp check",
+    "check": "vp check && pnpm check:boundaries",
+    "check:boundaries": "node --test test/boundaries.test.mjs",
     "brand": "node scripts/brand.mjs",
     "palette": "node scripts/generate-palette.mjs",
     "check:colors": "node scripts/generate-palette.mjs --check && node scripts/check-colors.mjs && node scripts/brand.mjs --check",
