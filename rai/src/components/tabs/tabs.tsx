@@ -1,6 +1,6 @@
 import { Tabs } from "@base-ui/react/tabs";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export const TabsRoot = Tabs.Root;
 

@@ -1,7 +1,7 @@
 import { scaleLinear } from "d3-scale";
 import { line } from "d3-shape";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type SparklineProps = Omit<ComponentProps<"span">, "children"> & {
   /** Values in time order. Null leaves a gap. */

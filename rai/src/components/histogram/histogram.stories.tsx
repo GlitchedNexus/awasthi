@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Histogram } from "./histogram";
-import { builds } from "../chart/story-data";
+import { builds } from "../../fixtures/charts";
 const meta = {
   title: "Data Visualization/Histogram",
   component: Histogram,

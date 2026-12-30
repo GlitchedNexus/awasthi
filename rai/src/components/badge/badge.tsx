@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Icon, type LucideIcon } from "../icon/icon";
 
 export type BadgeProps = ComponentProps<"span"> & {

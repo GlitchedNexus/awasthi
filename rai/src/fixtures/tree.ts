@@ -1,5 +1,5 @@
 // Sample data and helpers for tree stories and tests.
-import type { TreeMove } from "./tree-core";
+import type { TreeMove } from "../index";
 
 export type FileNode = {
   id: string;

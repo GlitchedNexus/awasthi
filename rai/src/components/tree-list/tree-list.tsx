@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { useTree, type TreeOptions } from "../../internal/tree/tree-core";
 import { TreeRowLead, TreeStatus, rowClick } from "../../internal/tree/tree-parts";
 

@@ -1,7 +1,7 @@
 import { scaleLinear, scalePoint, scaleTime, scaleUtc } from "d3-scale";
 import { area as areaShape, line as lineShape, stack, stackOffsetNone } from "d3-shape";
 import type { ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import {
   ChartFrame,
   ChartLegend,

@@ -1,6 +1,6 @@
 import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type BreadcrumbsProps = ComponentProps<"nav">;
 

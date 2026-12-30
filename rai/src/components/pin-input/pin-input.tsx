@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { OTPField } from "@base-ui/react/otp-field";
 
 export type PinInputProps = Omit<ComponentProps<typeof OTPField.Root>, "children" | "length"> & {

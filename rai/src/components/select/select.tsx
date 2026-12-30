@@ -1,7 +1,7 @@
 import { Select } from "@base-ui/react/select";
 import type { ComponentProps } from "react";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Icon } from "../icon/icon";
 
 export const SelectRoot = Select.Root;

@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { ChartFrame, ChartPlot, ChartTooltip, labelStep, type ChartLabels } from "../chart/chart";
 import { numberFormatter, textWidth, useElementWidth } from "../chart/chart-core";
 import { DataTable } from "../data-table/data-table";

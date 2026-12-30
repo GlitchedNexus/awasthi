@@ -1,6 +1,6 @@
 import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from "lucide-react";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Icon } from "../icon/icon";
 import { Sparkline } from "../sparkline/sparkline";
 

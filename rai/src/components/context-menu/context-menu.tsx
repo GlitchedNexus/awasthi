@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { ContextMenu as Base } from "@base-ui/react/context-menu";
 export { MenuItem as ContextMenuItem, MenuSeparator as ContextMenuSeparator } from "../menu/menu";
 export const ContextMenuRoot = Base.Root;

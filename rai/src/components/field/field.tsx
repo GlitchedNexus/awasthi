@@ -1,6 +1,6 @@
 import { Field } from "@base-ui/react/field";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export function FieldRoot({ className, ...props }: ComponentProps<typeof Field.Root>) {
   return <Field.Root {...props} className={withClassName("rai-field", className)} />;

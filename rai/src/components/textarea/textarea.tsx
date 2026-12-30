@@ -1,6 +1,6 @@
 import { Field } from "@base-ui/react/field";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type TextareaProps = Omit<ComponentProps<"textarea">, "children" | "className" | "style"> &
   Pick<Field.Control.Props, "className" | "style" | "onValueChange">;

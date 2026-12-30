@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { Icon, type LucideIcon } from "../icon/icon";
 

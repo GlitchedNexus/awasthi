@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 export type FileUploadProps = Omit<
   ComponentProps<"input">,
   "type" | "value" | "defaultValue" | "children"

@@ -2,7 +2,7 @@ import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { MenuRoot, MenuTrigger, MenuContent, MenuItem } from "../menu/menu";
 import { Button, type ButtonProps } from "../button/button";
 import { Icon } from "../icon/icon";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type AppSwitcherProps = Omit<ButtonProps, "children" | "onSelect" | "value" | "onChange"> & {
   apps: readonly { id: string; label: string; disabled?: boolean }[];

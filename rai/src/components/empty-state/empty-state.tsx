@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type EmptyStateProps = Omit<ComponentProps<"div">, "children" | "title"> & {
   title: ReactNode;

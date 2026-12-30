@@ -9,3 +9,4 @@
 7. **Verification.** Run `pnpm verify` from `rai/` before requesting review. It checks formatting, linting, types, behavior tests, package consumption, and the Storybook build. Commit `pnpm-lock.yaml` when changing dependencies.
 8. **Documentation.** Follow the [documentation conventions](docs/contributing/documentation.md) for README scope, guide placement, public examples and review. Check the [documentation index](docs/README.md) before adding a guide.
 9. **Commit attribution.** Preserve the user's configured Git author identity. Follow the [commit attribution policy](CONTRIBUTING.md#commit-attribution) and verify that the final commit message contains no `Co-authored-by:` trailers.
+10. **Source layout.** Follow [R1–R10](docs/contributing/architecture.md#follow-dependency-direction) when changing imports or sharing code. Keep family-specific helpers colocated, shared production helpers in `src/internal/` and shared sample data in `src/fixtures/`.

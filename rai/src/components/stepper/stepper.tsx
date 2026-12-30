@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { CheckIcon } from "lucide-react";
 import { Icon } from "../icon/icon";
 export type StepperProps = Omit<ComponentProps<"ol">, "children"> & {

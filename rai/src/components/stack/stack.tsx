@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 export type StackProps = ComponentProps<"div"> & {
   direction?: "row" | "column";
   gap?: 0 | 1 | 2 | 3 | 4 | 6 | 8;

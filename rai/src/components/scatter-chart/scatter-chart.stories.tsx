@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ScatterChart } from "./scatter-chart";
-import { builds } from "../chart/story-data";
+import { builds } from "../../fixtures/charts";
 const meta = {
   title: "Data Visualization/Scatter Chart",
   component: ScatterChart,

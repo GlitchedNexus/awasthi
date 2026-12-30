@@ -2,7 +2,7 @@ import { Separator } from "@base-ui/react/separator";
 import { Pagination, type PaginationProps } from "../pagination/pagination";
 import { useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Checkbox } from "../checkbox/checkbox";
 import { Icon } from "../icon/icon";
 

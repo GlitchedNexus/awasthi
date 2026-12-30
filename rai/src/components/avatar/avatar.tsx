@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Avatar as Base } from "@base-ui/react/avatar";
 export type AvatarProps = Omit<ComponentProps<typeof Base.Root>, "children"> & {
   name: string;

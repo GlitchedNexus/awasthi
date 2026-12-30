@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Accordion as Base } from "@base-ui/react/accordion";
 import { ChevronDownIcon } from "lucide-react";
 import { Icon } from "../icon/icon";

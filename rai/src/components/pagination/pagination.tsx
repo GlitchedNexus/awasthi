@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Icon } from "../icon/icon";
 import { Button } from "../button/button";

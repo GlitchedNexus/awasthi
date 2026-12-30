@@ -1,6 +1,6 @@
 import { Combobox } from "@base-ui/react/combobox";
 import type { ComponentProps, ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import { Icon } from "../icon/icon";
 

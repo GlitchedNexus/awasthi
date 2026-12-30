@@ -1,6 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export const PopoverRoot = Popover.Root;
 export const PopoverTrigger = Popover.Trigger;

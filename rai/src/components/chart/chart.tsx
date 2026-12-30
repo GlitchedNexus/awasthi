@@ -1,6 +1,6 @@
 import { useId, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { ChartColumnIcon, TableIcon } from "lucide-react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Button } from "../button/button";
 import { Icon } from "../icon/icon";
 import { chartColor, textWidth, type ChartColor, type ChartReference } from "./chart-core";

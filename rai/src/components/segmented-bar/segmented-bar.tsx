@@ -1,5 +1,5 @@
 import { useId, type ComponentProps, type CSSProperties } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { ChartLegend, ChartTooltip, defaultHint } from "../chart/chart";
 import {
   chartColor,
