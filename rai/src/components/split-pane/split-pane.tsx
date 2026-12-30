@@ -1,6 +1,6 @@
 import { Separator as BaseSeparator } from "@base-ui/react/separator";
 import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type SplitPaneProps = Omit<ComponentProps<"div">, "children"> & {
   primary: ReactNode;

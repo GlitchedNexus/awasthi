@@ -9,7 +9,11 @@ pnpm install --frozen-lockfile
 pnpm storybook
 ```
 
-Use the Node version in `.node-version` and the pnpm version in `package.json`. Keep components, tests and stories together. Use [Rai’s contribution rules](AGENTS.md) when changing public APIs, styles or behaviour.
+Use the Node version in `.node-version` and the pnpm version in `package.json`. Keep components, tests and stories together. Follow [Rai’s contribution rules](AGENTS.md) when changing public APIs, styles or behaviour. Use the [rule registry](docs/contributing/rules.md) to look up identifiers for reviews and diagnostics.
+
+## Source layout
+
+Follow the [source layout and import boundaries](docs/contributing/architecture.md) when adding components, sharing implementation code or moving test and story fixtures. Review public exports and package sizes after internal moves.
 
 ## Documentation conventions
 

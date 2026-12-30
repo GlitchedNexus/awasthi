@@ -7,7 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Alert } from "../alert/alert";
 import { Button } from "../button/button";
 import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "../field/field";

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { Input, type InputProps } from "../input/input";
 import { Icon } from "../icon/icon";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type PasswordInputProps = Omit<InputProps, "type" | "children"> & {
   showLabel?: string;

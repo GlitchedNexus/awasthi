@@ -1,6 +1,6 @@
 import { scaleTime, scaleUtc } from "d3-scale";
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { ChartFrame, ChartLegend, type ChartLegendItem } from "../chart/chart";
 import {
   DAY,

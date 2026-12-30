@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { CopyButton } from "../copy-button/copy-button";
 export type CodeBlockProps = Omit<ComponentProps<"figure">, "children"> & {
   code: string;

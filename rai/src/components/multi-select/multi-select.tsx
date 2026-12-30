@@ -1,7 +1,7 @@
 import { Select } from "@base-ui/react/select";
 import { SelectTrigger, SelectContent, SelectItem } from "../select/select";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 export type MultiSelectProps = Omit<
   Select.Root.Props<string, true>,
   "multiple" | "items" | "children"

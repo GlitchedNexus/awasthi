@@ -1,6 +1,6 @@
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type RadioGroupProps<Value = string> = BaseRadioGroup.Props<Value>;
 export type RadioProps<Value = string> = Omit<BaseRadio.Root.Props<Value>, "children">;

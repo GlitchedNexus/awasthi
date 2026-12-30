@@ -1,7 +1,7 @@
 import { NumberField } from "@base-ui/react/number-field";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Icon } from "../icon/icon";
 
 export type NumberInputProps = Omit<ComponentProps<typeof NumberField.Root>, "children"> & {

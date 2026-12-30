@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import type { ReactNode } from "react";
 export type DescriptionListProps = Omit<ComponentProps<"dl">, "children"> & {
   items: readonly { term: string; description: ReactNode }[];

@@ -1,5 +1,5 @@
 import { createElement, type ComponentProps, type ReactElement } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 type TextTag =
   | "span"

@@ -1,5 +1,5 @@
 import { createContext, use, type ComponentProps, type ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Icon, type LucideIcon } from "../icon/icon";
 
 type TimeFormat = { locale?: string; timeZone?: string; formatTime?: (date: Date) => string };

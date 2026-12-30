@@ -9,7 +9,7 @@ import {
   WaterfallChart,
   DonutChart,
 } from "../../index";
-import { builds, queueChanges, requestsByRegion } from "../../components/chart/story-data";
+import { builds, queueChanges, requestsByRegion } from "../../fixtures/charts";
 
 function Engineering() {
   return (

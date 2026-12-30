@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { budgetVariance, deploymentsByWeek, requestsByRegion } from "../chart/story-data";
+import { budgetVariance, deploymentsByWeek, requestsByRegion } from "../../fixtures/charts";
 import { BarChart } from "./bar-chart";
 
 type Week = (typeof deploymentsByWeek)[number];

@@ -2,13 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { FileIcon, FolderIcon, FolderOpenIcon } from "lucide-react";
 import { useState } from "react";
 import { Icon } from "../icon/icon";
-import {
-  fileAccessors,
-  files,
-  moveNode,
-  withChildren,
-  type FileNode,
-} from "../../internal/tree/story-data";
+import { fileAccessors, files, moveNode, withChildren, type FileNode } from "../../fixtures/tree";
 import { TreeList, type TreeListProps } from "./tree-list";
 
 function FileLabel({ node, expanded }: { node: FileNode; expanded: boolean }) {

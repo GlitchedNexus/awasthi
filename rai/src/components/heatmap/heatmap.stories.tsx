@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { activityByHour, weekdays } from "../chart/story-data";
+import { activityByHour, weekdays } from "../../fixtures/charts";
 import { Heatmap } from "./heatmap";
 
 type Cell = (typeof activityByHour)[number];

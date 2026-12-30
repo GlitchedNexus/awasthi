@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Avatar, type AvatarProps } from "../avatar/avatar";
 export type AvatarGroupProps = Omit<ComponentProps<"ul">, "children"> & {
   members: readonly { id: string; name: string; src?: string; initials?: string }[];

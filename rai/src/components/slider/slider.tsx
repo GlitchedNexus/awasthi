@@ -1,5 +1,5 @@
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import type { Ref } from "react";
 
 type Values = number | readonly number[];

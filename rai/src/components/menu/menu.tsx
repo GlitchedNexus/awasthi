@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export const MenuRoot = Menu.Root;
 export const MenuTrigger = Menu.Trigger;

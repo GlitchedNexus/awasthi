@@ -8,7 +8,7 @@ import { SegmentedBar } from "../segmented-bar/segmented-bar";
 import { SelectContent, SelectItem, SelectRoot, SelectTrigger } from "../select/select";
 import { StatTile } from "../stat-tile/stat-tile";
 import { ChartFrame, ChartLegend } from "./chart";
-import { deploymentsByWeek, latencyByDay, storageByType } from "./story-data";
+import { deploymentsByWeek, latencyByDay, storageByType } from "../../fixtures/charts";
 
 const meta = {
   id: "components-chart",

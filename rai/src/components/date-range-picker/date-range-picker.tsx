@@ -9,7 +9,7 @@ import {
   PopoverClose,
 } from "../popover/popover";
 import { Button } from "../button/button";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type DateRangePickerProps = {
   label: string;
