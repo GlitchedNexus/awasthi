@@ -1,0 +1,21 @@
+# Component promotion and releases
+
+[Rai documentation](../README.md)
+
+Open **Foundations → Maturity → Catalog** to look up component families. Register each family once in `src/maturity.json`. Package tests compare the catalog with the public entry point.
+
+- **Preview** components can change in a minor release. Note changes and migration steps in the changelog.
+- **Established** components follow semantic versioning. Document a replacement and deprecate an API before removing it in a major release.
+
+## Promoting a component to Established
+
+- Review the public props, types and defaults against a real usage example. Resolve API changes while the family is in Preview.
+- Cover meaningful states and edge cases in Storybook. Check light and dark themes, density settings and narrow layouts with the shared tokens.
+- Test user-visible behaviour, including accessible names, keyboard and pointer interaction, focus and relevant disabled or invalid states. Run the relevant browser checks and review accessibility results.
+- Document usage and migration steps, move the family from Preview to Established in `src/maturity.json`, update the changelog and run `pnpm verify` to check the package and catalog.
+
+## Preparing a release
+
+Follow the [documentation review guidance](documentation.md#reviewing-and-maintaining-documentation) for the release type.
+
+Add release notes to **Unreleased** in [CHANGELOG.md](../../CHANGELOG.md). Run `pnpm release:prepare minor` to preview the next version and dated notes. Use `patch` for fixes or `major` for breaking changes. Append `--write` to update the local package version and move the pending notes under the new heading. Review the diff, run verification and commit both files together. This command leaves publishing and tagging to the maintainer.

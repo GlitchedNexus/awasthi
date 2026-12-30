@@ -1,0 +1,42 @@
+# Development
+
+[Rai documentation](../README.md)
+
+Start with [local setup](../../CONTRIBUTING.md#local-setup).
+
+Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and system modes. Open **Layout → Navigation Shell → Expanded** for a workspace with a sortable table, row selection, and searchable commands.
+
+The catalog groups stories under **Brand**, **Foundations**, **Layout**, **Components**, **Data Visualization**, **Patterns** and **Templates**. When moving an existing story, keep its original metadata `id` so bookmarked stories and docs keep working.
+
+Group standalone stories by their Storybook section in `src/stories/brand/`, `src/stories/foundations/` or `src/stories/patterns/`. Keep template stories in `src/templates/`. Storybook disables autodocs for both `src/stories/` and `src/templates/` during indexing. Patterns and Templates show live examples only. Brand and Foundations guides provide their own documentation. Component stories in `src/components/` retain autodocs by default, regardless of their sidebar section. The Storybook build checks the generated catalog.
+
+Each component has a folder under `src/components/` for its implementation, styles, and any tests or stories that cover it. The Field examples and tests also cover Input.
+
+| Command                    | Checks or output                                                       |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `pnpm check`               | Vite+ formatting, lint, and TypeScript checks                          |
+| `pnpm exec vp check --fix` | Formatting and lint fixes                                              |
+| `pnpm test`                | Component behavior and accessible semantics                            |
+| `pnpm build`               | JavaScript, declarations, and CSS in `dist/`                           |
+| `pnpm test:package`        | Built-package exports, server rendering, and a Vite consumer build     |
+| `pnpm build:css`           | Build the full and modular CSS for browser tests                       |
+| `pnpm report:css`          | Rebuild CSS and report raw, gzip and Brotli sizes by bundle and source |
+| `pnpm build:storybook`     | Static component catalog in `storybook-static/`                        |
+
+`pnpm verify` runs the same checks as the **Verify Rai** CI job. See [AGENTS.md](../../AGENTS.md) for the numbered contribution rules.
+
+See [testing](testing.md) for package and browser checks.
+
+## Tokens and brand assets
+
+[`src/styles/tokens.css`](../../src/styles/tokens.css) holds the shared identity. Each color token picks a step of the color scales for light mode first and dark mode second. Edit values here to update every app. The same file holds the chart colors, typography, spacing, corner radii, elevation, and overlay levels. [`src/styles/tailwind.css`](../../src/styles/tailwind.css) maps these tokens to Tailwind utility names.
+
+The color scales live in [`scripts/palette.mjs`](../../scripts/palette.mjs), and `pnpm palette` writes them to `src/styles/palette.css`. Use a token in components, and a scale step only when no token fits. `pnpm check:colors`, part of `pnpm verify`, checks text and graphic contrast in both modes and the chart series order for color-blind readers. It fails the build on any problem. The **Foundations / Color** story shows every scale and token.
+
+Edit `src/brand/lattice.json` and run `pnpm brand` to regenerate the four brand assets. Verification checks that they stay in sync.
+
+## Public Storybook
+
+[Open Rai Storybook](https://glitchednexus.github.io/awasthi/rai/). The **Project documentation** workflow publishes the verified static build under `/rai/` on the repository Pages site after all three checks pass on `main`. To redeploy, run **Project documentation** from the Actions tab on `main`. Pull requests produce a downloadable preview artifact.
+
+Pages replaces the entire site on each deployment. If another project needs Pages, assemble both directories in the same artifact.
