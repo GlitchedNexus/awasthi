@@ -4,8 +4,8 @@
 
 ## Workspace controls
 
-- **AppSwitcher** takes an `apps` array of unique IDs and labels. Pass the current app ID as `value`. Route or update state in `onValueChange`. Mark unavailable entries with `disabled`. The current item has a check mark.
-- **UserMenu** takes a display `name` and optional avatar `src`. Supply `MenuItem` and `MenuSeparator` children. The app owns account actions. Use the `label` prop to translate either menu trigger.
+- **AppSwitcher** takes an `apps` array of unique IDs and labels. Pass the current app ID as `value`. Route or update state in `onValueChange`. Mark unavailable entries with `disabled`. The current item has a check mark. Selecting it again leaves the value unchanged. An empty list disables the trigger. Long labels truncate visually while the accessible name retains the full app name.
+- **UserMenu** takes a display `name` and optional avatar `src`. Supply `MenuItem` and `MenuSeparator` children. The app owns account actions. Use the `label` prop to translate either menu trigger. Escape closes the menu and returns focus to its trigger. See [both menus in the Next.js example](../../test/next/app/workspace.tsx).
 - **FilterBar** takes a search `label`, controlled `query` and `onQueryChange`. Put extra filters in its children. Supply `onReset` to show the reset action. It clears the query, calls your handler to reset the other filters, then focuses search.
 
 ### FilterBar in a registry
@@ -148,6 +148,7 @@ Match each `AccordionTrigger` heading level to the page outline. Use Tab to reac
 
 Open [Description List → Workspace](https://glitchednexus.github.io/awasthi/rai/?path=/story/components-description-list--workspace) for a narrow layout combining text, a decorative logo, people and a keyboard shortcut.
 
+- Use [CodeBlock](../../src/patterns/workspace-details/workspace-details.tsx) with a visible `label` and a `code` string. Plain text is the default. Set `language="json"` to highlight JSON without parsing or reformatting it. The copy action preserves whitespace. Set `copyLabel` to name the action or `hideCopy` to omit it. For lines wider than the container, Tab to the code and use the arrow keys to scroll.
 - Give each `DescriptionList` item a unique `term` and a `description` containing text or React content. Use `stacked` to put each value below its term.
 - Use one `Kbd` per key, such as `<Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>`. The app handles keyboard events.
 - Give `Avatar` a meaningful `name`. It falls back to first and last initials when `src` is absent or fails. Provide `initials` to override the abbreviation. Use `aria-hidden="true"` beside a visible copy of the same name.

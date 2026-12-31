@@ -424,3 +424,30 @@ test("@cross-browser MultiSelect wraps long options on narrow screens", async ({
   await expect(page.getByRole("option")).toBeVisible();
   expect(await list.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
+
+test("@cross-browser workspace controls fit a narrow screen and overflowing code supports keyboard scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await open(page, "components-app-switcher--long-label", "light");
+  const app = page.getByRole("button", { name: /Switch app, InternationalDesign/ });
+  await expect(app).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await open(page, "components-user-menu--default", "dark");
+  const account = page.getByRole("button", { name: /Account, Mira Chen/ });
+  await account.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Profile" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(account).toBeFocused();
+  await open(page, "components-code-block--long-line", "dark");
+  const pane = page.getByRole("region", { name: "Build output" });
+  await expect(pane).toHaveAttribute("tabindex", "0");
+  await audit(page);
+  await pane.focus();
+  await expect(pane).toBeFocused();
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(() => pane.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await page.keyboard.up("ArrowRight");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.locator("#storybook-root pre")).not.toHaveAttribute("tabindex", "0");
+});

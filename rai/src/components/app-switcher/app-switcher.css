@@ -1,3 +1,6 @@
+.rai-app-switcher {
+  max-inline-size: 100%;
+}
 .rai-app-switcher > span {
   @apply truncate;
 }

@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { withClassName } from "../../internal/utils/class-name";
 import { CopyButton } from "../copy-button/copy-button";
 export type CodeBlockProps = Omit<ComponentProps<"figure">, "children"> & {
@@ -17,13 +17,31 @@ export function CodeBlock({
   className,
   ...props
 }: CodeBlockProps) {
+  const pane = useRef<HTMLPreElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  useEffect(() => {
+    const element = pane.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    // Watch the code too, because content and font changes can alter its width independently.
+    const observer = new ResizeObserver(() =>
+      setOverflow(element.scrollWidth > element.clientWidth),
+    );
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
   return (
     <figure {...props} className={withClassName("rai-code-block", className)}>
       <figcaption>
         {label}
         {!hideCopy && <CopyButton text={code} label={copyLabel} />}
       </figcaption>
-      <pre>
+      <pre
+        ref={pane}
+        tabIndex={overflow ? 0 : undefined}
+        role={overflow ? "region" : undefined}
+        aria-label={overflow ? label : undefined}
+      >
         <code>{language === "json" ? <Json code={code} /> : code}</code>
       </pre>
     </figure>

@@ -26,3 +26,25 @@ test("marks the current app and restores focus after keyboard selection", async 
   expect(change).toHaveBeenCalledWith("b");
   await waitFor(() => expect(trigger).toHaveFocus());
 });
+
+test("disables an empty switcher and ignores unavailable and current apps", async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  const { rerender } = render(<AppSwitcher apps={[]} value="" onValueChange={change} />);
+  expect(screen.getByRole("button", { name: "Switch app" })).toBeDisabled();
+  rerender(
+    <AppSwitcher
+      apps={[
+        { id: "a", label: "Studio" },
+        { id: "b", label: "Billing", disabled: true },
+      ]}
+      value="a"
+      label="Apps"
+      onValueChange={change}
+    />,
+  );
+  await user.click(screen.getByRole("button", { name: "Apps, Studio" }));
+  await user.click(await screen.findByRole("menuitem", { name: "Billing" }));
+  await user.click(screen.getByRole("menuitem", { name: "Studio" }));
+  expect(change).not.toHaveBeenCalled();
+});
