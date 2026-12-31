@@ -25,14 +25,20 @@ export function checkContents(paths: string[], fontsCss: string) {
   assert.deepEqual([...paths].sort(), required, "Unexpected Rai archive contents");
 }
 
-/** Build via pnpm's prepack hook and replace the destination only after all archive checks pass. */
-export function packRelease(destination: string) {
+/** Name both local and verified archives from the current package metadata. */
+export const archiveName =
+  pkg.name.replace(/^@/, "").replace("/", "-") + "-" + pkg.version + ".tgz";
+
+/** Skip prepack only when the caller has already built and tested dist. */
+export function packRelease(destination: string, { alreadyBuilt = false } = {}) {
   const directory = dirname(destination);
   mkdirSync(directory, { recursive: true });
   const staging = mkdtempSync(join(directory, ".pack-"));
   try {
     const archive = resolve(staging, "rai.tgz");
-    execFileSync("pnpm", ["pack", "--out", archive], { stdio: "inherit" });
+    const args = ["pack", "--out", archive];
+    if (alreadyBuilt) args.unshift("--ignore-scripts");
+    execFileSync("pnpm", args, { stdio: "inherit" });
     const paths = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" })
       .trimEnd()
       .split("\n");
@@ -53,6 +59,5 @@ export function packRelease(destination: string) {
 }
 
 if (import.meta.main) {
-  const name = pkg.name.replace(/^@/, "").replace("/", "-");
-  packRelease(join("artifacts", `${name}-${pkg.version}.tgz`));
+  packRelease(join("artifacts", archiveName));
 }

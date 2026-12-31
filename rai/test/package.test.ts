@@ -103,6 +103,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import ts from "typescript";
 import pkg from "../package.json" with { type: "json" };
+import { checkPreview } from "../scripts/verify-release.ts";
 import { checkContents } from "../scripts/pack-release.ts";
 import api from "./public-api.json" with { type: "json" };
 
@@ -110,6 +111,17 @@ function firstCapture(match: RegExpMatchArray) {
   assert.ok(match[1], "Expected a capture in " + match[0]);
   return match[1];
 }
+
+await test("npm must preview the same package and bytes as the tested archive", () => {
+  const report = { id: pkg.name + "@" + pkg.version, integrity: "sha512-example" };
+  checkPreview({ [pkg.name]: report }, report.integrity);
+  checkPreview(report, report.integrity);
+  assert.throws(
+    () => checkPreview({ ...report, id: "other@1.0.0" }, report.integrity),
+    /Unexpected npm package/,
+  );
+  assert.throws(() => checkPreview(report, "sha512-changed"), /integrity mismatch/);
+});
 
 await test("release archives reject extra files, missing assets and duplicate entries", () => {
   const paths = [

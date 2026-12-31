@@ -23,7 +23,10 @@ try {
   for (const input of ["app", "package.json", "postcss.config.ts", "tsconfig.json"]) {
     cpSync(join("test/next", input), join(dir, input), { recursive: true });
   }
-  packRelease(join(dir, "rai.tgz"));
+  const archive = join(dir, "rai.tgz");
+  const candidate = process.argv[2];
+  if (candidate) cpSync(candidate, archive);
+  else packRelease(archive);
   run(["install", "--ignore-scripts", "--prefer-offline", "--no-frozen-lockfile"]);
   run(["exec", "next", "build"]);
   const next = createRequire(join(dir, "package.json"))("next");
