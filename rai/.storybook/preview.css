@@ -1,6 +1,8 @@
 @import "../src/styles/fonts.css";
 @import "../src/styles/index.css";
 @import "./start.css";
+@import "../src/templates/template.css";
+@import "../src/templates/studio/project-dashboard.css";
 
 .sb-show-main {
   background: var(--rai-color-background);
@@ -132,32 +134,6 @@
 }
 .rai-brand .rai-metadata {
   font-size: var(--rai-text-xs);
-}
-
-.rai-template {
-  padding-block: var(--rai-gutter);
-}
-.rai-setup {
-  max-inline-size: 38rem;
-}
-
-.rai-project-owner {
-  display: none;
-}
-.rai-projects td:first-child {
-  overflow-wrap: anywhere;
-}
-@media (max-width: 36rem) {
-  .rai-projects :is(td, th):nth-child(2) {
-    display: none;
-  }
-  .rai-project-owner {
-    display: block;
-    font-size: var(--rai-text-xs);
-  }
-  .rai-projects :is(td, th) {
-    padding-inline: var(--rai-space);
-  }
 }
 
 .rai-text-specimens {

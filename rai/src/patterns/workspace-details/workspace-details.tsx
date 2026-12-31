@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import {
   AccordionRoot,
@@ -16,7 +15,7 @@ import {
   PageHeader,
 } from "../../index";
 
-function WorkspaceDetails() {
+export function WorkspaceDetails() {
   const [show, setShow] = useState(true);
   return (
     <Container>
@@ -70,7 +69,3 @@ function WorkspaceDetails() {
     </Container>
   );
 }
-export default { title: "Patterns/Workspace details", component: WorkspaceDetails } satisfies Meta<
-  typeof WorkspaceDetails
->;
-export const Overview: StoryObj<typeof WorkspaceDetails> = {};

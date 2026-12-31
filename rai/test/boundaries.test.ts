@@ -22,7 +22,7 @@ const { options } = config;
 const entry = "src/index.ts";
 const localPath = (file: string) => relative(root, file).split(sep).join("/");
 const sample = (file: string) =>
-  /^(src\/(fixtures|templates|stories)\/)|\.(test|stories)\.|\/story-data\./.test(file);
+  /^(src\/(fixtures|patterns|templates|stories)\/)|\.(test|stories)\.|\/story-data\./.test(file);
 
 function violation(from: string, to: string, typeOnly: boolean) {
   if (!to.startsWith("src/")) {
@@ -33,11 +33,18 @@ function violation(from: string, to: string, typeOnly: boolean) {
     if (to.startsWith("src/fixtures/") || (typeOnly && !sample(to))) return;
     return "ARC-005: Share fixture data or import production types with import type.";
   }
-  if (from.startsWith("src/templates/")) {
-    if (to !== entry && !to.startsWith("src/templates/") && !to.startsWith("src/fixtures/")) {
-      return "ARC-006: Compose templates using the public entry point.";
-    }
-    return;
+  const pattern = from.startsWith("src/patterns/");
+  if (pattern || from.startsWith("src/templates/")) {
+    const family = from.split("/").slice(0, 3).join("/") + "/";
+    const allowed =
+      to === entry ||
+      to.startsWith("src/fixtures/") ||
+      to.startsWith(family) ||
+      (!pattern && to.startsWith("src/patterns/"));
+    if (allowed && !/\.(stories|test)\./.test(to)) return;
+    return pattern
+      ? "ARC-011: Use the public entry point, shared fixtures or files in this pattern."
+      : "ARC-006: Use the public entry point, patterns, fixtures or this template family.";
   }
   if (sample(to)) return "ARC-001: Move sample data and examples out of production code.";
   if (to === entry) {
@@ -54,6 +61,18 @@ function inspect(file: string, text: string) {
   function check(specifier: ts.Node | undefined, typeOnly = false) {
     if (!specifier || !ts.isStringLiteralLike(specifier)) return;
     const name = specifier.text;
+    const report = (to: string, message: string) => {
+      const { line } = source.getLineAndCharacterOfPosition(specifier.getStart(source));
+      issues.push(`${from}:${line + 1} → ${to} (${message})`);
+    };
+    if (
+      /^src\/(patterns|templates)\//.test(from) &&
+      !/\.(stories|test)\./.test(from) &&
+      /^(?:@storybook\/|storybook(?:\/|$))/.test(name)
+    ) {
+      const id = from.startsWith("src/patterns/") ? "ARC-011" : "ARC-006";
+      return report(name, `${id}: Move Storybook imports to the story.`);
+    }
     let to;
     if (name === "@glitchednexus/rai") {
       to = entry;
@@ -64,10 +83,7 @@ function inspect(file: string, text: string) {
       to = localPath(resolvedModule?.resolvedFileName ?? resolve(dirname(file), name));
     }
     const message = violation(from, to, typeOnly);
-    if (message) {
-      const { line } = source.getLineAndCharacterOfPosition(specifier.getStart(source));
-      issues.push(`${from}:${line + 1} → ${to} (${message})`);
-    }
+    if (message) report(to, message);
   }
 
   function visit(node: ts.Node) {
@@ -110,7 +126,22 @@ await test("forbidden imports identify the rule and the importing line", () => {
     ["components/example/view.ts", 'import "@glitchednexus/rai";', "ARC-002"],
     ["internal/example.ts", 'export type { Example } from "../templates/example";', "ARC-001"],
     ["components/example/view.ts", 'import "../button/button.test";', "ARC-001"],
-    ["templates/example.ts", 'import "../components/button/button";', "ARC-006"],
+    ["index.ts", 'export * from "./patterns/filtering/filtering";', "ARC-001"],
+    ["templates/studio/example.ts", 'import "../../components/button/button";', "ARC-006"],
+    ["templates/studio/example.ts", 'import "../membership/membership";', "ARC-006"],
+    ["templates/studio/example.ts", 'import "./studio.stories";', "ARC-006"],
+    ["patterns/filtering/example.ts", 'import "../../internal/utils/class-name";', "ARC-011"],
+    [
+      "patterns/filtering/example.ts",
+      'import "../../templates/studio/workspace-setup";',
+      "ARC-011",
+    ],
+    ["patterns/filtering/example.ts", 'import "../settings/settings";', "ARC-011"],
+    [
+      "patterns/filtering/example.ts",
+      'import type { Meta } from "@storybook/react-vite";',
+      "ARC-011",
+    ],
     ["index.ts", 'import "../../other-app";', "ARC-009"],
   ] as const) {
     const issues = inspect(resolve("src", file), code);
@@ -124,7 +155,14 @@ await test("component composition, public fixture types and story imports stay v
   for (const [file, code] of [
     ["components/example/view.ts", 'import "../button/button";'],
     ["fixtures/example.ts", 'import type { TreeMove } from "../index";'],
-    ["templates/example.ts", 'import { Button } from "../index";'],
+    ["templates/studio/example.ts", 'import { Button } from "../../index";'],
+    ["templates/studio/example.ts", 'import "./project-dashboard";'],
+    ["templates/studio/example.ts", 'import "../../patterns/filtering/filtering";'],
+    ["patterns/analytics/example.ts", 'import "../../fixtures/charts";'],
+    [
+      "patterns/analytics/example.stories.tsx",
+      'import type { Meta } from "@storybook/react-vite";',
+    ],
     ["components/example/view.stories.tsx", 'import "../../fixtures/charts";'],
   ] as const)
     assert.deepEqual(inspect(resolve("src", file), code), []);

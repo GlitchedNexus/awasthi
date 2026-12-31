@@ -32,8 +32,8 @@ Build forms, dashboards and workspaces with Rai for React 19. [Browse the intera
 
 ## Composition
 
-- [Patterns](composition/patterns.md) — Combine components to solve individual tasks.
-- [Templates](composition/templates.md) — Explore studio and membership workflows.
+- [Patterns](composition/patterns.md) — Find a task, try it in Storybook and follow the guide or source.
+- [Templates](composition/templates.md) — Explore complete workflows with live examples, guides and source.
 
 ## Contributing
 

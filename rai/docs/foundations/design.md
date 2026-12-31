@@ -18,6 +18,8 @@ import { Loader } from "@glitchednexus/rai";
 
 ## Logo
 
+Open [Brand → Identity → Overview](https://glitchednexus.github.io/awasthi/rai/?path=/story/foundations-brand--overview) for the typographic name treatment, colour accents, spacing, voice, icons and motion. **Review release** opens a working sheet example.
+
 Lattice is Rai’s text-free mark. Its interwoven bars follow the 4px spacing grid. Import `@glitchednexus/rai/logo.svg` through an SVG asset loader. Keep its square proportions and transparent background. Use `alt="Rai"` when the mark stands alone and `alt=""` beside the visible name.
 
 Keep one bar width of clear space on each side and render the mark at 16px or larger. The standalone SVG uses ink (`#151513`). The React `Logo` inherits the surrounding text color. Pass a label when the mark stands alone and omit it beside a visible name.

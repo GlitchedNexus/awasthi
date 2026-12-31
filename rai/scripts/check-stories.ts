@@ -22,7 +22,7 @@ for (const entry of docs) {
   if (entry.tags?.includes("autodocs")) {
     assert.doesNotMatch(
       entry.importPath,
-      /^\.\/src\/(stories|templates)\//,
+      /^\.\/src\/(stories|patterns|templates)\//,
       `Unexpected autodocs for ${entry.title}`,
     );
   }

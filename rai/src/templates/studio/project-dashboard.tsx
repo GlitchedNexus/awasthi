@@ -22,7 +22,7 @@ import {
   StatTile,
   ToggleGroup,
   ToggleGroupItem,
-} from "../index";
+} from "../../index";
 
 const initialProjects = [
   { name: "Identity guidelines", owner: "Alex Morgan", done: false },

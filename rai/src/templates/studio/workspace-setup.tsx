@@ -12,7 +12,7 @@ import {
   Radio,
   RadioGroup,
   Stack,
-} from "../index";
+} from "../../index";
 import { ProjectDashboard } from "./project-dashboard";
 
 const steps = ["Name your workspace", "Choose a density", "Review workspace"];
