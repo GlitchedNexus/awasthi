@@ -41,5 +41,5 @@ Build forms, dashboards and workspaces with Rai for React 19. [Browse the intera
 - [Source layout and import boundaries](contributing/architecture.md) — Decide which code to share and where to put it.
 - [Development](contributing/development.md) — Run Storybook and maintain tokens and assets.
 - [Testing](contributing/testing.md) — Check browsers, package integration and size budgets.
-- [Component promotion and releases](contributing/releases.md) — Review compatibility and prepare a release.
+- [Component promotion and releases](contributing/releases.md) — Review compatibility, prepare a version and verify the same archive on npm and GitHub.
 - [Documentation conventions](contributing/documentation.md) — Choose a folder, maintain guides and review README changes.
