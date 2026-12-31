@@ -64,7 +64,13 @@ export function Builds({ runs }: { runs: { id: string; files: number; seconds: n
 }
 ```
 
+In [Analytics](../../src/patterns/analytics/analytics.tsx), the scatter plot and histogram share build durations. Use the scatter plot to inspect a particular build, then check the histogram for the number of builds in its range.
+
+DonutChart keeps zero categories in the table and keyboard order when the total is positive. A zero category has no visible slice. Use distinct category names so users can identify each row, including points that overlap in ScatterChart.
+
 Histogram bins have equal widths. Each range includes its lower edge. Only the final range includes its upper edge. The table and tooltip use interval notation, so `[2, 4)` includes 2 and excludes 4.
+
+WaterfallChart includes an opening row when you pass `initial`, even for `initial={0}`. Omit it to start with the first change. The opening balance, each running balance and the net change must be finite. Rescale extreme values to a smaller unit count before plotting if any calculation overflows.
 
 Use `headingLevel={2}` directly under a page title. Pass `locale` for numeric formatting, `labels.keyboardHint` and `labels.tableView` for translated controls, and `texture` for hatched marks. Set `defaultView="table"` to start with the data.
 

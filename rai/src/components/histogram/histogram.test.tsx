@@ -22,3 +22,22 @@ test("constant samples share one bin", () => {
 test("invalid bin counts fail explicitly", () => {
   expect(() => render(<Histogram title="Time" data={[1]} bins={0} />)).toThrow(/bins/);
 });
+
+test("keeps the midpoint finite when the distance between samples overflows", () => {
+  render(
+    <Histogram
+      title="Values"
+      data={[-1e308, 0, 1e308]}
+      bins={2}
+      formatValue={String}
+      defaultView="table"
+    />,
+  );
+  expect(screen.getByRole("row", { name: "[-1e+308, 0) 1" })).toBeVisible();
+  expect(screen.getByRole("row", { name: "[0, 1e+308] 2" })).toBeVisible();
+});
+test("shows the empty state for wholly nonfinite samples", () => {
+  render(<Histogram title="Time" data={[NaN, Infinity]} defaultView="table" />);
+  expect(screen.getByText("No data")).toBeVisible();
+  expect(screen.queryByRole("table")).toBeNull();
+});

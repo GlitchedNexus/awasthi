@@ -43,7 +43,9 @@ export function WaterfallChart<Datum>(props: WaterfallChartProps<Datum>) {
       add(category(datum), balance, balance + delta, delta, delta < 0 ? 3 : 2);
       balance += delta;
     }
-    add(total, 0, balance, balance - initial, 1);
+    const net = balance - initial;
+    if (!Number.isFinite(net)) throw new RangeError("Net change must be finite.");
+    add(total, 0, balance, net, 1);
   }
   return (
     <RangeBars

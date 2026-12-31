@@ -32,3 +32,14 @@ test("an all-zero series has no distribution", () => {
 test("rejects negative slices", () => {
   expect(() => render(<DonutChart {...props} data={[-1]} />)).toThrow(/nonnegative/);
 });
+
+test("rejects invalid amounts and more than eight categories", () => {
+  expect(() => render(<DonutChart {...props} data={[NaN]} />)).toThrow(/finite/);
+  expect(() => render(<DonutChart {...props} data={Array(9).fill(1)} />)).toThrow(/eight/);
+});
+
+test("retains zero categories in a nonempty distribution", () => {
+  render(<DonutChart {...props} data={[3, 0]} defaultView="table" />);
+  expect(screen.getByRole("row", { name: "Search 0 0%" })).toBeVisible();
+  expect(screen.getByRole("row", { name: "Direct 3 100%" })).toBeVisible();
+});

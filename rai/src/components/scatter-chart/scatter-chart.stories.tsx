@@ -27,3 +27,12 @@ export const Default: Story = {};
 export const SingleBuild: Story = { args: { data: builds.slice(0, 1) } };
 export const Table: Story = { args: { defaultView: "table" } };
 export const Empty: Story = { args: { data: [] } };
+export const Overlapping: Story = {
+  args: {
+    data: [
+      { name: "Build #7420", files: 12, seconds: 32 },
+      { name: "Build #7421", files: 12, seconds: 32 },
+      { name: "Build #7422", files: 16, seconds: 35 },
+    ],
+  },
+};

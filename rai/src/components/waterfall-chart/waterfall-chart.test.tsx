@@ -23,3 +23,23 @@ test("empty data omits the total", () => {
   render(<WaterfallChart {...props} data={[]} />);
   expect(screen.getByText("No data")).toBeVisible();
 });
+
+test("omitting the opening balance starts at zero and supports translated totals", () => {
+  render(
+    <WaterfallChart {...props} data={[-3, 0, 1]} labels={{ total: "Net" }} defaultView="table" />,
+  );
+  expect(screen.queryByRole("rowheader", { name: "Opening" })).toBeNull();
+  expect(screen.getAllByRole("row")).toHaveLength(5);
+  expect(screen.getByRole("row", { name: "Net -2 -2" })).toBeVisible();
+});
+test("rejects nonfinite opening, running and net values", () => {
+  expect(() => render(<WaterfallChart {...props} data={[1]} initial={NaN} />)).toThrow(
+    /Starting value/,
+  );
+  expect(() => render(<WaterfallChart {...props} data={[Infinity]} />)).toThrow(/Running total/);
+  expect(() =>
+    render(
+      <WaterfallChart {...props} initial={-1e308} data={[1e308, 1e308]} defaultView="table" />,
+    ),
+  ).toThrow(/Net change/);
+});

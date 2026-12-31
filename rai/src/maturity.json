@@ -25,6 +25,7 @@
     "description-list",
     "dialog",
     "diff-view",
+    "donut-chart",
     "empty-state",
     "field",
     "file-upload",
@@ -32,6 +33,7 @@
     "gantt-chart",
     "grid",
     "heatmap",
+    "histogram",
     "icon",
     "input",
     "kbd",
@@ -50,6 +52,7 @@
     "popover",
     "progress",
     "radio-group",
+    "scatter-chart",
     "search-input",
     "segmented-bar",
     "select",
@@ -74,15 +77,8 @@
     "tooltip",
     "tree-list",
     "tree-table",
-    "user-menu"
-  ],
-  "preview": [
-    "calendar",
-    "context-menu",
-    "date-range-picker",
-    "donut-chart",
-    "histogram",
-    "scatter-chart",
+    "user-menu",
     "waterfall-chart"
-  ]
+  ],
+  "preview": ["calendar", "context-menu", "date-range-picker"]
 }

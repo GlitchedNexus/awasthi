@@ -274,12 +274,25 @@ test("@cross-browser Inspect a distribution and switch between figures and table
     await plot.press("Home");
     const tooltip = chart.locator(".rai-chart-tooltip");
     await expect(tooltip).toBeVisible();
+    const announcement = chart.locator('[aria-live="polite"]');
+    await expect(announcement).toHaveText(/.+/);
+    const first = await announcement.textContent();
+    await plot.press("End");
+    await expect(announcement).not.toHaveText(first!);
+    const last = await announcement.textContent();
     await plot.press("Escape");
     await expect(tooltip).toHaveCount(0);
+    await expect(announcement).toBeEmpty();
     const toggle = chart.getByRole("button", { name: "Table view" });
     await toggle.click();
-    await expect(chart.getByRole("table")).toBeVisible();
+    const table = chart.getByRole("table");
+    await expect(table).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    const values = await table.getByRole("row").last().getByRole("cell").allTextContents();
+    expect(values.length).toBeGreaterThan(1);
+    for (const value of values) expect(last).toContain(value);
     await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(plot).toBeVisible();
   }
   const ring = page.getByRole("group", { name: "Requests by region" });
@@ -483,5 +496,24 @@ test("@cross-browser password visibility and verification code editing work from
   await expect(slots.last()).toBeFocused();
   await page.keyboard.type("9");
   await expect(slots.last()).toHaveValue("9");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("@cross-browser long donut labels stay readable on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "data-visualization-donut-chart--long-labels", "dark");
+  const plot = page.getByRole("group", { name: "Requests by service" });
+  await plot.press("Home");
+  const tooltip = plot.locator(".rai-chart-tooltip");
+  await expect(tooltip).toContainText("InternationalWorkspaceNotificationsProduction");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const box = await tooltip.boundingBox();
+  if (!box) throw new Error("Missing donut tooltip");
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  await plot.press("End");
+  await expect(tooltip).toContainText("Archive");
+  await page.getByRole("button", { name: "Table view" }).click();
+  await expect(page.getByRole("row", { name: "Archive 0 0%" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
