@@ -44,7 +44,7 @@ Visual tests compare the dashboard, setup, density, typography settings and work
 
 ## Testing a local package
 
-For a self-contained artifact, run `pnpm build` and then `pnpm pack` in `rai/`. Apps can install the resulting `.tgz` through their package manager and use their own React and React DOM 19 installations.
+Run [`pnpm release:pack`](releases.md#packing-a-standalone-archive) in `rai/`. From a React 19 app, run `pnpm add /absolute/path/to/archive.tgz` using the printed archive path. The automated Next.js check builds its own temporary archive with the same validation.
 
 ## Size budgets
 

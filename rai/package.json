@@ -106,6 +106,7 @@
     "test:browser": "playwright test",
     "update:snapshots": "playwright test --update-snapshots --grep @visual",
     "check:size": "node scripts/check-css.ts && node scripts/check-size.ts",
+    "release:pack": "node scripts/pack-release.ts",
     "release:prepare": "node scripts/prepare-release.ts",
     "build:css": "node scripts/build-css.ts",
     "report:css": "pnpm build:css && node scripts/check-css.ts --details"
