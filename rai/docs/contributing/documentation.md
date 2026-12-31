@@ -31,6 +31,14 @@ Give each explanation one home. Link directly to the relevant page or heading fr
 
 For example, explain how to label a MultiSelect in [forms and validation](../components/forms.md). Show its disabled and selected states in Storybook. In a channel setup pattern, explain how the parent preserves selections when someone returns from the review step. Link to the form guide for labelling.
 
+### Maintain the composition indexes
+
+- Add one short row per task in [Patterns](../composition/patterns.md) or per family in [Templates](../composition/templates.md). Describe what to try and link to the live Storybook example and React source. For a family, choose the starting screen and link to the family folder.
+- Add a guide only when the example needs explanation beyond the row, such as focus across steps, shared state or a decision the application must make. Keep simple examples in the index. Skip placeholder guides.
+- Place the guide in `composition/patterns/<task>.md` or `composition/templates/<family>.md`. Link it from the row and link back to the category index. Keep the main documentation index focused on the two categories.
+- Walk through the task, explain which component owns the state and describe what the app must supply. Link to individual component guides for API details. See [Channel setup](../composition/patterns/channel-setup.md) and [Studio](../composition/templates/studio.md).
+- When an example changes or moves, update its row, guide and links together. When retiring it, remove the row, preserve useful guidance elsewhere and check incoming links.
+
 ## Documentation lifecycle
 
 Every guide should serve a clear audience and answer a distinct question. Review its purpose as Rai changes.
@@ -79,6 +87,6 @@ Use this checklist before merging a documentation cleanup.
 
 1. Use a short, lowercase, hyphenated filename such as `quick-start.md`. Give the page one descriptive H1 and a link back to the [documentation index](../README.md). Use H2 headings for tasks and H3 headings for subsections.
 2. Lead with the goal and prerequisites. For a walkthrough, show the steps in order and describe how to verify the result. Include relevant keyboard, focus and labelling behaviour.
-3. Apply the same public import and example rules as the README to all application guides. Keep source paths and repository commands in contributor documentation.
-4. Add a descriptive link to the index for each new page. When moving or renaming content, check links to both files and headings. Preview the rendered Markdown and run the examples you changed.
+3. Apply the same public import and example rules as the README to all application guides. Keep repository commands and directory conventions in contributor documentation. Composition guides may link to example source for inspection. Use public imports in application snippets.
+4. Link each new page from its [composition index](#maintain-the-composition-indexes) or the main documentation index. When moving or renaming content, check links to both files and headings. Preview the rendered Markdown and run the examples you changed.
 5. Update affected guides and stories alongside public behaviour changes. Record upgrade instructions under **Unreleased** in the changelog and follow the [PR checklist](../../CONTRIBUTING.md#before-opening-a-pull-request).

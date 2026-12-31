@@ -1,9 +1,12 @@
 # Templates
 
-[Rai documentation](../README.md)
+[Rai documentation](../README.md) · [Patterns](patterns.md)
 
-Open **Templates → Studio → Setup** to name a workspace, choose its density and review it before opening the dashboard. **Templates → Studio → Dashboard** starts directly in a sample studio. Create projects, search by name or owner, filter by status, sort columns and finish or reopen projects. These examples use local React state. Reloading resets the data. Use the public exports from `@glitchednexus/rai` when adapting a template. Supply your own routing and persistence.
+Choose a template to see how several tasks share state across a screen or workflow. For a single task, start with [patterns](patterns.md).
 
-Under **Templates → Membership**, **Sign In** uses read-only demonstration credentials and the displayed sample code. **Account Settings** lets you save or discard display and notification preferences. **Team Management** lets you add demo members, change roles and remove members. Use the navigation menu to switch views. Changes last until reload. These stories illustrate interface behavior only. They have no authentication service, persistent accounts or access enforcement.
+| Template   | What to try                                                        | Resources                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Studio     | Set up a workspace, then create, filter and complete projects.     | [Guide](templates/studio.md) · [Storybook](https://glitchednexus.github.io/awasthi/rai/?path=/story/templates-studio--setup) · [Source](../../src/templates/studio/)               |
+| Membership | Sign in with demo details, edit preferences and manage team roles. | [Guide](templates/membership.md) · [Storybook](https://glitchednexus.github.io/awasthi/rai/?path=/story/templates-membership--sign-in) · [Source](../../src/templates/membership/) |
 
-See [patterns](patterns.md) for smaller examples you can use within a screen.
+When adapting a template, import components from `@glitchednexus/rai`. Both families use [shared template styles](../../src/templates/template.css) alongside [Rai’s package stylesheets](../styling/modular-css.md). The examples keep changes in memory until reload. Your app supplies routing and persistence.

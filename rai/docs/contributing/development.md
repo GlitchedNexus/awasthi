@@ -8,7 +8,9 @@ Storybook runs on port 6006. Use the theme toolbar to preview light, dark, and s
 
 The catalog groups stories under **Brand**, **Foundations**, **Layout**, **Components**, **Data Visualization**, **Patterns** and **Templates**. When moving an existing story, keep its original metadata `id` so bookmarked stories and docs keep working.
 
-Group standalone stories by their Storybook section in `src/stories/brand/`, `src/stories/foundations/` or `src/stories/patterns/`. Keep template stories in `src/templates/`. Storybook disables autodocs for both `src/stories/` and `src/templates/` during indexing. Patterns and Templates show live examples only. Brand and Foundations guides provide their own documentation. Component stories in `src/components/` retain autodocs by default, regardless of their sidebar section. The Storybook build checks the generated catalog.
+Keep Brand and Foundations guides in `src/stories/`. Colocate each pattern or template with its story under `src/patterns/<task>/` or `src/templates/<family>/`. Follow the [template](architecture.md#arc-006-templates) and [pattern](architecture.md#arc-011-patterns) rules when choosing a home.
+
+Storybook disables autodocs for guides, patterns and templates. Patterns and Templates show live examples only. Component stories in `src/components/` retain autodocs by default, regardless of their sidebar section. The Storybook build checks the generated catalog.
 
 Each component has a folder under `src/components/` for its implementation, styles, and any tests or stories that cover it. The Field examples and tests also cover Input.
 

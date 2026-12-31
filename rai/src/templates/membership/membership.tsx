@@ -21,7 +21,7 @@ import {
   SelectItem,
   SelectTrigger,
   Grid,
-} from "../index";
+} from "../../index";
 
 type Member = { name: string; role: string };
 const roles = { viewer: "Viewer", editor: "Editor", admin: "Administrator" };

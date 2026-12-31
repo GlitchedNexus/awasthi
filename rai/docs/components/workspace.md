@@ -66,6 +66,8 @@ Page `h1` elements in `NavigationShell` and `BaseLayout` use the design guide’
 
 The shell starts with the first page and tab selected. Set `defaultOpen` to start expanded. The sidebar opens below the header without changing the page width. It covers the full page area up to 48rem. Selecting a page keeps the drawer open on desktop and mobile. Use the close button, click outside the drawer or press Escape to dismiss it. Escape and clicks on the page backdrop return focus to the toggle. The slide respects reduced motion.
 
+To persist the navigation panel, pass `open` and `onOpenChange` to `NavigationShell` and store the preference in the app. Use `defaultOpen` for an initial preference only. The `labels` prop accepts `openNavigation`, `closeNavigation` and `main`.
+
 To connect a router, supply `pageId` and `tabId` from the route and update the route through `onPageChange` and `onTabChange`. Clear the tab ID when switching pages. The app owns URL and history management.
 
 For custom navigation, use `BaseLayout` directly with `header`, `pageLayout` and an optional `sidebar`. Control it with `sidebarOpen` and use `sidebarId` to associate your toggle. Pass `onSidebarDismiss` to handle clicks on the page backdrop and make the page inert while open. With a custom header, handle Escape and focus restoration in your app. The layout supplies the header and main landmarks. Give the app root zero outer margin for an edge-to-edge layout.
@@ -139,6 +141,69 @@ export function Projects({ rows, create }: { rows: Project[]; create: () => void
 - **CommandMenu** opens with its trigger, ⌘K or Ctrl+K. Type to filter, use the arrow keys to highlight an item and press Enter to run it. Escape dismisses the dialog. Give each command a unique ID and descriptive label. Use `shortcut={false}` for additional menus or when the app handles the shortcut.
 - **Badge** uses short text with a neutral, info, success or danger tone. Always include the status in words.
 - **EmptyState** renders an `h2` with optional `description` and `actions`. Explain why the view is empty and offer a useful next action when available.
+
+### Workspace details
+
+Match each `AccordionTrigger` heading level to the page outline. Use Tab to reach the trigger and Enter or Space to toggle its section.
+
+Open [Description List → Workspace](https://glitchednexus.github.io/awasthi/rai/?path=/story/components-description-list--workspace) for a narrow layout combining text, a decorative logo, people and a keyboard shortcut.
+
+- Give each `DescriptionList` item a unique `term` and a `description` containing text or React content. Use `stacked` to put each value below its term.
+- Use one `Kbd` per key, such as `<Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>`. The app handles keyboard events.
+- Give `Avatar` a meaningful `name`. It falls back to first and last initials when `src` is absent or fails. Provide `initials` to override the abbreviation. Use `aria-hidden="true"` beside a visible copy of the same name.
+- Give `AvatarGroup` an accessible label and each member a stable `id`. The default limit is five visible members. The extra tile shows the remaining count and exposes their names to assistive technology. Set `limit={0}` for the count alone.
+
+### Layout and split panes
+
+Use `Grid` for responsive columns. Each track defaults to a minimum of 16rem and shrinks to fit narrower containers. Use `Stack` to space children in a column or a wrapping row. Both accept a numeric `gap` in multiples of `--rai-space` (4px by default). A `Card` groups content visually. Give the content a meaningful heading. Use `Separator` for a thematic break and `aria-hidden` for decorative rules.
+
+```tsx
+import { Card, Grid, Separator, Stack } from "@glitchednexus/rai";
+
+<Grid minWidth="14rem" gap={4}>
+  <Card>
+    <Stack>
+      <h2>Identity</h2>
+      <Separator />
+      <span>Logos and colour references</span>
+    </Stack>
+  </Card>
+  <Card variant="filled">
+    <h2>Photography</h2>
+  </Card>
+</Grid>;
+```
+
+`Container` centers content up to 72rem including gutters. Pass `fluid` for the full available width. `Sidebar` is a navigation landmark. Supply a name and direct links or buttons, mark the active item with `aria-current="page"`, and handle routing in the app. The excerpt below assumes your app supplies the `rename` and `archive` handlers.
+
+```tsx
+import { Container, Sidebar, SplitPane, Toolbar, ToolbarButton } from "@glitchednexus/rai";
+
+<Container>
+  <SplitPane
+    label="Library"
+    defaultSize={35}
+    primary={
+      <Sidebar aria-label="Library">
+        <a href="/files" aria-current="page">
+          Files
+        </a>
+        <a href="/archive">Archive</a>
+      </Sidebar>
+    }
+    secondary={
+      <Toolbar aria-label="File actions">
+        <ToolbarButton onClick={rename}>Rename</ToolbarButton>
+        <ToolbarButton onClick={archive}>Archive</ToolbarButton>
+      </Toolbar>
+    }
+  />
+</Container>;
+```
+
+Name the toolbar and use `ToolbarButton` for arrow-key navigation. Set `orientation="vertical"` for up and down navigation. Give icon-only buttons an accessible name.
+
+Name the divider after the primary pane. Drag it or focus it and use Left and Right to resize in five percentage point steps. Home and End select the limits of 15% and 85%. The primary pane starts on the right in RTL layouts. Use `size` with `onSizeChange` for a controlled split or `defaultSize` for an initial percentage.
 
 ## Progress, copying and notifications
 

@@ -1,0 +1,18 @@
+.rai-project-owner {
+  display: none;
+}
+.rai-projects td:first-child {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 36rem) {
+  .rai-projects :is(td, th):nth-child(2) {
+    display: none;
+  }
+  .rai-project-owner {
+    display: block;
+    font-size: var(--rai-text-xs);
+  }
+  .rai-projects :is(td, th) {
+    padding-inline: var(--rai-space);
+  }
+}

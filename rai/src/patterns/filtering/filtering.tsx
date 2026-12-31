@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Badge,
   Button,
@@ -25,7 +24,7 @@ const files = [
   { name: "App icon", type: "PNG", id: "ID-004" },
 ];
 
-function Filtering() {
+export function Filtering() {
   const [search, setSearch] = useState("");
   const [types, setTypes] = useState<string[]>([]);
   const results = files.filter(
@@ -99,9 +98,3 @@ function Filtering() {
     </main>
   );
 }
-const meta = {
-  title: "Patterns/Search and filtering",
-  component: Filtering,
-} satisfies Meta<typeof Filtering>;
-export default meta;
-export const AssetLibrary: StoryObj<typeof meta> = {};

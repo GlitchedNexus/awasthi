@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Button,
   Container,
@@ -16,7 +15,7 @@ import {
 } from "../../index";
 
 const families = ["Sans", "Mono"] as const;
-function Settings() {
+export function Settings() {
   const [size, setSize] = useState<number | null>(24);
   const [leading, setLeading] = useState(1.5);
   const [family, setFamily] = useState<(typeof families)[number]>("Sans");
@@ -102,9 +101,3 @@ function Settings() {
     </main>
   );
 }
-const meta = {
-  title: "Patterns/Settings",
-  component: Settings,
-} satisfies Meta<typeof Settings>;
-export default meta;
-export const Typography: StoryObj<typeof meta> = {};

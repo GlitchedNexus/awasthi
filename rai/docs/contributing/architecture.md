@@ -6,15 +6,17 @@ Start in the component family that owns the behaviour. When another family needs
 
 ## Choose a home
 
-| Location                            | Responsibility                                                                      | Example                                                                                                          |
-| ----------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `src/components/<family>/`          | A public component or compound family, its local helpers, styles, tests and stories | GanttChart keeps its sample plan in `gantt-chart/story-data.ts` because only its own story and test use it.      |
-| `src/internal/<area>/`              | Private implementation shared across families                                       | TreeList and TreeTable share tree traversal and rendering in `internal/tree/`.                                   |
-| `src/internal/utils/`               | Small helpers with no specific component owner                                      | `withClassName` combines Rai classes with consumer classes and state callbacks.                                  |
-| `src/fixtures/`                     | Sample data and helpers shared by tests and stories across families                 | Chart stories and the analytics pattern use `fixtures/charts.ts`. Tree stories and tests use `fixtures/tree.ts`. |
-| `src/stories/` and `src/templates/` | Standalone guides, patterns and example screens                                     | A channel setup pattern demonstrates a workflow with several components.                                         |
-| `src/styles/` and `src/brand/`      | Shared tokens, stylesheet entry points and brand assets                             | `styles/advanced.css` includes the shared tree styles and the individual tree component styles.                  |
-| `src/index.ts`                      | Supported component and type exports                                                | Consumers import `TreeList` and `TreeOptions` from `@glitchednexus/rai`.                                         |
+| Location                       | Responsibility                                                                      | Example                                                                                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/components/<family>/`     | A public component or compound family, its local helpers, styles, tests and stories | GanttChart keeps its sample plan in `gantt-chart/story-data.ts` because only its own story and test use it.      |
+| `src/internal/<area>/`         | Private implementation shared across families                                       | TreeList and TreeTable share tree traversal and rendering in `internal/tree/`.                                   |
+| `src/internal/utils/`          | Small helpers with no specific component owner                                      | `withClassName` combines Rai classes with consumer classes and state callbacks.                                  |
+| `src/fixtures/`                | Sample data and helpers shared by tests and stories across families                 | Chart stories and the analytics pattern use `fixtures/charts.ts`. Tree stories and tests use `fixtures/tree.ts`. |
+| `src/stories/`                 | Standalone guides                                                                   | Brand and Foundations explain shared design decisions.                                                           |
+| `src/patterns/<task>/`         | A focused task composed from public components                                      | [Channel setup](../../src/patterns/channel-setup/channel-setup.tsx) lets someone choose and review channels.     |
+| `src/templates/<family>/`      | Screens that combine tasks in an application context                                | [Studio setup](../../src/templates/studio/workspace-setup.tsx) opens the project dashboard.                      |
+| `src/styles/` and `src/brand/` | Shared tokens, stylesheet entry points and brand assets                             | `styles/advanced.css` includes the shared tree styles and the individual tree component styles.                  |
+| `src/index.ts`                 | Supported component and type exports                                                | Consumers import `TreeList` and `TreeOptions` from `@glitchednexus/rai`.                                         |
 
 A second consumer is a reason to review ownership. For example, Avatar still owns the initials fallback used by UserMenu. Extract a helper when shared behaviour needs to evolve consistently across families. Create a new internal directory only when it has a concrete responsibility.
 
@@ -22,7 +24,7 @@ A second consumer is a reason to review ownership. For example, Avatar still own
 
 ### ARC-001 Production code
 
-Keep fixtures, family-local sample data, tests, stories and templates out of the dependency graph rooted at `src/index.ts`.
+Keep fixtures, family-local sample data, tests, stories, patterns and templates out of the dependency graph rooted at `src/index.ts`.
 
 ### ARC-002 Components
 
@@ -42,7 +44,9 @@ Share data and pure helpers without importing stories, tests or runtime componen
 
 ### ARC-006 Templates
 
-Compose the public API through `../index` in repository templates. Show `@glitchednexus/rai` in examples intended for copying into an application.
+Use a template when the example connects tasks into a screen or workflow. Group related screens in one family. Studio owns workspace setup and the project dashboard. Membership owns sign-in, account settings and team management.
+
+Import Rai components through `../../index`. A template can use its own family modules, patterns and shared fixtures. Keep other template families, private implementations, tests and Storybook dependencies out of the implementation. Keep shared template layout in [template.css](../../src/templates/template.css) and screen-specific rules beside the screen. Load these styles through [the preview stylesheet](../../.storybook/preview.css).
 
 ### ARC-007 Cycles
 
@@ -59,6 +63,14 @@ Keep sibling application imports, routing, data fetching and application-specifi
 ### ARC-010 Shared implementation
 
 Place extracted production helpers in the narrowest suitable internal area. Keep shared example data in fixtures and family-specific helpers with their owner.
+
+### ARC-011 Patterns
+
+Use a pattern for one task, even when it spans several steps. Channel setup ends with a choice and review. Studio continues into managing projects, so it belongs in Templates.
+
+Keep the React implementation and its state in `<task>.tsx`. Import Rai through `../../index`. Reuse shared fixtures and local helpers within the task. Keep private implementations, other patterns, templates, tests and Storybook dependencies out of the implementation.
+
+For both patterns and templates, keep metadata, layout and story variants in the adjacent `.stories.tsx` file. See [the filtering story](../../src/patterns/filtering/filtering.stories.tsx) and [its implementation](../../src/patterns/filtering/filtering.tsx). Use `@glitchednexus/rai` when showing code intended for an application. Keep examples out of the package exports.
 
 ## Check boundaries
 

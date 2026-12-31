@@ -40,4 +40,4 @@ Preserve the user's configured Git author identity. Follow the [commit attributi
 
 ## RAI-010 Source layout
 
-Follow [ARC-001–ARC-010](docs/contributing/architecture.md#follow-dependency-direction) when changing imports or sharing code. Keep family-specific helpers colocated, shared production helpers in `src/internal/` and shared sample data in `src/fixtures/`.
+Follow [ARC-001–ARC-011](docs/contributing/architecture.md#follow-dependency-direction) when changing imports or sharing code. Keep family-specific helpers colocated, shared production helpers in `src/internal/` and shared sample data in `src/fixtures/`.

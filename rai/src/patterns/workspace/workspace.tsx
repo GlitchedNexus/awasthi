@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Card,
   Container,
@@ -32,7 +31,7 @@ const assets = [
   },
 ] as const;
 
-function Workspace() {
+export function Workspace() {
   const [asset, setAsset] = useState<(typeof assets)[number]>(assets[0]);
   const [preview, setPreview] = useState(true);
   const [size, setSize] = useState(36);
@@ -95,9 +94,3 @@ function Workspace() {
     </main>
   );
 }
-const meta = {
-  title: "Patterns/Workspace",
-  component: Workspace,
-} satisfies Meta<typeof Workspace>;
-export default meta;
-export const Library: StoryObj<typeof meta> = {};

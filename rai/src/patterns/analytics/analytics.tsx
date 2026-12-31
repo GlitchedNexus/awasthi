@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   Grid,
   Card,
@@ -11,7 +10,7 @@ import {
 } from "../../index";
 import { builds, queueChanges, requestsByRegion } from "../../fixtures/charts";
 
-function Engineering() {
+export function Engineering() {
   return (
     <Stack gap={6}>
       <PageHeader title="Engineering" description="Release activity · Last 30 days" />
@@ -64,9 +63,3 @@ function Engineering() {
     </Stack>
   );
 }
-export default {
-  title: "Patterns/Analytics",
-  component: Engineering,
-  parameters: { layout: "padded" },
-} satisfies Meta<typeof Engineering>;
-export const Overview: StoryObj<typeof Engineering> = {};

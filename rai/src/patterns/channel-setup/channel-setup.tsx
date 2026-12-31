@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RadioIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
@@ -25,7 +24,7 @@ const channels = [
 ];
 const steps = ["Channels", "Review"];
 
-function ChannelSetup() {
+export function ChannelSetup() {
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [notice, setNotice] = useState(true);
@@ -112,8 +111,3 @@ function ChannelSetup() {
     </Container>
   );
 }
-
-export default { title: "Patterns/Channel setup", component: ChannelSetup } satisfies Meta<
-  typeof ChannelSetup
->;
-export const Overview: StoryObj<typeof ChannelSetup> = {};
