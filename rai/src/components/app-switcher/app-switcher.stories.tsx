@@ -21,3 +21,6 @@ const meta = {
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
 export const Empty: StoryObj<typeof meta> = { args: { apps: [], value: "" } };
+export const LongLabel: StoryObj<typeof meta> = {
+  args: { apps: [{ id: "studio", label: "InternationalDesignAndEngineeringWorkspace" }] },
+};

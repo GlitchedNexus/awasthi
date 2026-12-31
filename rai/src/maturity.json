@@ -3,6 +3,7 @@
     "accordion",
     "alert",
     "alert-dialog",
+    "app-switcher",
     "avatar",
     "avatar-group",
     "badge",
@@ -14,6 +15,7 @@
     "card",
     "chart",
     "checkbox",
+    "code-block",
     "combobox",
     "command-menu",
     "container",
@@ -69,12 +71,11 @@
     "toolbar",
     "tooltip",
     "tree-list",
-    "tree-table"
+    "tree-table",
+    "user-menu"
   ],
   "preview": [
-    "app-switcher",
     "calendar",
-    "code-block",
     "context-menu",
     "date-range-picker",
     "donut-chart",
@@ -82,7 +83,6 @@
     "password-input",
     "pin-input",
     "scatter-chart",
-    "user-menu",
     "waterfall-chart"
   ]
 }

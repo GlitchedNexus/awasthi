@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- AppSwitcher, UserMenu and CodeBlock moved from Preview to Established with their existing APIs. No migration is required.
+- Long app names now truncate within the available width. Overflowing code blocks now receive keyboard focus for horizontal scrolling.
+
 ## 0.2.0 — 2026-12-30
 
 ### Upgrading from 0.1.0

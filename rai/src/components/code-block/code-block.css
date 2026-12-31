@@ -11,7 +11,11 @@
   line-height: var(--rai-line-height);
 }
 .rai-code-block code {
-  @apply font-rai-mono;
+  @apply block w-max font-rai-mono;
+}
+.rai-code-block pre:focus-visible {
+  outline: var(--rai-focus-ring);
+  outline-offset: calc(-1 * var(--rai-focus-offset));
 }
 .rai-code-block [data-token="key"] {
   @apply text-rai-info;
