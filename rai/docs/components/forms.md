@@ -105,7 +105,8 @@ Open **Patterns → Channel setup → Overview** to try the four controls togeth
 ### Membership and navigation controls
 
 - Use `FieldRoot` and `FieldLabel` around `MultiSelect`, `PasswordInput` and `PinInput`. Use `FieldError` for validation. Give each multi-select option a unique string value. The form receives repeated entries under its `name`.
-- `PasswordInput` starts concealed and defaults to `autoComplete="current-password"`. Use `new-password` for a new password. `PinInput` accepts numeric codes by default and preserves leading zeroes. Use `mask` to obscure the characters.
+- `PasswordInput` starts concealed and defaults to `autoComplete="current-password"`. Use `autoComplete="new-password"` for registration. Translate the visibility action with `showLabel` and `hideLabel`. Disabling the input or its `FieldRoot` conceals the value and disables the toggle. Use `readOnly` to allow inspection without editing.
+- `PinInput` defaults to six numeric slots. Set `length` to a positive integer and use `validationType="alphanumeric"` for mixed codes. The first slot requests `one-time-code` autofill. Keep controlled values as strings to preserve leading zeroes. Use `mask` to obscure characters and `required` to prevent incomplete submission. The [Membership example](../../src/templates/membership/membership.tsx) shows both inputs with demo data and autofill turned off.
 - `Stepper` takes unique step names and a zero-based `current` index. Supplying `onStepChange` makes completed steps buttons. Label the sequence with `aria-label`.
 - Compose `ContextMenuRoot`, `ContextMenuTrigger`, `ContextMenuContent` and `ContextMenuItem`. Name the content with `aria-label`. Right-click, long-press or focus the trigger and press Shift + F10. Keep essential actions available outside the context menu too.
 
