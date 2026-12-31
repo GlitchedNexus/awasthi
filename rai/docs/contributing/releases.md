@@ -27,3 +27,11 @@ Run `pnpm release:pack` from `rai/` with `tar` available on your PATH. The exist
 Keep `package.json`’s `files` list narrow. The [archive check](../../scripts/pack-release.ts) expects public export targets, the fonts referenced by `fonts.css`, both font licenses, the package manifest, README and license. Missing, extra or duplicate files fail the check. If a run fails, any previous archive stays in place. Use the path printed by a successful run.
 
 For an installation check, follow [testing a local package](testing.md#testing-a-local-package).
+
+## Verifying a release candidate
+
+Run `pnpm release:verify` from `rai/` with npm, tar and [Playwright Chromium](testing.md#browser-checks) installed. This runs `pnpm verify`, packs the tested build once, installs that archive in the [Next.js consumer](testing.md#nextjs-package-check) and checks the package identity and SHA-512 integrity from an offline npm publish dry run. The preview cannot confirm registry permissions or version availability.
+
+A successful run prints the archive path under `./artifacts/verified/`, its integrity string and the suggested GitHub tag. The command leaves versioning, tagging and publishing to the maintainer. A failed run leaves the previous archive in place.
+
+For an approved release, use the exact path printed by the successful run, including the leading `./`. Publish that file with `npm publish "$archive" --access public` and attach the same file to the matching GitHub release with `gh release upload "$tag" "$archive"`, setting `archive` and `tag` to the printed values. Compare the published package’s `dist.integrity` with the printed string. If an upload fails, retry with the saved archive. Repacking can change its bytes.
