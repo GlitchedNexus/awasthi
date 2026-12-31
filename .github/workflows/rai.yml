@@ -110,6 +110,8 @@ jobs:
       - run: pnpm exec playwright install firefox webkit
       - run: pnpm build
       - run: pnpm build:storybook
+      - name: Enable keyboard navigation for all controls
+        run: defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
       - run: pnpm test:browser
       - name: Upload browser failures
         if: failure()
