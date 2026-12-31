@@ -271,6 +271,9 @@ test("@cross-browser Inspect a distribution and switch between figures and table
   await expect(charts).toHaveCount(4);
   for (const chart of await charts.all()) {
     const plot = chart.getByRole("group");
+    // Prevent pointer events from clearing the keyboard selection during scrolling.
+    await page.mouse.move(0, 0);
+    await plot.scrollIntoViewIfNeeded();
     await plot.press("Home");
     const tooltip = chart.locator(".rai-chart-tooltip");
     await expect(tooltip).toBeVisible();
@@ -280,6 +283,7 @@ test("@cross-browser Inspect a distribution and switch between figures and table
     await plot.press("End");
     await expect(announcement).not.toHaveText(first!);
     const last = await announcement.textContent();
+    expect(last).toMatch(/\S/);
     await plot.press("Escape");
     await expect(tooltip).toHaveCount(0);
     await expect(announcement).toBeEmpty();
