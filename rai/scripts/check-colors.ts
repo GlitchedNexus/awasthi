@@ -1,13 +1,15 @@
-// Checks Rai's color tokens in light and dark mode. Exits with 1 if any check fails.
-//
-// - Text: 4.5:1 against every background it can sit on (WCAG 2 AA).
-// - Borders, focus rings, brand accents, status marks: 3:1 against the surfaces (WCAG 1.4.11).
-// - Chart series: the categorical checks for color-blind and full-color readers. Neighbors
-//   must differ by OKLab ΔE×100 ≥ 8 under protanopia and deuteranopia (6 to 8 only warns),
-//   and by ≥ 15 for full-color vision. The first three must pass against each other too, for
-//   charts where any two series can touch. Each series sits in the mode's lightness band with
-//   enough chroma; each must clear 3:1 against its surface.
-// - Scales: lightness moves in one direction from low to high, and from the midpoint outward.
+/**
+ * @file Checks Rai's color tokens in light and dark mode. Exits with 1 if any check fails.
+ *
+ * - Text: 4.5:1 against every background it can sit on (WCAG 2 AA).
+ * - Borders, focus rings, brand accents, status marks: 3:1 against the surfaces (WCAG 1.4.11).
+ * - Chart series: the categorical checks for color-blind and full-color readers. Neighbors
+ *   must differ by OKLab ΔE×100 ≥ 8 under protanopia and deuteranopia (6 to 8 only warns),
+ *   and by ≥ 15 for full-color vision. The first three must pass against each other too, for
+ *   charts where any two series can touch. Each series sits in the mode's lightness band with
+ *   enough chroma. Each must clear 3:1 against its surface.
+ * - Scales: lightness moves in one direction from low to high, and from the midpoint outward.
+ */
 import { readFileSync } from "node:fs";
 import { contrast, cvdDeltaE, deltaE, mixOver, oklch } from "./color-math.ts";
 import { buildScales } from "./palette.ts";
@@ -15,6 +17,7 @@ import { buildScales } from "./palette.ts";
 const scales = buildScales();
 const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
 
+/** Resolve an opaque hex literal or a Rai palette reference. Reject unknown scale steps. */
 function resolve(reference: string) {
   const hex = reference.match(/^#[0-9a-f]{6}$/i)?.[0];
   if (hex) return hex.toLowerCase();
@@ -42,15 +45,22 @@ for (const [, name, value] of css.matchAll(/--rai-((?:color|chart)-[a-z0-9-]+):\
 
 type Status = "pass" | "warn" | "fail";
 const results: { status: Status; mode: Mode; check: string; detail: string }[] = [];
+
+/** Collect one result for the final counts and per-mode failure report. */
 const record = (status: Status, mode: Mode, check: string, detail: string) =>
   results.push({ status, mode, check, detail });
 
+/** Read a required opaque token and identify the affected theme if it is missing. */
 function token(mode: Mode, name: string) {
   const value = tokens[mode][name];
   if (!value) throw new Error("Missing token " + name + " in " + mode + " mode");
   return value;
 }
 
+/**
+ * Record whether a foreground token meets the minimum contrast ratio.
+ * @param background - Token name or a computed hex color, such as a composited tint.
+ */
 function ratio(mode: Mode, foreground: string, background: string, minimum: number, check: string) {
   const fg = token(mode, foreground);
   const bg = background.startsWith("#") ? background : token(mode, background);
@@ -68,6 +78,7 @@ const backgrounds = ["color-background", "color-surface", "color-surface-raised"
 const tones = ["info", "success", "warning", "danger"];
 
 for (const mode of modes) {
+  /** Look up a required color in the theme currently being checked. */
   const color = (name: string) => token(mode, name);
   for (const text of ["color-text", "color-text-muted", ...tones.map((tone) => `color-${tone}`)]) {
     for (const background of backgrounds) ratio(mode, text, background, 4.5, "Text contrast");
@@ -105,6 +116,8 @@ for (const mode of modes) {
 
   // Chart series.
   const series = Array.from({ length: 8 }, (_, index) => color(`chart-${index + 1}`));
+
+  /** Convert a zero-based series index to its one-based chart token name. */
   const label = (index: number) => `chart-${index + 1}`;
   series.forEach((hex, index) => {
     const { l, c } = oklch(hex);
@@ -145,8 +158,14 @@ for (const mode of modes) {
   }
 
   // Scales read in order.
+
+  /** Read OKLCH lightness in the order the scale appears in a chart. */
   const lightness = (names: string[]) => names.map((name) => oklch(color(name)).l);
   const steps = lightness(Array.from({ length: 7 }, (_, index) => `chart-scale-${index + 1}`));
+
+  /**
+   * Check that each step moves more than 0.03 toward dark ink in light mode or light ink in dark mode.
+   */
   function towardsInk(values: number[]) {
     return values.every((current, index) => {
       const previous = values[index - 1];

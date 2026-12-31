@@ -1,4 +1,6 @@
-// Build CSS and JSON from the same declarations as the React package.
+/**
+ * @file Export the original CSS and resolved token values for each theme and density to `dist/`.
+ */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import postcss from "postcss";
 
@@ -19,10 +21,15 @@ postcss.parse(css).walkRules((rule) => {
   });
 });
 
-// Resolve references and scheme-dependent colours. Preserve CSS lengths and expressions.
+/**
+ * Resolve theme choices and variable references for a single density, preserving CSS expressions.
+ * @throws If a reference is missing or cyclic, or a light-dark pair is malformed.
+ */
 function resolve(tokens: Tokens, theme: (typeof themes)[number]) {
   const result: Tokens = {};
   const visiting = new Set<string>();
+
+  /** Cache resolved values and track the active reference chain to detect cycles. */
   function value(name: string): string {
     const cached = result[name];
     if (cached !== undefined && Object.hasOwn(result, name)) return cached;

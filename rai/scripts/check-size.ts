@@ -1,7 +1,9 @@
+/**
+ * @file Check gzip budgets for the library entry and the Vite consumer, including its bundled dependencies.
+ */
 import { readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
-// Measure built JS in both the library and the consumer to catch dependency growth.
 const assets = "test/consumer/dist/assets";
 const consumer = readdirSync(assets)
   .filter((name) => name.endsWith(".js"))

@@ -1,4 +1,6 @@
-// Writes src/styles/palette.css from scripts/palette.ts. With --check, fails if the file is stale.
+/**
+ * @file Write `src/styles/palette.css` from the palette definitions. With `--check`, fail if it is missing or stale.
+ */
 import { readFileSync, writeFileSync } from "node:fs";
 import { paletteCss } from "./palette.ts";
 

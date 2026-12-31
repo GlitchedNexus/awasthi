@@ -30,7 +30,14 @@ export default defineConfig({
     ignorePatterns: ["test/consumer/**", "test/next/**", "test/package.test.ts"],
   },
   fmt: {
-    ignorePatterns: ["dist/**", "storybook-static/**", "test/consumer/dist/**"],
+    ignorePatterns: [
+      "dist/**",
+      "storybook-static/**",
+      "test/consumer/dist/**",
+      "test/next/.next/**",
+      "test/next/next-env.d.ts",
+      "test/next/pnpm-lock.yaml",
+    ],
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],

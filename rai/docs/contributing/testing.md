@@ -8,7 +8,21 @@ Run these commands from `rai/` after [local setup](../../CONTRIBUTING.md#local-s
 
 The **Rai Next.js integration** CI job runs separately from `pnpm verify` on Ubuntu. It installs Chromium and its system dependencies before running the same package check you can run locally.
 
-Run `pnpm test:next` from `rai/` after installing Playwright Chromium. This separate integration check needs registry access on a cold cache and a free loopback port. It builds the library, packs a tarball, and installs it in a temporary Next.js App Router project outside the repository. The Next.js build type-checks the TSX application against the packed Rai declarations and checks the Tailwind options in `postcss.config.ts`. Playwright and the server checks cover the production server HTML, both packaged fonts, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors. The fixture pins its direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit. Edit the fixture in `test/next`, then rerun the command.
+Run `pnpm test:next` after installing Playwright Chromium. The check needs a free loopback port and registry access on a cold cache. It runs independently of `pnpm setup:next`.
+
+The [integration script](../../scripts/check-next.ts) copies the app and required configuration from `test/next/` into a **temporary Next.js consumer** outside the repository. It builds Rai, packs it into a tarball and installs it there. The app pins direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit.
+
+The Next.js build type-checks the App Router application against the packed Rai declarations and checks the Tailwind options in `postcss.config.ts`. Playwright and the server checks cover the production server HTML, both packaged fonts, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors.
+
+### Local Next.js consumer
+
+The **local Next.js consumer** is the sample app you edit in `test/next/`. Run `pnpm setup:next` from `rai/` for editor completions and type checking. It packs Rai, installs the app’s dependencies, generates Next.js route types and runs TypeScript. A cold cache requires registry access.
+
+- After changing Rai or the app’s dependencies, rerun `pnpm setup:next`. This refreshes the packaged copy of Rai even when its version stays the same.
+- After editing only the app, run `pnpm run check` inside `test/next/`.
+- If the app needs a new top-level file, add it to the [integration script’s input list](../../scripts/check-next.ts) so the temporary consumer gets it too.
+
+The local consumer has its own pnpm workspace. Its lockfile, tarball, installed dependencies and generated types stay out of Git.
 
 ## Browser checks
 

@@ -1,6 +1,8 @@
+/**
+ * @file Preview a version bump and pending notes. Only `--write` updates package.json and CHANGELOG.md.
+ */
 import { readFileSync, writeFileSync } from "node:fs";
 
-// Preview by default. Only --write updates the manifest and changelog after validation.
 const [bump = "", flag, ...rest] = process.argv.slice(2);
 const level = ["major", "minor", "patch"].indexOf(bump);
 if (level < 0 || (flag !== undefined && flag !== "--write") || rest.length) {

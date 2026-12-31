@@ -1,6 +1,9 @@
 {
   "name": "rai-next-consumer",
   "private": true,
+  "scripts": {
+    "check": "next typegen && tsc --noEmit"
+  },
   "dependencies": {
     "@glitchednexus/rai": "file:./rai.tgz",
     "@tailwindcss/postcss": "4.3.5",
