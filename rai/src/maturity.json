@@ -45,6 +45,8 @@
     "number-input",
     "page-header",
     "pagination",
+    "password-input",
+    "pin-input",
     "popover",
     "progress",
     "radio-group",
@@ -80,8 +82,6 @@
     "date-range-picker",
     "donut-chart",
     "histogram",
-    "password-input",
-    "pin-input",
     "scatter-chart",
     "waterfall-chart"
   ]

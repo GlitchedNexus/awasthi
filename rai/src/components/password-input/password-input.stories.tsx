@@ -12,3 +12,6 @@ const meta = {
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
 export const Disabled: StoryObj<typeof meta> = { args: { disabled: true } };
+export const NewPassword: StoryObj<typeof meta> = {
+  args: { autoComplete: "new-password", required: true, minLength: 12 },
+};

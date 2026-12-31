@@ -451,3 +451,37 @@ test("@cross-browser workspace controls fit a narrow screen and overflowing code
   await page.setViewportSize({ width: 1280, height: 720 });
   await expect(page.locator("#storybook-root pre")).not.toHaveAttribute("tabindex", "0");
 });
+
+test("@cross-browser password visibility and verification code editing work from the keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "components-password-input--default", "dark");
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(password).toHaveAttribute("autocomplete", "current-password");
+  await password.fill("example");
+  await password.press("Tab");
+  await expect(page.getByRole("button", { name: "Show password" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(password).toHaveAttribute("type", "text");
+  await page.keyboard.press("Space");
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(password).toHaveValue("example");
+  await open(page, "components-pin-input--default", "light");
+  const slots = page.getByRole("group", { name: "Verification code" }).getByRole("textbox");
+  await slots.first().focus();
+  await page.keyboard.insertText("012345");
+  await expect(slots.first()).toHaveValue("0");
+  await expect(slots.last()).toHaveValue("5");
+  await slots.last().press("ArrowLeft");
+  await expect(slots.nth(4)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Backspace");
+  await expect(slots.last()).toHaveValue("");
+  await expect(slots.nth(4)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(slots.last()).toBeFocused();
+  await page.keyboard.type("9");
+  await expect(slots.last()).toHaveValue("9");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
