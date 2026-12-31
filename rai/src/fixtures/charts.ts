@@ -1,5 +1,6 @@
-// Sample data for chart stories and tests.
+/** @file Deterministic datasets for chart stories and tests. */
 
+/** Weekly deployment counts by environment for comparing grouped and stacked bars. */
 export const deploymentsByWeek = [
   { week: "Week 1", production: 18, staging: 42, preview: 64 },
   { week: "Week 2", production: 22, staging: 38, preview: 71 },
@@ -9,14 +10,7 @@ export const deploymentsByWeek = [
   { week: "Week 6", production: 31, staging: 55, preview: 88 },
 ];
 
-export const requestsByRegion = [
-  { region: "Europe West", requests: 48_200 },
-  { region: "US East", requests: 41_900 },
-  { region: "Asia Pacific", requests: 27_300 },
-  { region: "US West", requests: 22_800 },
-  { region: "South America", requests: 9_400 },
-];
-
+/** Percentage above (positive) or below (negative) each team’s quarterly budget. */
 export const budgetVariance = [
   { team: "Platform", variance: 12 },
   { team: "Payments", variance: -8 },
@@ -25,7 +19,10 @@ export const budgetVariance = [
   { team: "Data", variance: 3 },
 ];
 
+/** UTC midnight on the first day of the latency series. */
 const start = Date.UTC(2026, 8, 1);
+
+/** Daily API latency percentiles in milliseconds. The missing p99 sample on September 13 creates a gap. */
 export const latencyByDay = Array.from({ length: 30 }, (_, day) => ({
   date: new Date(start + day * 86_400_000),
   p50: Math.round(120 + 18 * Math.sin(day / 3) + day * 0.8),
@@ -33,6 +30,7 @@ export const latencyByDay = Array.from({ length: 30 }, (_, day) => ({
   p99: day === 12 ? null : Math.round(520 + 70 * Math.sin(day / 5 + 2) + day * 3),
 }));
 
+/** Monthly signup counts by acquisition channel, dated at the start of each month in UTC. */
 export const signupsBySource = Array.from({ length: 12 }, (_, month) => ({
   month: new Date(Date.UTC(2026, month, 1)),
   organic: 420 + month * 38 + (month % 3) * 25,
@@ -40,7 +38,10 @@ export const signupsBySource = Array.from({ length: 12 }, (_, month) => ({
   paid: 260 + Math.round(90 * Math.sin(month / 2)),
 }));
 
+/** Monday-first row order for the activity heatmap. */
 export const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** Hourly event counts with a weekday peak. Sunday at 03:00 is missing to distinguish no data from zero. */
 export const activityByHour = weekdays.flatMap((day, dayIndex) =>
   Array.from({ length: 24 }, (_, hour) => {
     const working = dayIndex < 5 && hour >= 8 && hour <= 18;
@@ -53,22 +54,11 @@ export const activityByHour = weekdays.flatMap((day, dayIndex) =>
   }),
 );
 
+/** Storage in bytes by file type. The catch-all segment uses the dedicated other color. */
 export const storageByType = [
   { id: "images", label: "Images", value: 413_000_000 },
   { id: "video", label: "Video", value: 286_000_000 },
   { id: "documents", label: "Documents", value: 121_000_000 },
   { id: "archives", label: "Archives", value: 64_000_000 },
   { id: "other", label: "Other", value: 18_000_000, color: "other" as const },
-];
-
-export const builds = Array.from({ length: 60 }, (_, index) => {
-  const files = 4 + ((index * 17) % 97);
-  const seconds = Math.round(10 + files * 0.48 + ((index * 13) % 31) + 8 * Math.sin(index));
-  return { name: `Build #${7420 + index}`, files, seconds };
-});
-export const queueChanges = [
-  { step: "Opened", change: 32 },
-  { step: "Fixed", change: -24 },
-  { step: "Reopened", change: 8 },
-  { step: "Closed", change: -15 },
 ];

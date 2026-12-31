@@ -9,4 +9,8 @@ Choose a template to see how several tasks share state across a screen or workfl
 | Studio     | Set up a workspace, then create, filter and complete projects.     | [Guide](templates/studio.md) · [Storybook](https://glitchednexus.github.io/awasthi/rai/?path=/story/templates-studio--setup) · [Source](../../src/templates/studio/)               |
 | Membership | Sign in with demo details, edit preferences and manage team roles. | [Guide](templates/membership.md) · [Storybook](https://glitchednexus.github.io/awasthi/rai/?path=/story/templates-membership--sign-in) · [Source](../../src/templates/membership/) |
 
-When adapting a template, import components from `@glitchednexus/rai`. Both families use [shared template styles](../../src/templates/template.css) alongside [Rai’s package stylesheets](../styling/modular-css.md). The examples keep changes in memory until reload. Your app supplies routing and persistence.
+Choose a starting screen in Storybook, select **Code** and choose **Copy**. Paste into `Example.tsx` in a React 19 app, install the packages listed at the top and render the default export.
+
+If your app already loads [Rai’s styles](../styling/modular-css.md), remove the stylesheet import. Keep the `<style>` element for template-specific CSS.
+
+The examples keep changes in memory until reload. Your app supplies routing and persistence.

@@ -31,10 +31,12 @@ The **Rai browser checks** CI job runs Chromium, Firefox and WebKit through Play
 ```sh
 pnpm exec playwright install chromium --only-shell
 pnpm exec playwright install firefox webkit
-pnpm build:css
+pnpm build
 pnpm build:storybook
 pnpm test:browser
 ```
+
+Chromium copies each pattern and template through Storybook’s Code panel and type-checks the resulting TSX against the declarations from `pnpm build`. Run this check alone with `pnpm test:browser test/browser/examples.spec.ts`.
 
 Rebuild Storybook after source changes. Chromium reads the built catalog and runs axe against the default story of each component or its first example, plus every pattern and template, in both themes. All three engines exercise project creation, account and team changes, calendar selection, context menus, keyboard dismissal and focus restoration. Run just these journeys with `pnpm test:browser --grep @cross-browser`. These scans cover the rendered examples. Continue checking other interaction states and assistive technology manually.
 
