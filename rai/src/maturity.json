@@ -12,6 +12,7 @@
     "base-layout",
     "breadcrumbs",
     "button",
+    "calendar",
     "card",
     "chart",
     "checkbox",
@@ -19,9 +20,11 @@
     "combobox",
     "command-menu",
     "container",
+    "context-menu",
     "copy-button",
     "data-table",
     "date-picker",
+    "date-range-picker",
     "description-list",
     "dialog",
     "diff-view",
@@ -80,5 +83,5 @@
     "user-menu",
     "waterfall-chart"
   ],
-  "preview": ["calendar", "context-menu", "date-range-picker"]
+  "preview": []
 }

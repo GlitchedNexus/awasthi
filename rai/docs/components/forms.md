@@ -78,11 +78,13 @@ export function AssetControls() {
 
 ### Calendar and range selection
 
-`Calendar` uses React DayPicker. Choose `mode="single"`, `"multiple"` or `"range"`. Use local calendar dates, and set `defaultMonth` for a predictable starting view. Pass `disabled` to exclude dates. Give the calendar a name with `aria-label`. Supply `selected` and `onSelect` together for controlled selection.
+`Calendar` uses React DayPicker. Choose `mode="single"`, `"multiple"` or `"range"`. Use local calendar dates, and set `defaultMonth` for a predictable starting view. Pass `disabled` to exclude dates. Give the calendar a name with `aria-label`. Supply `selected` and `onSelect` together for controlled selection. Arrow keys move between available days across month boundaries. Enter selects the focused day.
 
 Pass a calendar locale object to `DateRangePicker` to localize month names and the formatted range. Set `dir="rtl"` for right-to-left content and supply `labels` for `placeholder`, `apply`, `clear` and `cancel`. See **Date Range Picker → Right To Left**.
 
-`DateRangePicker` opens a calendar from a labelled button. Choose the first and last dates, then press **Apply**. **Clear** commits `null`. Escape or **Cancel** discards the draft. Pass `disabledDays` to block dates and ranges across them. Use `value` and `onValueChange` for controlled selections. The consuming app decides how to serialize the dates.
+`DateRangePicker` opens a calendar from a labelled button. Choose the first and last dates, then press **Apply**. **Clear** commits `null`. Escape or **Cancel** discards the draft. Pass `disabledDays` to block dates and ranges across them. Use `value` and `onValueChange` for controlled selections. With a controlled picker, update `value` in response to the callback, including `null` when clearing. The consuming app decides how to serialize the dates.
+
+Setting either `disabled` or `triggerProps.disabled` closes the picker without applying edits. If availability changes while the picker is open, **Apply** stays disabled for ranges that include a blocked date. The committed value remains visible until the app changes it or the user clears it.
 
 ```tsx
 import { Calendar, DateRangePicker } from "@glitchednexus/rai";
@@ -108,7 +110,7 @@ Open **Patterns → Channel setup → Overview** to try the four controls togeth
 - `PasswordInput` starts concealed and defaults to `autoComplete="current-password"`. Use `autoComplete="new-password"` for registration. Translate the visibility action with `showLabel` and `hideLabel`. Disabling the input or its `FieldRoot` conceals the value and disables the toggle. Use `readOnly` to allow inspection without editing.
 - `PinInput` defaults to six numeric slots. Set `length` to a positive integer and use `validationType="alphanumeric"` for mixed codes. The first slot requests `one-time-code` autofill. Keep controlled values as strings to preserve leading zeroes. Use `mask` to obscure characters and `required` to prevent incomplete submission. The [Membership example](../../src/templates/membership/membership.tsx) shows both inputs with demo data and autofill turned off.
 - `Stepper` takes unique step names and a zero-based `current` index. Supplying `onStepChange` makes completed steps buttons. Label the sequence with `aria-label`.
-- Compose `ContextMenuRoot`, `ContextMenuTrigger`, `ContextMenuContent` and `ContextMenuItem`. Name the content with `aria-label`. Right-click, long-press or focus the trigger and press Shift + F10. Keep essential actions available outside the context menu too.
+- Compose `ContextMenuRoot`, `ContextMenuTrigger`, `ContextMenuContent` and `ContextMenuItem`. Name the content with `aria-label`. Right-click, long-press or focus the trigger and press Shift + F10 or the Context Menu key. Escape closes the menu and restores focus to the trigger. Use `disabled` on individual items to keep unavailable actions visible. Keep essential actions available outside the context menu too.
 
 ```tsx
 import { FieldRoot, FieldLabel, MultiSelect, PinInput, Stepper } from "@glitchednexus/rai";
