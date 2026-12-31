@@ -21,4 +21,4 @@ Try marking a project as finished with **Active** selected. It leaves the filter
 
 ## Adapt it to your app
 
-Decide which setup choices to persist and when to load projects. If you filter on the server, request totals for the whole workspace separately from the visible rows. Include the [dashboard styles](../../../src/templates/studio/project-dashboard.css) alongside the [shared template styles](../../../src/templates/template.css) to keep owner names visible on narrow screens.
+Decide which setup choices to persist and when to load projects. If you filter on the server, request totals for the whole workspace separately from the visible rows. The Code panel includes the [dashboard styles](../../../src/templates/studio/project-dashboard.css) alongside the [shared template styles](../../../src/templates/template.css) to keep owner names visible on narrow screens.

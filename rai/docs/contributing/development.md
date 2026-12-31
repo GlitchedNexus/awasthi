@@ -32,15 +32,21 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 See [testing](testing.md) for package and browser checks.
 
+## Code comments
+
+- Start each tooling script and [shared fixture](architecture.md#arc-005-fixtures) with a short JSDoc `@file` summary. In other files, add one when the module’s purpose needs context.
+- Use JSDoc (`/** … */`) for named functions, arrow helpers, types and datasets so editors can show their purpose on hover. Explain what callers need to know, such as units, ordering, missing values, side effects or failure cases. Let TypeScript describe the types.
+- Use `//` near the relevant code to explain a local decision or constraint. Skip comments that repeat the code.
+
+See [color conversions](../../scripts/color-math.ts), [chart data](../../src/fixtures/charts.ts) and [tree updates](../../src/fixtures/tree.ts) for examples.
+
 ## Tooling scripts
 
 Use the Node version in [`.node-version`](../../.node-version) to run `scripts/*.ts` directly. Use explicit `.ts` extensions for local imports and `import type` for types. Node strips types without checking them, so `pnpm check` also runs `pnpm check:scripts` with the [scripts configuration](../../scripts/tsconfig.json).
 
 The [boundary suite](../../test/boundaries.test.ts) reads source files and runs before the first build. Run `pnpm build && pnpm test:package` for the [package suite](../../test/package.test.ts). Its [TypeScript check](../../test/tsconfig.json) uses the generated declarations and token JSON so it needs a fresh build.
 
-Start each script with a JSDoc `@file` summary. Document named functions and arrow helpers with `/** … */` so editors can show their purpose on hover. Explain units, side effects, failure cases or ordering when they affect the caller. Let TypeScript describe the types. See [color conversions](../../scripts/color-math.ts) for examples.
-
-When changing a script, explain any ordering or output constraints near the relevant code. Run the corresponding pnpm command and check its generated files. For a release preview, omit `--write`.
+After changing a script, run the corresponding pnpm command and check its generated files. For a release preview, omit `--write`.
 
 ## Tokens and brand assets
 
@@ -49,6 +55,10 @@ When changing a script, explain any ordering or output constraints near the rele
 The color scales live in [`scripts/palette.ts`](../../scripts/palette.ts), and `pnpm palette` writes them to `src/styles/palette.css`. Use a token in components, and a scale step only when no token fits. `pnpm check:colors`, part of `pnpm verify`, checks text and graphic contrast in both modes and the chart series order for color-blind readers. It fails the build on any problem. The **Foundations / Color** story shows every scale and token.
 
 Edit `src/brand/lattice.json` and run `pnpm brand` to regenerate the four brand assets. Verification checks that they stay in sync.
+
+## Copyable examples
+
+For each pattern or template story, pass the implementation to [exampleSource](../../src/stories/example-source.ts) with a Vite `?raw` import. Match `render` to the live starting screen. Use named imports in the implementation so the helper can merge them and replace `../../index` with the public package. Supply local modules in `dependencies` keyed by their exact import paths, and include template CSS in `styles` in cascade order. See [Studio setup](../../src/templates/studio/studio.stories.tsx) and run the [browser checks](testing.md#browser-checks).
 
 ## Public Storybook
 

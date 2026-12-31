@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DonutChart } from "./donut-chart";
-import { requestsByRegion } from "../../fixtures/charts";
+import { requestsByRegion } from "../../fixtures/analytics";
 const meta = {
   title: "Data Visualization/Donut Chart",
   component: DonutChart,

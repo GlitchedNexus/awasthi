@@ -8,7 +8,7 @@ import {
   WaterfallChart,
   DonutChart,
 } from "../../index";
-import { builds, queueChanges, requestsByRegion } from "../../fixtures/charts";
+import { builds, queueChanges, requestsByRegion } from "../../fixtures/analytics";
 
 export function Engineering() {
   return (

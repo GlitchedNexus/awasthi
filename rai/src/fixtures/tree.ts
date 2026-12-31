@@ -1,6 +1,8 @@
-// Sample data and helpers for tree stories and tests.
+/** @file Shared file hierarchy and immutable updates for tree list and tree table examples and tests. */
+
 import type { TreeMove } from "../index";
 
+/** A file or folder with a stable ID, optional size in bytes and optional modification date. */
 export type FileNode = {
   id: string;
   name: string;
@@ -12,6 +14,7 @@ export type FileNode = {
   lazy?: boolean;
 };
 
+/** A mixed root with nested folders and an Archive folder that loads on demand. */
 export const files: FileNode[] = [
   {
     id: "documents",
@@ -52,16 +55,25 @@ export const files: FileNode[] = [
   { id: "readme", name: "README.md", kind: "file", size: 1_100, modified: "2026-12-01" },
 ];
 
+/** Map the file hierarchy to the tree components’ item accessors. */
 export const fileAccessors = {
+  /** Preserve item identity when a node moves between folders. */
   getItemId: (node: FileNode) => node.id,
+  /** Use the file or folder name as the item label. */
   getItemLabel: (node: FileNode) => node.name,
+  /** Return loaded children, leaving unloaded folders undefined. */
   getChildren: (node: FileNode) => node.children,
+  /** Allow lazy folders to expand before their children are available. */
   hasChildren: (node: FileNode) => node.lazy === true,
 };
 
-/** Moves a node within a nested `children` tree, as an app's `onMove` would. */
+/**
+ * Apply a valid tree move without mutating the input. The destination index refers
+ * to the sibling list after removal. An unknown source ID leaves the tree unchanged.
+ */
 export function moveNode(nodes: FileNode[], move: TreeMove): FileNode[] {
   let moving: FileNode | undefined;
+  /** Capture the moving subtree and omit it from its original sibling list. */
   const remove = (list: FileNode[]): FileNode[] =>
     list.flatMap((node) => {
       if (node.id === move.id) {
@@ -73,6 +85,7 @@ export function moveNode(nodes: FileNode[], move: TreeMove): FileNode[] {
   const without = remove(nodes);
   if (!moving) return nodes;
   const placed = moving;
+  /** Insert the captured subtree at the destination index. A null parent identifies the root. */
   const insert = (list: FileNode[], parentId: string | null): FileNode[] => {
     const next =
       parentId === move.parentId
@@ -87,7 +100,7 @@ export function moveNode(nodes: FileNode[], move: TreeMove): FileNode[] {
   return insert(without, null);
 }
 
-/** Adds children to a node, as an app's `onLoadChildren` would after fetching them. */
+/** Replace a folder’s children after loading and clear its lazy flag, even for an empty result. */
 export function withChildren(nodes: FileNode[], id: string, children: FileNode[]): FileNode[] {
   return nodes.map((node) =>
     node.id === id

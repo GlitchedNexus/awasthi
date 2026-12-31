@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { WaterfallChart } from "./waterfall-chart";
-import { queueChanges } from "../../fixtures/charts";
+import { queueChanges } from "../../fixtures/analytics";
 const meta = {
   title: "Data Visualization/Waterfall Chart",
   component: WaterfallChart,
