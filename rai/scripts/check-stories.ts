@@ -1,7 +1,9 @@
+/**
+ * @file Verify that the built Storybook index includes component docs and keeps patterns and templates example-only.
+ */
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
-// Check the generated Storybook index so accidental autodocs are visible in CI.
 import type { StoryIndex } from "storybook/internal/types";
 const { entries }: StoryIndex = JSON.parse(readFileSync("storybook-static/index.json", "utf8"));
 const catalog = Object.values(entries);

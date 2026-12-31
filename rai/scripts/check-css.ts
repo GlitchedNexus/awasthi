@@ -1,9 +1,11 @@
+/**
+ * @file Check gzip budgets in KiB and report byte counts. Set `RAI_CSS_BASE` to compare against a previous build.
+ */
 import { appendFileSync, existsSync, readdirSync, statSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync, brotliCompressSync } from "node:zlib";
 import postcss from "postcss";
 
-// Measure the same groups emitted by build-css.ts. Budgets are in KiB after gzip.
 const budgets = {
   styles: 16,
   "styles-no-fonts": 15.5,
@@ -15,11 +17,18 @@ const budgets = {
   advanced: 3.25,
 };
 const typical = ["core", "forms", "layout"];
+
+/** Measure raw, gzip and Brotli sizes in bytes for the same input. */
 const size = (css: Buffer | string) => ({
   raw: Buffer.byteLength(css),
   gzip: gzipSync(css).length,
   brotli: brotliCompressSync(css).length,
 });
+
+/**
+ * Measure a named bundle or compress the typical groups together in import order.
+ * @returns Byte counts, or `null` when a required stylesheet is absent.
+ */
 function bundle(dir: string, name: string) {
   const files = (name === "Typical" ? typical : [name]).map((n) => join(dir, n + ".css"));
   if (!files.every((file) => existsSync(file))) return null;

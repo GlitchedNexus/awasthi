@@ -1,14 +1,18 @@
+/**
+ * @file Compile styles once, then split the result into public bundles and cache per-source CSS for size reports.
+ */
 import { execFileSync } from "node:child_process";
 import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename } from "node:path";
 import postcss from "postcss";
 
-// Compile once. Give each source its own temporary layer so the minifier can't
-// merge rules across file boundaries. Public styles all stay in the same rai layer.
+/** Parse a stylesheet relative to `src/styles/` so imports can be inspected before compilation. */
 const read = (name: string) => postcss.parse(readFileSync("src/styles/" + name, "utf8"));
 const entry = read("index.css");
 const groups = new Map<string, string[]>();
 const parts = new Map<string, string>();
+// Compile once. Give each source its own temporary layer so the minifier can't
+// merge rules across file boundaries. Public styles all stay in the same rai layer.
 entry.walkAtRules("import", (rule) => {
   const match = rule.params.match(/^"\.\/(.+)\.css" layer\(rai\)$/);
   if (!match?.[1]) return;
@@ -42,6 +46,8 @@ globalRules.walkAtRules("layer", (rule) => {
   rule.remove();
 });
 const base = globalRules.toString();
+
+/** Put compiled component rules back in the public Rai cascade layer. */
 const wrap = (content: string) => "@layer rai{" + content + "}";
 mkdirSync("dist", { recursive: true });
 let all = "";

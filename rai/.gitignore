@@ -6,3 +6,8 @@ coverage/
 
 test-results/
 playwright-report/
+
+# Local Next.js consumer setup
+test/next/.next/
+test/next/next-env.d.ts
+test/next/pnpm-lock.yaml

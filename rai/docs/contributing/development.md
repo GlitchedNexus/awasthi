@@ -20,6 +20,7 @@ Each component has a folder under `src/components/` for its implementation, styl
 | `pnpm exec vp check --fix` | Formatting and lint fixes                                              |
 | `pnpm test`                | Component behavior and accessible semantics                            |
 | `pnpm build`               | JavaScript, declarations, and CSS in `dist/`                           |
+| `pnpm setup:next`          | [Local Next.js consumer](testing.md#local-nextjs-consumer)             |
 | `pnpm test:package`        | Built-package exports, server rendering, and a Vite consumer build     |
 | `pnpm build:css`           | Build the full and modular CSS for browser tests                       |
 | `pnpm report:css`          | Rebuild CSS and report raw, gzip and Brotli sizes by bundle and source |
@@ -34,6 +35,8 @@ See [testing](testing.md) for package and browser checks.
 Use the Node version in [`.node-version`](../../.node-version) to run `scripts/*.ts` directly. Use explicit `.ts` extensions for local imports and `import type` for types. Node strips types without checking them, so `pnpm check` also runs `pnpm check:scripts` with the [scripts configuration](../../scripts/tsconfig.json).
 
 The [boundary suite](../../test/boundaries.test.ts) reads source files and runs before the first build. Run `pnpm build && pnpm test:package` for the [package suite](../../test/package.test.ts). Its [TypeScript check](../../test/tsconfig.json) uses the generated declarations and token JSON so it needs a fresh build.
+
+Start each script with a JSDoc `@file` summary. Document named functions and arrow helpers with `/** … */` so editors can show their purpose on hover. Explain units, side effects, failure cases or ordering when they affect the caller. Let TypeScript describe the types. See [color conversions](../../scripts/color-math.ts) for examples.
 
 When changing a script, explain any ordering or output constraints near the relevant code. Run the corresponding pnpm command and check its generated files. For a release preview, omit `--write`.
 

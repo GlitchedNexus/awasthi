@@ -1,3 +1,6 @@
+/**
+ * @file Build and exercise a clean Next.js consumer of the packed library. Remove the temporary project on exit.
+ */
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
@@ -7,14 +10,18 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 
-// Load Next from the isolated consumer so local Rai dependencies cannot mask packaging errors.
 const dir = mkdtempSync(join(tmpdir(), "rai-next-"));
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", NODE_ENV: "production" };
+
+/** Run pnpm in the temporary app by default. Packing uses the Rai package directory. */
 function run(args: string[], cwd = dir) {
   execFileSync("pnpm", args, { cwd, env, stdio: "inherit" });
 }
 try {
-  cpSync("test/next", dir, { recursive: true });
+  // Copy only the app and config so the temporary consumer starts without local dependencies or build output.
+  for (const input of ["app", "package.json", "postcss.config.ts", "tsconfig.json"]) {
+    cpSync(join("test/next", input), join(dir, input), { recursive: true });
+  }
   run(["pack", "--out", join(dir, "rai.tgz")], process.cwd());
   run(["install", "--ignore-scripts", "--prefer-offline", "--no-frozen-lockfile"]);
   run(["exec", "next", "build"]);

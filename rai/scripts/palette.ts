@@ -1,9 +1,10 @@
-// The source of Rai's color scales. `pnpm palette` writes them to src/styles/palette.css.
-// Each hue is a fixed OKLCH lightness ladder with a chroma curve, clipped to the sRGB gamut, so
-// the same step has the same lightness across hues. Change a scale here, regenerate, and run
-// `pnpm check:colors` before committing.
+/**
+ * @file Build color scales with a shared OKLCH lightness ladder and a chroma curve for each hue.
+ * After edits, run `pnpm palette` and `pnpm check:colors`.
+ */
 import { oklchToHex } from "./color-math.ts";
 
+/** Shared step labels in order from lightest to darkest. */
 export const STEPS = [50, 100, 200, 300, 400, 450, 500, 550, 600, 650, 700, 800, 900, 950];
 const LIGHTNESS = [
   0.975, 0.945, 0.885, 0.81, 0.73, 0.69, 0.65, 0.607, 0.565, 0.522, 0.48, 0.4, 0.32, 0.25,
@@ -39,6 +40,9 @@ const GRAY = {
   975: 0.17,
 };
 
+/**
+ * Generate six-digit sRGB colors keyed by hue name and step, including the independent gray scale.
+ */
 export function buildScales() {
   const scales: Record<string, Record<string, string>> = {
     gray: Object.fromEntries(
@@ -66,6 +70,7 @@ export function buildScales() {
   return scales;
 }
 
+/** Serialize scales as root custom properties in the same order used by the freshness check. */
 export function paletteCss(scales = buildScales()) {
   const lines = Object.entries(scales).flatMap(([name, steps]) => [
     "",

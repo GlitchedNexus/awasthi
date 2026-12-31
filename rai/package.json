@@ -101,6 +101,7 @@
     "verify": "pnpm check && pnpm check:colors && pnpm test && pnpm build && pnpm test:package && pnpm check:size && pnpm build:storybook",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build && node scripts/check-stories.ts",
+    "setup:next": "pnpm pack --out test/next/rai.tgz && cd test/next && pnpm update @glitchednexus/rai --prefer-offline --ignore-scripts && pnpm run check",
     "test:next": "pnpm build && node scripts/check-next.ts",
     "test:browser": "playwright test",
     "update:snapshots": "playwright test --update-snapshots --grep @visual",
