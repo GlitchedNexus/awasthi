@@ -5,6 +5,8 @@
 - AppSwitcher, UserMenu, CodeBlock, PasswordInput and PinInput moved from Preview to Established with their existing APIs. No migration is required.
 - Long app names now truncate within the available width. Overflowing code blocks now receive keyboard focus for horizontal scrolling.
 - Disabling PasswordInput or its FieldRoot conceals the password and disables the visibility toggle. PinInput now keeps the first slot visible when Firefox commits a complete code in one composition.
+- DonutChart, Histogram, ScatterChart and WaterfallChart moved from Preview to Established. No migration is required for existing finite data within the supported range.
+- Long legend and table labels wrap on narrow screens. Histogram keeps bin boundaries finite across opposite numeric extremes. WaterfallChart now throws a `RangeError` if the net change overflows. Rescale those values before charting.
 
 ## 0.2.0 — 2026-12-30
 

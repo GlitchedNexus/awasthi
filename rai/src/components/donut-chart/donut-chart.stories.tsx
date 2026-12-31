@@ -26,3 +26,14 @@ export const SingleRegion: Story = { args: { data: requestsByRegion.slice(0, 1) 
 export const Table: Story = { args: { defaultView: "table" } };
 export const Empty: Story = { args: { data: [] } };
 export const Textured: Story = { args: { texture: true } };
+export const LongLabels: Story = {
+  args: {
+    title: "Requests by service",
+    categoryLabel: "Service",
+    data: [
+      { region: "InternationalWorkspaceNotificationsProduction", requests: 240 },
+      { region: "Search", requests: 120 },
+      { region: "Archive", requests: 0 },
+    ],
+  },
+};

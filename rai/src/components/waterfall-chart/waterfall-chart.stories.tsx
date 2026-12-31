@@ -34,3 +34,4 @@ export const CrossingZero: Story = {
 export const Table: Story = { args: { defaultView: "table" } };
 export const Empty: Story = { args: { data: [] } };
 export const Textured: Story = { args: { texture: true } };
+export const NoOpeningBalance: Story = { args: { initial: undefined } };

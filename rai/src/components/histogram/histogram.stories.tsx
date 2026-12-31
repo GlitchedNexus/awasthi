@@ -25,3 +25,4 @@ export const Coarse: Story = { args: { bins: 4 } };
 export const Table: Story = { args: { defaultView: "table" } };
 export const Empty: Story = { args: { data: [] } };
 export const Textured: Story = { args: { texture: true } };
+export const Constant: Story = { args: { data: [24, 24, 24] } };
