@@ -15,6 +15,7 @@ Each component has a folder under `src/components/` for its implementation, styl
 | Command                    | Checks or output                                                       |
 | -------------------------- | ---------------------------------------------------------------------- |
 | `pnpm check`               | Formatting, lint, types and import boundaries                          |
+| `pnpm check:scripts`       | Type-check the tooling scripts and boundary tests                      |
 | `pnpm check:boundaries`    | [Source import rules](architecture.md#check-boundaries)                |
 | `pnpm exec vp check --fix` | Formatting and lint fixes                                              |
 | `pnpm test`                | Component behavior and accessible semantics                            |
@@ -28,11 +29,19 @@ Each component has a folder under `src/components/` for its implementation, styl
 
 See [testing](testing.md) for package and browser checks.
 
+## Tooling scripts
+
+Use the Node version in [`.node-version`](../../.node-version) to run `scripts/*.ts` directly. Use explicit `.ts` extensions for local imports and `import type` for types. Node strips types without checking them, so `pnpm check` also runs `pnpm check:scripts` with the [scripts configuration](../../scripts/tsconfig.json).
+
+The [boundary suite](../../test/boundaries.test.ts) reads source files and runs before the first build. Run `pnpm build && pnpm test:package` for the [package suite](../../test/package.test.ts). Its [TypeScript check](../../test/tsconfig.json) uses the generated declarations and token JSON so it needs a fresh build.
+
+When changing a script, explain any ordering or output constraints near the relevant code. Run the corresponding pnpm command and check its generated files. For a release preview, omit `--write`.
+
 ## Tokens and brand assets
 
 [`src/styles/tokens.css`](../../src/styles/tokens.css) holds the shared identity. Each color token picks a step of the color scales for light mode first and dark mode second. Edit values here to update every app. The same file holds the chart colors, typography, spacing, corner radii, elevation, and overlay levels. [`src/styles/tailwind.css`](../../src/styles/tailwind.css) maps these tokens to Tailwind utility names.
 
-The color scales live in [`scripts/palette.mjs`](../../scripts/palette.mjs), and `pnpm palette` writes them to `src/styles/palette.css`. Use a token in components, and a scale step only when no token fits. `pnpm check:colors`, part of `pnpm verify`, checks text and graphic contrast in both modes and the chart series order for color-blind readers. It fails the build on any problem. The **Foundations / Color** story shows every scale and token.
+The color scales live in [`scripts/palette.ts`](../../scripts/palette.ts), and `pnpm palette` writes them to `src/styles/palette.css`. Use a token in components, and a scale step only when no token fits. `pnpm check:colors`, part of `pnpm verify`, checks text and graphic contrast in both modes and the chart series order for color-blind readers. It fails the build on any problem. The **Foundations / Color** story shows every scale and token.
 
 Edit `src/brand/lattice.json` and run `pnpm brand` to regenerate the four brand assets. Verification checks that they stay in sync.
 

@@ -9,27 +9,30 @@
 //   enough chroma; each must clear 3:1 against its surface.
 // - Scales: lightness moves in one direction from low to high, and from the midpoint outward.
 import { readFileSync } from "node:fs";
-import { contrast, cvdDeltaE, deltaE, mixOver, oklch } from "./color-math.mjs";
-import { buildScales } from "./palette.mjs";
+import { contrast, cvdDeltaE, deltaE, mixOver, oklch } from "./color-math.ts";
+import { buildScales } from "./palette.ts";
 
 const scales = buildScales();
 const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
 
-function resolve(reference) {
+function resolve(reference: string) {
   const hex = reference.match(/^#[0-9a-f]{6}$/i)?.[0];
   if (hex) return hex.toLowerCase();
   if (/^#fff$/i.test(reference)) return "#ffffff";
   const scale = reference.match(/^var\(--rai-([a-z]+)-(\d+)\)$/);
-  const value = scale && scales[scale[1]]?.[scale[2]];
+  const value = scale?.[1] && scale[2] && scales[scale[1]]?.[scale[2]];
   if (!value) throw new Error(`Cannot resolve ${reference}`);
   return value;
 }
 
-const tokens = { light: {}, dark: {} };
+const modes = ["light", "dark"] as const;
+type Mode = (typeof modes)[number];
+const tokens: Record<Mode, Record<string, string>> = { light: {}, dark: {} };
 for (const [, name, value] of css.matchAll(/--rai-((?:color|chart)-[a-z0-9-]+):\s*([^;]+);/g)) {
+  if (!name || !value) throw new Error("Invalid color token declaration");
   const pair = value.match(/^light-dark\(\s*([^,]+?)\s*,\s*([^)]+\)?)\s*\)$/);
   // Translucent colors such as the overlay are not checked.
-  if (pair && !value.includes("rgb(")) {
+  if (pair?.[1] && pair[2] && !value.includes("rgb(")) {
     tokens.light[name] = resolve(pair[1]);
     tokens.dark[name] = resolve(pair[2]);
   } else if (/^#[0-9a-f]{3,6}$/i.test(value.trim())) {
@@ -37,13 +40,20 @@ for (const [, name, value] of css.matchAll(/--rai-((?:color|chart)-[a-z0-9-]+):\
   }
 }
 
-const results = [];
-const record = (status, mode, check, detail) => results.push({ status, mode, check, detail });
+type Status = "pass" | "warn" | "fail";
+const results: { status: Status; mode: Mode; check: string; detail: string }[] = [];
+const record = (status: Status, mode: Mode, check: string, detail: string) =>
+  results.push({ status, mode, check, detail });
 
-function ratio(mode, foreground, background, minimum, check) {
-  const fg = tokens[mode][foreground];
-  const bg = background.startsWith("#") ? background : tokens[mode][background];
-  if (!fg || !bg) throw new Error(`Missing token ${fg ? background : foreground}`);
+function token(mode: Mode, name: string) {
+  const value = tokens[mode][name];
+  if (!value) throw new Error("Missing token " + name + " in " + mode + " mode");
+  return value;
+}
+
+function ratio(mode: Mode, foreground: string, background: string, minimum: number, check: string) {
+  const fg = token(mode, foreground);
+  const bg = background.startsWith("#") ? background : token(mode, background);
   const value = contrast(fg, bg);
   record(
     value >= minimum ? "pass" : "fail",
@@ -53,17 +63,17 @@ function ratio(mode, foreground, background, minimum, check) {
   );
 }
 
-const BAND = { light: [0.43, 0.78], dark: [0.48, 0.7] };
+const BAND = { light: [0.43, 0.78], dark: [0.48, 0.7] } as const;
 const backgrounds = ["color-background", "color-surface", "color-surface-raised"];
 const tones = ["info", "success", "warning", "danger"];
 
-for (const mode of ["light", "dark"]) {
-  const t = tokens[mode];
+for (const mode of modes) {
+  const color = (name: string) => token(mode, name);
   for (const text of ["color-text", "color-text-muted", ...tones.map((tone) => `color-${tone}`)]) {
     for (const background of backgrounds) ratio(mode, text, background, 4.5, "Text contrast");
   }
   for (const tone of tones) {
-    const tint = mixOver(t[`color-${tone}`], 0.09, t["color-surface"]);
+    const tint = mixOver(color(`color-${tone}`), 0.09, color("color-surface"));
     ratio(mode, `color-${tone}`, tint, 4.5, "Text on its tinted surface");
     ratio(mode, "color-text", tint, 4.5, "Text on its tinted surface");
   }
@@ -94,8 +104,8 @@ for (const mode of ["light", "dark"]) {
   }
 
   // Chart series.
-  const series = Array.from({ length: 8 }, (_, index) => t[`chart-${index + 1}`]);
-  const label = (index) => `chart-${index + 1}`;
+  const series = Array.from({ length: 8 }, (_, index) => color(`chart-${index + 1}`));
+  const label = (index: number) => `chart-${index + 1}`;
   series.forEach((hex, index) => {
     const { l, c } = oklch(hex);
     const [low, high] = BAND[mode];
@@ -105,7 +115,7 @@ for (const mode of ["light", "dark"]) {
       "Series lightness and chroma",
       `${label(index)} L ${l.toFixed(3)} (band ${low}–${high}), C ${c.toFixed(3)} (≥ 0.1)`,
     );
-    const against = contrast(hex, t["color-surface"]);
+    const against = contrast(hex, color("color-surface"));
     record(
       against >= 3 ? "pass" : "fail",
       mode,
@@ -113,10 +123,13 @@ for (const mode of ["light", "dark"]) {
       `${label(index)} ${against.toFixed(2)}:1 on the surface (needs 3:1)`,
     );
   });
-  const pairs = [...series.slice(1).map((_, index) => [index, index + 1]), [0, 2]];
+  const pairs: [number, number][] = series.slice(1).map((_, index) => [index, index + 1]);
+  pairs.push([0, 2]);
   for (const [a, b] of pairs) {
-    const cvd = cvdDeltaE(series[a], series[b]);
-    const normal = deltaE(series[a], series[b]);
+    const first = color(label(a)),
+      second = color(label(b));
+    const cvd = cvdDeltaE(first, second);
+    const normal = deltaE(first, second);
     record(
       cvd >= 8 ? "pass" : cvd >= 6 ? "warn" : "fail",
       mode,
@@ -132,13 +145,17 @@ for (const mode of ["light", "dark"]) {
   }
 
   // Scales read in order.
-  const lightness = (names) => names.map((name) => oklch(t[name]).l);
+  const lightness = (names: string[]) => names.map((name) => oklch(color(name)).l);
   const steps = lightness(Array.from({ length: 7 }, (_, index) => `chart-scale-${index + 1}`));
-  const towardsInk = mode === "light" ? (a, b) => b < a - 0.03 : (a, b) => b > a + 0.03;
+  function towardsInk(values: number[]) {
+    return values.every((current, index) => {
+      const previous = values[index - 1];
+      if (previous === undefined) return index === 0;
+      return mode === "light" ? current < previous - 0.03 : current > previous + 0.03;
+    });
+  }
   record(
-    steps.every((value, index) => index === 0 || towardsInk(steps[index - 1], value))
-      ? "pass"
-      : "fail",
+    towardsInk(steps) ? "pass" : "fail",
     mode,
     "Magnitude scale order",
     `L ${steps.map((value) => value.toFixed(2)).join(" → ")}`,
@@ -151,19 +168,17 @@ for (const mode of ["light", "dark"]) {
       `chart-${arm}-3`,
     ]);
     record(
-      values.every((value, index) => index === 0 || towardsInk(values[index - 1], value))
-        ? "pass"
-        : "fail",
+      towardsInk(values) ? "pass" : "fail",
       mode,
       "Diverging scale order",
       `${arm}: L ${values.map((value) => value.toFixed(2)).join(" → ")}`,
     );
   }
   record(
-    oklch(t["chart-midpoint"]).c < 0.02 ? "pass" : "fail",
+    oklch(color("chart-midpoint")).c < 0.02 ? "pass" : "fail",
     mode,
     "Diverging midpoint is neutral",
-    `chroma ${oklch(t["chart-midpoint"]).c.toFixed(3)}`,
+    `chroma ${oklch(color("chart-midpoint")).c.toFixed(3)}`,
   );
 }
 

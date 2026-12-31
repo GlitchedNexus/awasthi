@@ -1,16 +1,18 @@
+// Generate brand assets from the same lattice and gray scale used by the library.
 import { readFileSync, writeFileSync } from "node:fs";
 import { strictEqual } from "node:assert";
-const { path } = JSON.parse(readFileSync("src/brand/lattice.json", "utf8"));
+import lattice from "../src/brand/lattice.json" with { type: "json" };
+const { path } = lattice;
 const palette = readFileSync("src/styles/palette.css", "utf8");
-function gray(step) {
+function gray(step: number) {
   const match = palette.match(new RegExp("--rai-gray-" + step + ": (#[a-f0-9]+)"));
-  if (!match) throw new Error("Missing gray " + step);
+  if (!match?.[1]) throw new Error("Missing gray " + step);
   return match[1];
 }
 const ink = gray(950),
   paper = gray(50);
 const mark = `<path d="${path}"/>`;
-function asset(file, size, content, fill = ink) {
+function asset(file: string, size: number, content: string, fill = ink) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64" fill="${fill}">
   ${content}
 </svg>

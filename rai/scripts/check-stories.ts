@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
-const { entries } = JSON.parse(readFileSync("storybook-static/index.json", "utf8"));
+// Check the generated Storybook index so accidental autodocs are visible in CI.
+import type { StoryIndex } from "storybook/internal/types";
+const { entries }: StoryIndex = JSON.parse(readFileSync("storybook-static/index.json", "utf8"));
 const catalog = Object.values(entries);
 const docs = catalog.filter((entry) => entry.type === "docs");
 assert.ok(
@@ -15,7 +17,7 @@ for (const entry of docs) {
     /^(Patterns|Templates)\//,
     `${entry.title} should only have live examples`,
   );
-  if (entry.tags.includes("autodocs")) {
+  if (entry.tags?.includes("autodocs")) {
     assert.doesNotMatch(
       entry.importPath,
       /^\.\/src\/(stories|templates)\//,
