@@ -19,3 +19,11 @@ Open **Foundations → Maturity → Catalog** to look up component families. Reg
 Follow the [documentation review guidance](documentation.md#reviewing-and-maintaining-documentation) for the release type.
 
 Add release notes to **Unreleased** in [CHANGELOG.md](../../CHANGELOG.md). Run `pnpm release:prepare minor` to preview the next version and dated notes. Use `patch` for fixes or `major` for breaking changes. Append `--write` to update the local package version and move the pending notes under the new heading. Review the diff, run verification and commit both files together. This command leaves publishing and tagging to the maintainer.
+
+## Packing a standalone archive
+
+Run `pnpm release:pack` from `rai/` with `tar` available on your PATH. The existing `prepack` hook builds Rai. The command checks the archive’s package name, version, exports and file list before writing `artifacts/glitchednexus-rai-<version>.tgz`. It uses the current package version without changing it, creating a tag or publishing.
+
+Keep `package.json`’s `files` list narrow. The [archive check](../../scripts/pack-release.ts) expects public export targets, the fonts referenced by `fonts.css`, both font licenses, the package manifest, README and license. Missing, extra or duplicate files fail the check. If a run fails, any previous archive stays in place. Use the path printed by a successful run.
+
+For an installation check, follow [testing a local package](testing.md#testing-a-local-package).

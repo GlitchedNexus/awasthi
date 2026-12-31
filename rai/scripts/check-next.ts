@@ -8,21 +8,22 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
+import { packRelease } from "./pack-release.ts";
 import { chromium, expect } from "@playwright/test";
 
 const dir = mkdtempSync(join(tmpdir(), "rai-next-"));
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", NODE_ENV: "production" };
 
-/** Run pnpm in the temporary app by default. Packing uses the Rai package directory. */
-function run(args: string[], cwd = dir) {
-  execFileSync("pnpm", args, { cwd, env, stdio: "inherit" });
+/** Run pnpm in the temporary consumer. */
+function run(args: string[]) {
+  execFileSync("pnpm", args, { cwd: dir, env, stdio: "inherit" });
 }
 try {
   // Copy only the app and config so the temporary consumer starts without local dependencies or build output.
   for (const input of ["app", "package.json", "postcss.config.ts", "tsconfig.json"]) {
     cpSync(join("test/next", input), join(dir, input), { recursive: true });
   }
-  run(["pack", "--out", join(dir, "rai.tgz")], process.cwd());
+  packRelease(join(dir, "rai.tgz"));
   run(["install", "--ignore-scripts", "--prefer-offline", "--no-frozen-lockfile"]);
   run(["exec", "next", "build"]);
   const next = createRequire(join(dir, "package.json"))("next");

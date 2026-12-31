@@ -103,12 +103,47 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import ts from "typescript";
 import pkg from "../package.json" with { type: "json" };
+import { checkContents } from "../scripts/pack-release.ts";
 import api from "./public-api.json" with { type: "json" };
 
 function firstCapture(match: RegExpMatchArray) {
   assert.ok(match[1], "Expected a capture in " + match[0]);
   return match[1];
 }
+
+await test("release archives reject extra files, missing assets and duplicate entries", () => {
+  const paths = [
+    "README.md",
+    "LICENSE",
+    "package.json",
+    ...pkg.files.filter((path) => path !== "dist" && !path.includes("*")),
+    ...readdirSync("src/brand")
+      .filter((file) => file.endsWith(".svg"))
+      .map((file) => "src/brand/" + file),
+    ...readdirSync("dist", { recursive: true, withFileTypes: true })
+      .filter((file) => file.isFile())
+      .map((file) => join(file.parentPath, file.name).replaceAll("\\", "/")),
+  ].map((path) => "package/" + path);
+  const css = readFileSync("dist/fonts.css", "utf8");
+  checkContents(paths, css);
+  for (const extra of [
+    "package/dist/debug.js",
+    "package/src/fixtures/tree.ts",
+    "package/LICENSE",
+  ]) {
+    assert.throws(() => checkContents([...paths, extra], css), /Unexpected Rai archive contents/);
+  }
+  for (const suffix of ["index.d.mts", ".woff2", "geist-LICENSE"]) {
+    assert.throws(
+      () =>
+        checkContents(
+          paths.filter((path) => !path.endsWith(suffix)),
+          css,
+        ),
+      /Unexpected Rai archive contents/,
+    );
+  }
+});
 
 await test("ARC-008 package paths and built exports match the reviewed public API", async () => {
   assert.deepEqual(pkg.exports, api.entryPoints);
