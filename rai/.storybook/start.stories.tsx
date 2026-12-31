@@ -151,13 +151,6 @@ export const Installation: Story = {
           'import { Button } from "@glitchednexus/rai";\n\nexport function SaveButton() {\n  return <Button>Save changes</Button>;\n}'
         }
       />
-      <h2>Try a pattern or template</h2>
-      <p>
-        Open a story under Patterns or Templates, select <strong>Code</strong> and choose{" "}
-        <strong>Copy</strong>. Paste into <code>Example.tsx</code>, install any extra packages
-        listed at the top and render the default export. Remove the stylesheet import if your app
-        already loads Rai’s styles.
-      </p>
       <h2>Choose a smaller stylesheet</h2>
       <p>
         Replace the full stylesheet with <code>core.css</code> and the groups you need, in the order
