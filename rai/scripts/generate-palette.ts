@@ -1,6 +1,6 @@
-// Writes src/styles/palette.css from scripts/palette.mjs. With --check, fails if the file is stale.
+// Writes src/styles/palette.css from scripts/palette.ts. With --check, fails if the file is stale.
 import { readFileSync, writeFileSync } from "node:fs";
-import { paletteCss } from "./palette.mjs";
+import { paletteCss } from "./palette.ts";
 
 const target = new URL("../src/styles/palette.css", import.meta.url);
 const css = paletteCss();

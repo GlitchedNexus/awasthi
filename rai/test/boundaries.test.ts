@@ -12,17 +12,19 @@ const config = ts.getParsedCommandLineOfConfigFile(
   {},
   {
     ...ts.sys,
-    onUnRecoverableConfigFileDiagnostic(error) {
+    onUnRecoverableConfigFileDiagnostic(error: ts.Diagnostic) {
       throw new Error(ts.flattenDiagnosticMessageText(error.messageText, "\n"));
     },
   },
 );
+assert.ok(config, "Cannot load Rai tsconfig.json");
+const { options } = config;
 const entry = "src/index.ts";
-const localPath = (file) => relative(root, file).split(sep).join("/");
-const sample = (file) =>
+const localPath = (file: string) => relative(root, file).split(sep).join("/");
+const sample = (file: string) =>
   /^(src\/(fixtures|templates|stories)\/)|\.(test|stories)\.|\/story-data\./.test(file);
 
-function violation(from, to, typeOnly) {
+function violation(from: string, to: string, typeOnly: boolean) {
   if (!to.startsWith("src/")) {
     return "ARC-009: Keep Rai source independent of applications and repository tooling.";
   }
@@ -44,19 +46,19 @@ function violation(from, to, typeOnly) {
   }
 }
 
-function inspect(file, text) {
+function inspect(file: string, text: string) {
   const from = localPath(file);
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
-  const issues = [];
+  const issues: string[] = [];
 
-  function check(specifier, typeOnly = false) {
+  function check(specifier: ts.Node | undefined, typeOnly = false) {
     if (!specifier || !ts.isStringLiteralLike(specifier)) return;
     const name = specifier.text;
     let to;
     if (name === "@glitchednexus/rai") {
       to = entry;
     } else {
-      const { resolvedModule } = ts.resolveModuleName(name, file, config.options, ts.sys);
+      const { resolvedModule } = ts.resolveModuleName(name, file, options, ts.sys);
       if (resolvedModule?.isExternalLibraryImport) return;
       if (!resolvedModule && !name.startsWith(".") && !isAbsolute(name)) return;
       to = localPath(resolvedModule?.resolvedFileName ?? resolve(dirname(file), name));
@@ -68,11 +70,11 @@ function inspect(file, text) {
     }
   }
 
-  function visit(node) {
+  function visit(node: ts.Node) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       // With verbatimModuleSyntax, inline type specifiers can leave a runtime import {}.
       const typeOnly = ts.isImportDeclaration(node)
-        ? node.importClause?.isTypeOnly
+        ? node.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword
         : node.isTypeOnly;
       check(node.moduleSpecifier, typeOnly);
     } else if (
@@ -90,14 +92,14 @@ function inspect(file, text) {
   return issues;
 }
 
-test("Rai source follows the import boundaries", () => {
+await test("Rai source follows the import boundaries", () => {
   const files = config.fileNames.filter((file) => localPath(file).startsWith("src/"));
   assert.ok(files.includes(resolve(entry)), "tsconfig must include the public entry");
   const issues = files.flatMap((file) => inspect(file, readFileSync(file, "utf8")));
   assert.deepEqual(issues, []);
 });
 
-test("forbidden imports identify the rule and the importing line", () => {
+await test("forbidden imports identify the rule and the importing line", () => {
   for (const [file, code, id] of [
     ["index.ts", 'export * from "./fixtures/tree";', "ARC-001"],
     ["components/example/view.ts", 'import("../gantt-chart/story-data");', "ARC-001"],
@@ -110,19 +112,20 @@ test("forbidden imports identify the rule and the importing line", () => {
     ["components/example/view.ts", 'import "../button/button.test";', "ARC-001"],
     ["templates/example.ts", 'import "../components/button/button";', "ARC-006"],
     ["index.ts", 'import "../../other-app";', "ARC-009"],
-  ]) {
+  ] as const) {
     const issues = inspect(resolve("src", file), code);
     assert.equal(issues.length, 1, code);
-    assert.ok(issues[0].includes(id) && issues[0].includes(file + ":1"), issues[0]);
+    const [issue] = issues;
+    assert.ok(issue && issue.includes(id) && issue.includes(file + ":1"), issue);
   }
 });
 
-test("component composition, public fixture types and story imports stay valid", () => {
+await test("component composition, public fixture types and story imports stay valid", () => {
   for (const [file, code] of [
     ["components/example/view.ts", 'import "../button/button";'],
     ["fixtures/example.ts", 'import type { TreeMove } from "../index";'],
     ["templates/example.ts", 'import { Button } from "../index";'],
     ["components/example/view.stories.tsx", 'import "../../fixtures/charts";'],
-  ])
+  ] as const)
     assert.deepEqual(inspect(resolve("src", file), code), []);
 });

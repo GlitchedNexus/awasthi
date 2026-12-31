@@ -5,15 +5,15 @@ import postcss from "postcss";
 
 // Compile once. Give each source its own temporary layer so the minifier can't
 // merge rules across file boundaries. Public styles all stay in the same rai layer.
-const read = (name) => postcss.parse(readFileSync("src/styles/" + name, "utf8"));
+const read = (name: string) => postcss.parse(readFileSync("src/styles/" + name, "utf8"));
 const entry = read("index.css");
-const groups = new Map();
-const parts = new Map();
+const groups = new Map<string, string[]>();
+const parts = new Map<string, string>();
 entry.walkAtRules("import", (rule) => {
   const match = rule.params.match(/^"\.\/(.+)\.css" layer\(rai\)$/);
-  if (!match) return;
+  if (!match?.[1]) return;
   const group = match[1];
-  const files = [];
+  const files: string[] = [];
   groups.set(group, files);
   for (const source of read(group + ".css").nodes) {
     if (source.type === "comment") continue;
@@ -36,12 +36,13 @@ const globalRules = postcss.parse(compiled);
 globalRules.walkAtRules("layer", (rule) => {
   if (!rule.params.startsWith("part-")) return;
   const key = rule.params.slice(5);
-  if (!parts.has(key)) throw Error("Unexpected CSS layer: " + rule.params);
-  parts.set(key, parts.get(key) + rule.nodes.map((node) => node.toString()).join(""));
+  const previous = parts.get(key);
+  if (previous === undefined || !rule.nodes) throw Error("Unexpected CSS layer: " + rule.params);
+  parts.set(key, previous + rule.nodes.map((node) => node.toString()).join(""));
   rule.remove();
 });
 const base = globalRules.toString();
-const wrap = (content) => "@layer rai{" + content + "}";
+const wrap = (content: string) => "@layer rai{" + content + "}";
 mkdirSync("dist", { recursive: true });
 let all = "";
 for (const [group, names] of groups) {

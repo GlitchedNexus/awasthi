@@ -5,8 +5,10 @@ import postcss from "postcss";
 const css = ["palette", "tokens"]
   .map((name) => readFileSync(new URL(`../src/styles/${name}.css`, import.meta.url), "utf8"))
   .join("\n");
-const base = {};
-const density = {};
+type Tokens = Record<string, string>;
+const themes = ["light", "dark"] as const;
+const base: Tokens = {};
+const density: Record<string, Tokens> = {};
 postcss.parse(css).walkRules((rule) => {
   const mode = rule.selector.match(/\[data-rai-density="([^"]+)"\]/)?.[1];
   const target = mode ? (density[mode] ??= {}) : base;
@@ -18,20 +20,26 @@ postcss.parse(css).walkRules((rule) => {
 });
 
 // Resolve references and scheme-dependent colours. Preserve CSS lengths and expressions.
-function resolve(tokens, theme) {
-  const result = {};
-  const visiting = new Set();
-  function value(name) {
-    if (Object.hasOwn(result, name)) return result[name];
-    if (visiting.has(name) || !Object.hasOwn(tokens, name))
+function resolve(tokens: Tokens, theme: (typeof themes)[number]) {
+  const result: Tokens = {};
+  const visiting = new Set<string>();
+  function value(name: string): string {
+    const cached = result[name];
+    if (cached !== undefined && Object.hasOwn(result, name)) return cached;
+    const token = tokens[name];
+    if (token === undefined || visiting.has(name) || !Object.hasOwn(tokens, name))
       throw new Error(`Invalid token reference: ${name}`);
     visiting.add(name);
-    const raw = tokens[name].replace(/light-dark\((.+)\)/g, (_, pair) => {
+    const raw = token.replace(/light-dark\((.+)\)/g, (_, pair: string) => {
       const choices = postcss.list.comma(pair);
-      if (choices.length !== 2) throw new Error(`Invalid colour pair: ${name}`);
-      return choices[theme === "light" ? 0 : 1];
+      const choice = choices[theme === "light" ? 0 : 1];
+      if (choices.length !== 2 || choice === undefined)
+        throw new Error(`Invalid colour pair: ${name}`);
+      return choice;
     });
-    result[name] = raw.replace(/var\((--rai-[\w-]+)\)/g, (_, reference) => value(reference));
+    result[name] = raw.replace(/var\((--rai-[\w-]+)\)/g, (_, reference: string) =>
+      value(reference),
+    );
     visiting.delete(name);
     return result[name];
   }
@@ -39,7 +47,7 @@ function resolve(tokens, theme) {
   return result;
 }
 const tokens = Object.fromEntries(
-  ["light", "dark"].map((theme) => [
+  themes.map((theme) => [
     theme,
     Object.fromEntries(
       Object.entries(density).map(([mode, overrides]) => [

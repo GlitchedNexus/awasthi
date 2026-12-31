@@ -1,7 +1,7 @@
 :root {
   color-scheme: light dark;
   /* Interface colors. Each picks a step of the scales in palette.css for light and dark mode.
-     scripts/check-colors.mjs checks their contrast in both modes. */
+     scripts/check-colors.ts checks their contrast in both modes. */
   --rai-color-background: light-dark(var(--rai-gray-0), var(--rai-gray-975));
   --rai-color-surface: light-dark(var(--rai-gray-0), var(--rai-gray-900));
   --rai-color-surface-raised: light-dark(var(--rai-gray-100), var(--rai-gray-800));
@@ -32,7 +32,7 @@
   --rai-color-paper: #fff;
 
   /* Chart series, assigned in this order and never cycled. The order keeps neighbors apart
-     for color-blind readers; scripts/check-colors.mjs validates it. */
+     for color-blind readers; scripts/check-colors.ts validates it. */
   --rai-chart-1: light-dark(var(--rai-blue-650), var(--rai-blue-600));
   --rai-chart-2: light-dark(var(--rai-orange-500), var(--rai-orange-450));
   --rai-chart-3: light-dark(var(--rai-berry-650), var(--rai-berry-600));

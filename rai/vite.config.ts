@@ -26,7 +26,8 @@ export default defineConfig({
       },
     ],
     options: { typeAware: true, typeCheck: true },
-    ignorePatterns: ["test/consumer/**"],
+    // Consumer projects resolve Rai only after the package has been built.
+    ignorePatterns: ["test/consumer/**", "test/next/**", "test/package.test.ts"],
   },
   fmt: {
     ignorePatterns: ["dist/**", "storybook-static/**", "test/consumer/dist/**"],

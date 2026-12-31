@@ -7,9 +7,10 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 
+// Load Next from the isolated consumer so local Rai dependencies cannot mask packaging errors.
 const dir = mkdtempSync(join(tmpdir(), "rai-next-"));
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1", NODE_ENV: "production" };
-function run(args, cwd = dir) {
+function run(args: string[], cwd = dir) {
   execFileSync("pnpm", args, { cwd, env, stdio: "inherit" });
 }
 try {
@@ -22,17 +23,19 @@ try {
   await app.prepare();
   const server = createServer(app.getRequestHandler());
   try {
-    await new Promise((resolve, reject) =>
+    await new Promise<void>((resolve, reject) =>
       server.once("error", reject).listen(0, "127.0.0.1", resolve),
     );
-    const url = "http://127.0.0.1:" + server.address().port;
+    const address = server.address();
+    assert.ok(address && typeof address !== "string");
+    const url = "http://127.0.0.1:" + address.port;
     const html = await (await fetch(url)).text();
     assert.match(html, />Connected</);
     assert.match(html, />Continue</);
     const browser = await chromium.launch();
     try {
       const page = await browser.newPage();
-      const errors = [];
+      const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (msg) => {
         if (msg.type() === "error") errors.push(msg.text());

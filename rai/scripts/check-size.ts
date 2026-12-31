@@ -1,12 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
+// Measure built JS in both the library and the consumer to catch dependency growth.
 const assets = "test/consumer/dist/assets";
 const consumer = readdirSync(assets)
   .filter((name) => name.endsWith(".js"))
   .map((name) => `${assets}/${name}`);
 if (!consumer.length) throw new Error("Build the consumer before checking bundle sizes.");
-const rows = [
+const rows: [label: string, files: string[], budget: number][] = [
   ["Library JS", ["dist/index.mjs"], 35],
   ["Consumer JS", consumer, 228],
 ];

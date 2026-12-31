@@ -96,6 +96,7 @@ import {
   TreeList,
   TreeTable,
   GanttChart,
+  type TreeOptions,
 } from "@glitchednexus/rai";
 import { CheckIcon } from "lucide-react";
 import { createElement } from "react";
@@ -103,6 +104,11 @@ import { renderToString } from "react-dom/server";
 import ts from "typescript";
 import pkg from "../package.json" with { type: "json" };
 import api from "./public-api.json" with { type: "json" };
+
+function firstCapture(match: RegExpMatchArray) {
+  assert.ok(match[1], "Expected a capture in " + match[0]);
+  return match[1];
+}
 
 await test("ARC-008 package paths and built exports match the reviewed public API", async () => {
   assert.deepEqual(pkg.exports, api.entryPoints);
@@ -112,7 +118,10 @@ await test("ARC-008 package paths and built exports match the reviewed public AP
   const entry = pkg.exports["."].types;
   const program = ts.createProgram([entry], { noLib: true, noResolve: true });
   const checker = program.getTypeChecker();
-  const module = checker.getSymbolAtLocation(program.getSourceFile(entry));
+  const source = program.getSourceFile(entry);
+  assert.ok(source, "Missing built declarations at " + entry);
+  const module = checker.getSymbolAtLocation(source);
+  assert.ok(module, "Expected the declaration entry to be a module");
   const names = checker.getExportsOfModule(module).map((symbol) => symbol.name);
   assert.deepEqual(names.sort(), [...api.runtime, ...api.types].sort());
 });
@@ -287,7 +296,7 @@ await test("the workspace components render from the package without browser glo
         actions: createElement(CommandMenu, { commands: [] }),
       }),
       createElement(Badge, null, "Queued"),
-      createElement(DataTable, {
+      createElement(DataTable<string>, {
         caption: "Build history",
         rows: [],
         columns: [{ id: "id", header: "ID", cell: (row) => row }],
@@ -307,11 +316,10 @@ await test("feedback components render on the server without clipboard or portal
       ToastProvider,
       null,
       createElement(Progress, { value: 65, label: "Exporting", locale: "en" }),
-      createElement(
-        Tooltip,
-        { content: "Copy report link" },
-        createElement(CopyButton, { text: "Atlas" }),
-      ),
+      createElement(Tooltip, {
+        content: "Copy report link",
+        children: createElement(CopyButton, { text: "Atlas" }),
+      }),
     ),
   );
   assert.match(html, /role="progressbar"/);
@@ -328,8 +336,8 @@ await test("navigation and status components render on the server", () => {
       createElement(
         Breadcrumbs,
         null,
-        createElement(BreadcrumbItem, { href: "/registry" }, "Registry"),
-        createElement(BreadcrumbItem, { current: true }, "Ledger"),
+        createElement(BreadcrumbItem, { href: "/registry", children: "Registry" }),
+        createElement(BreadcrumbItem, { current: true, children: "Ledger" }),
       ),
       createElement(Badge, { tone: "warning", icon: CheckIcon }, "Changes requested"),
       createElement(Icon, { icon: CheckIcon, label: "Verified" }),
@@ -392,13 +400,13 @@ await test("charts and figures render on the server at a fallback width", () => 
     createElement(
       "main",
       null,
-      createElement(BarChart, {
+      createElement(BarChart<{ week: string; count: number }>, {
         title: "Deployments",
         data: [{ week: "Week 1", count: 4 }],
         category: (row) => row.week,
         series: [{ id: "count", label: "Deployments", value: (row) => row.count }],
       }),
-      createElement(LineChart, {
+      createElement(LineChart<(typeof days)[number]>, {
         title: "Latency",
         data: days,
         x: (row) => row.day,
@@ -406,7 +414,7 @@ await test("charts and figures render on the server at a fallback width", () => 
         locale: "en",
         timeZone: "UTC",
       }),
-      createElement(Heatmap, {
+      createElement(Heatmap<{ day: string; hour: string; value: number }>, {
         title: "Activity",
         data: [{ day: "Mon", hour: "09", value: 3 }],
         x: (cell) => cell.hour,
@@ -440,11 +448,12 @@ await test("Text renders styled semantic markup on the server", () => {
 });
 
 await test("trees render their open rows on the server with one tab stop", () => {
-  const folders = [
+  type Folder = { id: string; name: string; children?: Folder[] };
+  const folders: Folder[] = [
     { id: "docs", name: "Documents", children: [{ id: "cv", name: "CV.pdf" }] },
     { id: "photos", name: "Photos", children: [{ id: "beach", name: "Beach.jpg" }] },
   ];
-  const accessors = {
+  const accessors: TreeOptions<Folder> = {
     items: folders,
     getItemId: (node) => node.id,
     getItemLabel: (node) => node.name,
@@ -455,8 +464,8 @@ await test("trees render their open rows on the server with one tab stop", () =>
     createElement(
       "main",
       null,
-      createElement(TreeList, { "aria-label": "Files", ...accessors }),
-      createElement(TreeTable, {
+      createElement(TreeList<Folder>, { "aria-label": "Files", ...accessors }),
+      createElement(TreeTable<Folder>, {
         caption: "Files",
         columns: [{ id: "name", header: "Name", cell: (node) => node.name }],
         ...accessors,
@@ -471,8 +480,17 @@ await test("trees render their open rows on the server with one tab stop", () =>
 });
 
 await test("the Gantt chart renders the same schedule on the server with a fixed today", () => {
-  const day = (text) => new Date(`${text}T00:00:00Z`);
-  const tasks = [
+  const day = (text: string) => new Date(`${text}T00:00:00Z`);
+  type Task = {
+    id: string;
+    name: string;
+    children?: Task[];
+    start?: Date;
+    end?: Date;
+    milestone?: boolean;
+    after?: string[];
+  };
+  const tasks: Task[] = [
     {
       id: "design",
       name: "Design",
@@ -489,7 +507,7 @@ await test("the Gantt chart renders the same schedule on the server with a fixed
     },
   ];
   const html = renderToString(
-    createElement(GanttChart, {
+    createElement(GanttChart<Task>, {
       title: "Plan",
       items: tasks,
       getItemId: (task) => task.id,
@@ -612,14 +630,18 @@ await test("the public logo is a text-free square SVG", () => {
 await test("standalone token exports cover every theme, density and custom property", async () => {
   const css = readFileSync(new URL(import.meta.resolve("@glitchednexus/rai/tokens.css")), "utf8");
   assert.doesNotMatch(css, /\.rai-|@import/);
-  const keys = [...new Set([...css.matchAll(/(--rai-[\w-]+):/g)].map((match) => match[1]))].sort(
-    (a, b) => a.localeCompare(b),
+  const keys = [...new Set([...css.matchAll(/(--rai-[\w-]+):/g)].map(firstCapture))].sort((a, b) =>
+    a.localeCompare(b),
   );
   const { default: tokens } = await import("@glitchednexus/rai/tokens.json", {
     with: { type: "json" },
   });
-  for (const scheme of ["light", "dark"]) {
-    for (const [mode, units] of Object.entries({ compact: 8, default: 10, comfortable: 12 })) {
+  for (const scheme of ["light", "dark"] as const) {
+    for (const [mode, units] of [
+      ["compact", 8],
+      ["default", 10],
+      ["comfortable", 12],
+    ] as const) {
       const values = tokens[scheme][mode];
       assert.deepEqual(
         Object.keys(values).sort((a, b) => a.localeCompare(b)),
@@ -675,15 +697,13 @@ await test("calendar, navigation and access controls render without a browser", 
   assert.equal(html.match(/rai-pin-slot/g)?.length, 4);
 });
 
-await test("each component family has exactly one maturity classification", () => {
-  const catalog = JSON.parse(readFileSync("src/maturity.json", "utf8"));
+await test("each component family has exactly one maturity classification", async () => {
+  const { default: catalog } = await import("../src/maturity.json", { with: { type: "json" } });
   const entry = readFileSync("src/index.ts", "utf8");
   const families = [
-    ...new Set(
-      Array.from(entry.matchAll(/from "\.\/components\/([\w-]+)\//g), (match) => match[1]),
-    ),
+    ...new Set(Array.from(entry.matchAll(/from "\.\/components\/([\w-]+)\//g), firstCapture)),
   ];
-  const compare = (a, b) => a.localeCompare(b);
+  const compare = (a: string, b: string) => a.localeCompare(b);
   assert.deepEqual(
     [...catalog.established, ...catalog.preview].sort(compare),
     families.sort(compare),
@@ -692,8 +712,8 @@ await test("each component family has exactly one maturity classification", () =
 
 await test("release preparation previews, updates and refuses empty follow-up releases", () => {
   const temp = mkdtempSync(join(tmpdir(), "rai-release-"));
-  const run = (...args) =>
-    spawnSync(process.execPath, [resolve("scripts/prepare-release.mjs"), ...args], {
+  const run = (...args: string[]) =>
+    spawnSync(process.execPath, [resolve("scripts/prepare-release.ts"), ...args], {
       cwd: temp,
       encoding: "utf8",
     });
@@ -716,7 +736,7 @@ await test("release preparation previews, updates and refuses empty follow-up re
   }
 });
 
-test("workspace details render on the server with escaped code and accessible initials", () => {
+await test("workspace details render on the server with escaped code and accessible initials", () => {
   const html = renderToString(
     createElement(
       "main",
@@ -754,7 +774,7 @@ test("workspace details render on the server with escaped code and accessible in
   assert.match(html, /<kbd/);
 });
 
-test("workspace controls and logo assets ship with the package", () => {
+await test("workspace controls and logo assets ship with the package", () => {
   const html = renderToString(
     createElement(
       "main",
@@ -783,30 +803,39 @@ test("workspace controls and logo assets ship with the package", () => {
   }
 });
 
-test("analytics figures render their plots and data tables on the server", () => {
+await test("analytics figures render their plots and data tables on the server", () => {
   const data = [2, 4];
   const options = { title: "Measurements", category: String, data };
-  for (const { chart, props } of [
-    { chart: Histogram, props: { bins: 2 } },
-    { chart: DonutChart, props: { value: Number } },
-    { chart: ScatterChart, props: { x: Number, y: Number, xLabel: "Changes", yLabel: "Seconds" } },
-    { chart: WaterfallChart, props: { change: Number } },
-  ]) {
-    const html = renderToString(createElement(chart, { ...options, ...props }));
+  // Keep each chart paired with its own props for both render modes.
+  const charts = [
+    (defaultView?: "table") => createElement(Histogram, { ...options, bins: 2, defaultView }),
+    (defaultView?: "table") =>
+      createElement(DonutChart<number>, { ...options, value: Number, defaultView }),
+    (defaultView?: "table") =>
+      createElement(ScatterChart<number>, {
+        ...options,
+        x: Number,
+        y: Number,
+        xLabel: "Changes",
+        yLabel: "Seconds",
+        defaultView,
+      }),
+    (defaultView?: "table") =>
+      createElement(WaterfallChart<number>, { ...options, change: Number, defaultView }),
+  ];
+  for (const chart of charts) {
+    const html = renderToString(chart());
     assert.match(html, /aria-roledescription="chart"/);
     assert.doesNotMatch(html, /NaN|Infinity/);
-    assert.match(
-      renderToString(createElement(chart, { ...options, ...props, defaultView: "table" })),
-      /<caption[^>]*>Measurements<\/caption>/,
-    );
+    assert.match(renderToString(chart("table")), /<caption[^>]*>Measurements<\/caption>/);
   }
 });
 
-test("modular CSS exports reconstruct the full cascade without duplicated tokens", () => {
-  const read = (name) =>
+await test("modular CSS exports reconstruct the full cascade without duplicated tokens", () => {
+  const read = (name: string) =>
     readFileSync(new URL(import.meta.resolve("@glitchednexus/rai/" + name + ".css")), "utf8");
   const groups = ["core", "forms", "layout", "overlays", "charts", "advanced"];
-  const files = readdirSync("src/components", { recursive: true })
+  const files = readdirSync("src/components", { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".css"))
     .map((file) => resolve("src/components", file));
   const imports = groups.flatMap((group) =>
@@ -814,10 +843,10 @@ test("modular CSS exports reconstruct the full cascade without duplicated tokens
       readFileSync("src/styles/" + group + ".css", "utf8").matchAll(
         /@import "([.][.]\/components\/[^"]+)";/g,
       ),
-      (match) => resolve("src/styles", match[1]),
+      (match) => resolve("src/styles", firstCapture(match)),
     ),
   );
-  const compare = (a, b) => a.localeCompare(b);
+  const compare = (a: string, b: string) => a.localeCompare(b);
   assert.deepEqual(imports.sort(compare), files.sort(compare));
   const modules = groups.map(read);
   const expected = [
@@ -845,7 +874,7 @@ test("modular CSS exports reconstruct the full cascade without duplicated tokens
   assert.equal(read("styles"), fonts + styles);
   assert.match(fonts, /'Geist Variable'/);
   assert.match(fonts, /'Geist Mono Variable'/);
-  const assets = Array.from(fonts.matchAll(/url\(([^)]+)\)/g), (match) => match[1]);
+  const assets = Array.from(fonts.matchAll(/url\(([^)]+)\)/g), firstCapture);
   assert.ok(assets.length >= 2);
   for (const asset of assets) {
     const url = new URL(asset, import.meta.resolve("@glitchednexus/rai/fonts.css"));

@@ -1,12 +1,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
-const [bump, flag, ...rest] = process.argv.slice(2);
+// Preview by default. Only --write updates the manifest and changelog after validation.
+const [bump = "", flag, ...rest] = process.argv.slice(2);
 const level = ["major", "minor", "patch"].indexOf(bump);
 if (level < 0 || (flag !== undefined && flag !== "--write") || rest.length) {
   throw new Error("Usage: pnpm release:prepare <major|minor|patch> [--write]");
 }
 
-const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+const pkg: { name: string; version: string } = JSON.parse(readFileSync("package.json", "utf8"));
 if (!/^\d+\.\d+\.\d+$/.test(pkg.version))
   throw new Error("Expected a numeric major.minor.patch version.");
 const parts = pkg.version.split(".").map(Number);

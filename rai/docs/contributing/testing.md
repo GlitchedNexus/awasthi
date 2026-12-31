@@ -8,7 +8,7 @@ Run these commands from `rai/` after [local setup](../../CONTRIBUTING.md#local-s
 
 The **Rai Next.js integration** CI job runs separately from `pnpm verify` on Ubuntu. It installs Chromium and its system dependencies before running the same package check you can run locally.
 
-Run `pnpm test:next` from `rai/` after installing Playwright Chromium. This separate integration check needs registry access on a cold cache and a free loopback port. It builds the library, packs a tarball, and installs it in a temporary Next.js App Router project outside the repository. It checks the production server HTML, both packaged fonts, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors. The fixture pins its direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit. Edit the fixture in `test/next`, then rerun the command.
+Run `pnpm test:next` from `rai/` after installing Playwright Chromium. This separate integration check needs registry access on a cold cache and a free loopback port. It builds the library, packs a tarball, and installs it in a temporary Next.js App Router project outside the repository. The Next.js build type-checks the TSX application against the packed Rai declarations and checks the Tailwind options in `postcss.config.ts`. Playwright and the server checks cover the production server HTML, both packaged fonts, the Tailwind theme, button height, hydration, menus, focus restoration and browser errors. The fixture pins its direct dependencies and resolves transitive dependencies at install time. The script removes the temporary project on exit. Edit the fixture in `test/next`, then rerun the command.
 
 ## Browser checks
 
@@ -34,4 +34,4 @@ For a self-contained artifact, run `pnpm build` and then `pnpm pack` in `rai/`. 
 
 After the package and sample consumer builds, `pnpm verify` runs `pnpm check:size`. Gzip limits are 35 KiB for the JavaScript entry, 228 KiB for consumer JavaScript including dependencies, 16 KiB for the full stylesheet, 15.5 KiB for the font-free stylesheet and 9.75 KiB for core, forms and layout compressed together. The report lists WOFF2 assets separately. Separate downloads can cost more because each file is compressed independently.
 
-Run `pnpm report:css` to inspect individual group budgets, source sizes and repeated declarations. PR summaries compare gzip sizes with the base commit. To compare locally, set `RAI_CSS_BASE` to the previous build’s absolute `dist` path. Review the changes before adjusting limits in `scripts/check-css.mjs` or `scripts/check-size.mjs`.
+Run `pnpm report:css` to inspect individual group budgets, source sizes and repeated declarations. PR summaries compare gzip sizes with the base commit. To compare locally, set `RAI_CSS_BASE` to the previous build’s absolute `dist` path. Review the changes before adjusting limits in `scripts/check-css.ts` or `scripts/check-size.ts`.

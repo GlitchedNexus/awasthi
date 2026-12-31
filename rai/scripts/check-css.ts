@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { gzipSync, brotliCompressSync } from "node:zlib";
 import postcss from "postcss";
 
+// Measure the same groups emitted by build-css.ts. Budgets are in KiB after gzip.
 const budgets = {
   styles: 16,
   "styles-no-fonts": 15.5,
@@ -14,12 +15,12 @@ const budgets = {
   advanced: 3.25,
 };
 const typical = ["core", "forms", "layout"];
-const size = (css) => ({
+const size = (css: Buffer | string) => ({
   raw: Buffer.byteLength(css),
   gzip: gzipSync(css).length,
   brotli: brotliCompressSync(css).length,
 });
-function bundle(dir, name) {
+function bundle(dir: string, name: string) {
   const files = (name === "Typical" ? typical : [name]).map((n) => join(dir, n + ".css"));
   if (!files.every((file) => existsSync(file))) return null;
   return size(Buffer.concat(files.map((file) => readFileSync(file))));
@@ -51,13 +52,15 @@ lines.push(
   "",
   `Font assets total ${fontBytes} bytes across ${fonts.length} WOFF2 subsets. Browsers fetch subsets as needed.`,
 );
-const parts = JSON.parse(readFileSync("node_modules/.cache/rai/parts.json", "utf8"));
-const repeats = new Map();
+const parts: Record<string, string> = JSON.parse(
+  readFileSync("node_modules/.cache/rai/parts.json", "utf8"),
+);
+const repeats = new Map<string, Set<string>>();
 for (const [part, css] of Object.entries(parts)) {
   postcss.parse(css).walkRules((rule) => {
     if (!rule.nodes.every((node) => node.type === "decl")) return;
     const signature = rule.nodes.map((node) => node.toString()).join(";");
-    const names = repeats.get(signature) ?? new Set();
+    const names = repeats.get(signature) ?? new Set<string>();
     names.add(part);
     repeats.set(signature, names);
   });
