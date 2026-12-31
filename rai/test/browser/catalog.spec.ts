@@ -271,15 +271,32 @@ test("@cross-browser Inspect a distribution and switch between figures and table
   await expect(charts).toHaveCount(4);
   for (const chart of await charts.all()) {
     const plot = chart.getByRole("group");
+    // Prevent pointer events from clearing the keyboard selection during scrolling.
+    await page.mouse.move(0, 0);
+    await plot.scrollIntoViewIfNeeded();
     await plot.press("Home");
     const tooltip = chart.locator(".rai-chart-tooltip");
     await expect(tooltip).toBeVisible();
+    const announcement = chart.locator('[aria-live="polite"]');
+    await expect(announcement).toHaveText(/.+/);
+    const first = await announcement.textContent();
+    await plot.press("End");
+    await expect(announcement).not.toHaveText(first!);
+    const last = await announcement.textContent();
+    expect(last).toMatch(/\S/);
     await plot.press("Escape");
     await expect(tooltip).toHaveCount(0);
+    await expect(announcement).toBeEmpty();
     const toggle = chart.getByRole("button", { name: "Table view" });
     await toggle.click();
-    await expect(chart.getByRole("table")).toBeVisible();
+    const table = chart.getByRole("table");
+    await expect(table).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    const values = await table.getByRole("row").last().getByRole("cell").allTextContents();
+    expect(values.length).toBeGreaterThan(1);
+    for (const value of values) expect(last).toContain(value);
     await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(plot).toBeVisible();
   }
   const ring = page.getByRole("group", { name: "Requests by region" });
@@ -423,4 +440,137 @@ test("@cross-browser MultiSelect wraps long options on narrow screens", async ({
   const list = page.getByRole("listbox");
   await expect(page.getByRole("option")).toBeVisible();
   expect(await list.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("@cross-browser workspace controls fit a narrow screen and overflowing code supports keyboard scrolling", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await open(page, "components-app-switcher--long-label", "light");
+  const app = page.getByRole("button", { name: /Switch app, InternationalDesign/ });
+  await expect(app).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await open(page, "components-user-menu--default", "dark");
+  const account = page.getByRole("button", { name: /Account, Mira Chen/ });
+  await account.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Profile" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(account).toBeFocused();
+  await open(page, "components-code-block--long-line", "dark");
+  const pane = page.getByRole("region", { name: "Build output" });
+  await expect(pane).toHaveAttribute("tabindex", "0");
+  await audit(page);
+  await pane.focus();
+  await expect(pane).toBeFocused();
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(() => pane.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await page.keyboard.up("ArrowRight");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.locator("#storybook-root pre")).not.toHaveAttribute("tabindex", "0");
+});
+
+test("@cross-browser password visibility and verification code editing work from the keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "components-password-input--default", "dark");
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(password).toHaveAttribute("autocomplete", "current-password");
+  await password.fill("example");
+  await password.press("Tab");
+  await expect(page.getByRole("button", { name: "Show password" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(password).toHaveAttribute("type", "text");
+  await page.keyboard.press("Space");
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(password).toHaveValue("example");
+  await open(page, "components-pin-input--default", "light");
+  const slots = page.getByRole("group", { name: "Verification code" }).getByRole("textbox");
+  await slots.first().focus();
+  await page.keyboard.insertText("012345");
+  await expect(slots.first()).toHaveValue("0");
+  await expect(slots.last()).toHaveValue("5");
+  await slots.last().press("ArrowLeft");
+  await expect(slots.nth(4)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Backspace");
+  await expect(slots.last()).toHaveValue("");
+  await expect(slots.nth(4)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(slots.last()).toBeFocused();
+  await page.keyboard.type("9");
+  await expect(slots.last()).toHaveValue("9");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("@cross-browser long donut labels stay readable on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "data-visualization-donut-chart--long-labels", "dark");
+  const plot = page.getByRole("group", { name: "Requests by service" });
+  await plot.press("Home");
+  const tooltip = plot.locator(".rai-chart-tooltip");
+  await expect(tooltip).toContainText("InternationalWorkspaceNotificationsProduction");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const box = await tooltip.boundingBox();
+  if (!box) throw new Error("Missing donut tooltip");
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  await plot.press("End");
+  await expect(tooltip).toContainText("Archive");
+  await page.getByRole("button", { name: "Table view" }).click();
+  await expect(page.getByRole("row", { name: "Archive 0 0%" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("@cross-browser navigate leap day and discard a blocked booking", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 620 });
+  await open(page, "components-calendar--leap-month", "dark");
+  await page.getByRole("button", { name: /February 28,/ }).press("ArrowRight");
+  await expect(page.getByRole("button", { name: /February 29,/ })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: /March 1,/ })).toBeFocused();
+  await open(page, "components-date-range-picker--blocked-dates", "light");
+  const trigger = page.getByRole("button", { name: /Weekday bookings/ });
+  await trigger.click();
+  await page.getByRole("button", { name: /October 2,/ }).click();
+  await page.getByRole("button", { name: /October 5,/ }).click();
+  await expect(page.getByRole("button", { name: "Apply" })).toBeDisabled();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText("Select dates");
+});
+
+test("@cross-browser disabled context actions stay inactive near the viewport edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 360 });
+  await open(page, "components-context-menu--read-only-archive", "light");
+  const trigger = page.locator(".rai-context-trigger");
+  const bounds = await trigger.boundingBox();
+  if (!bounds) throw new Error("Missing menu trigger");
+  await trigger.click({ button: "right", position: { x: bounds.width - 3, y: bounds.height - 3 } });
+  const menu = page.getByRole("menu", { name: "File actions" });
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  const archive = menu.getByRole("menuitem", { name: "Archive" });
+  await expect(archive).toBeDisabled();
+  await archive.click({ force: true });
+  await expect(trigger).not.toContainText("Archived");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("@cross-browser the range dialog keeps its direction and localized controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 620 });
+  await open(page, "components-date-range-picker--right-to-left", "dark");
+  const trigger = page.getByRole("button", { name: /الفترة/ });
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "الفترة" });
+  await expect(dialog).toHaveCSS("direction", "rtl");
+  await expect(dialog.getByRole("button", { name: "تطبيق" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "مسح" })).toBeVisible();
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await dialog.getByRole("button", { name: "إلغاء" }).click();
+  await expect(trigger).toBeFocused();
 });

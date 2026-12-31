@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Icon } from "../icon/icon";
 
 export type DiffChange = {

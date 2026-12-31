@@ -1,12 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import {
-  fileAccessors,
-  files,
-  moveNode,
-  withChildren,
-  type FileNode,
-} from "../../internal/tree/story-data";
+import { fileAccessors, files, moveNode, withChildren, type FileNode } from "../../fixtures/tree";
 import { TreeTable, type TreeTableColumn } from "./tree-table";
 
 const size = new Intl.NumberFormat("en", {

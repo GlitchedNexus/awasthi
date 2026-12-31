@@ -1,5 +1,5 @@
 import { DayPicker, labelDayButton, type DayPickerProps } from "react-day-picker";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 export type CalendarProps = DayPickerProps;
 
 export function Calendar({ className, labels, ...props }: CalendarProps) {

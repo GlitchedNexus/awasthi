@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
 
 export type ToolbarProps = ComponentProps<typeof BaseToolbar.Root>;

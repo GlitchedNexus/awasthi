@@ -1,7 +1,7 @@
 import { Avatar, avatarInitials } from "../avatar/avatar";
 import { MenuRoot, MenuTrigger, MenuContent } from "../menu/menu";
 import { Button, type ButtonProps } from "../button/button";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 export type UserMenuProps = Omit<ButtonProps, "name"> & {
   name: string;
   src?: string;

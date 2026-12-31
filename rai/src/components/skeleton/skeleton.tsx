@@ -1,5 +1,5 @@
 import type { ComponentProps, CSSProperties } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type SkeletonProps = Omit<ComponentProps<"span">, "children"> & {
   /** `text` matches a line of body text; `block` fills a box; `circle` suits avatars. */

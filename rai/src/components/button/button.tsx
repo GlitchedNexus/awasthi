@@ -1,6 +1,6 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type ButtonProps = ComponentProps<typeof BaseButton> & {
   variant?: "primary" | "secondary" | "danger";

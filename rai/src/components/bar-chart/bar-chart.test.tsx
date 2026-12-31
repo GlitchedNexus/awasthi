@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vite-plus/test";
 import { BarChart } from "../../index";
-import { deploymentsByWeek } from "../chart/story-data";
+import { deploymentsByWeek } from "../../fixtures/charts";
 
 type Week = (typeof deploymentsByWeek)[number];
 const series = [

@@ -16,6 +16,7 @@
   "include": [
     "src",
     "test/setup.ts",
+    "test/boundaries.test.ts",
     "test/browser",
     "playwright.config.ts",
     "vite.config.ts",

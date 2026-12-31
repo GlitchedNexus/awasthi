@@ -31,7 +31,7 @@ const config: StorybookConfig = {
       ...indexer,
       async createIndex(fileName, options) {
         const entries = await indexer.createIndex(fileName, options);
-        if (!/[\\/]src[\\/](stories|templates)[\\/]/.test(fileName)) return entries;
+        if (!/[\\/]src[\\/](stories|patterns|templates)[\\/]/.test(fileName)) return entries;
         return entries.map((entry) => ({
           ...entry,
           tags: [...(entry.tags ?? []), "!autodocs"],

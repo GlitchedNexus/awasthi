@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from "react";
-import type { DateRange, Matcher } from "react-day-picker";
+import { rangeContainsModifiers, type DateRange, type Matcher } from "react-day-picker";
 import { Calendar } from "../calendar/calendar";
 import {
   PopoverRoot,
@@ -9,7 +9,7 @@ import {
   PopoverClose,
 } from "../popover/popover";
 import { Button } from "../button/button";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type DateRangePickerProps = {
   label: string;
@@ -42,7 +42,19 @@ export function DateRangePicker({
   const current = value === undefined ? internal : value;
   const [draft, setDraft] = useState<DateRange>();
   const [open, setOpen] = useState(false);
+  const unavailable = disabled || triggerProps?.disabled;
+  if (unavailable && open) setOpen(false);
+
+  // Availability can change after DayPicker accepted a draft, including its interior days.
+  const canApply =
+    open &&
+    !unavailable &&
+    draft?.from &&
+    draft.to &&
+    !rangeContainsModifiers({ from: draft.from, to: draft.to }, disabledDays ?? false);
+
   function commit(range: DateRange | null) {
+    if (unavailable) return;
     if (value === undefined) setInternal(range);
     onValueChange?.(range);
     setOpen(false);
@@ -57,13 +69,14 @@ export function DateRangePicker({
       }}
     >
       <PopoverTrigger
+        disabled={unavailable}
         render={
           <Button
             dir={dir}
             variant="secondary"
             {...triggerProps}
             className={withClassName("rai-range-trigger", triggerProps?.className)}
-            disabled={disabled}
+            disabled={unavailable}
           />
         }
       >
@@ -90,9 +103,9 @@ export function DateRangePicker({
         <div className="rai-range-actions">
           <Button
             size="sm"
-            disabled={!draft?.from || !draft.to}
+            disabled={!canApply}
             onClick={() => {
-              if (draft?.to) commit(draft);
+              if (canApply) commit(draft);
             }}
           >
             {labels?.apply ?? "Apply"}

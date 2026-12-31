@@ -1,7 +1,7 @@
 import { SearchIcon } from "lucide-react";
 import { Icon } from "../icon/icon";
 import { Input, type InputProps } from "../input/input";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type SearchInputProps = Omit<InputProps, "type" | "children">;
 

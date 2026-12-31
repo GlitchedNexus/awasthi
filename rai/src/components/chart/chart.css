@@ -40,6 +40,7 @@
 }
 .rai-chart-legend li {
   @apply inline-flex items-center gap-1.5;
+  overflow-wrap: anywhere;
 }
 .rai-chart-legend-detail {
   @apply text-rai-text-muted;
@@ -153,6 +154,12 @@
 }
 
 /* Table view */
+.rai-chart-table {
+  min-inline-size: 0;
+}
+.rai-chart-table td:first-child {
+  overflow-wrap: anywhere;
+}
 .rai-chart-table td:not(:first-child),
 .rai-chart-table th:not(:first-child) {
   text-align: end;

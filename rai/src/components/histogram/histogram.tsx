@@ -27,9 +27,13 @@ export function Histogram(props: HistogramProps) {
   const min = values.reduce((a, b) => Math.min(a, b), Infinity);
   const max = values.reduce((a, b) => Math.max(a, b), -Infinity);
   const count = values.length === 0 ? 0 : min === max ? 1 : bins;
-  const edges = Array.from({ length: count + 1 }, (_, i) =>
-    i === count ? max : min + (max - min) * (i / count),
-  );
+  const span = max - min;
+  const edges = Array.from({ length: count + 1 }, (_, i) => {
+    if (i === count) return max;
+    const fraction = i / count;
+    // Opposite finite extremes can overflow on subtraction. Interpolate the endpoints instead.
+    return Number.isFinite(span) ? min + span * fraction : min * (1 - fraction) + max * fraction;
+  });
   const counts = Array<number>(count).fill(0);
   for (const value of values) {
     // Upper bound search assigns exact interior boundaries to the bin on the right.

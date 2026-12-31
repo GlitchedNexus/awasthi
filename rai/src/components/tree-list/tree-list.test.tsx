@@ -3,13 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, test, vi } from "vite-plus/test";
 import { TreeList, type TreeListProps } from "../../index";
-import {
-  fileAccessors,
-  files,
-  moveNode,
-  withChildren,
-  type FileNode,
-} from "../../internal/tree/story-data";
+import { fileAccessors, files, moveNode, withChildren, type FileNode } from "../../fixtures/tree";
 
 type Props = Partial<TreeListProps<FileNode>>;
 

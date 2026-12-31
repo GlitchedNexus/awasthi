@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ScatterChart } from "./scatter-chart";
-import { builds } from "../chart/story-data";
+import { builds } from "../../fixtures/analytics";
 const meta = {
   title: "Data Visualization/Scatter Chart",
   component: ScatterChart,
@@ -27,3 +27,12 @@ export const Default: Story = {};
 export const SingleBuild: Story = { args: { data: builds.slice(0, 1) } };
 export const Table: Story = { args: { defaultView: "table" } };
 export const Empty: Story = { args: { data: [] } };
+export const Overlapping: Story = {
+  args: {
+    data: [
+      { name: "Build #7420", files: 12, seconds: 32 },
+      { name: "Build #7421", files: 12, seconds: 32 },
+      { name: "Build #7422", files: 16, seconds: 35 },
+    ],
+  },
+};

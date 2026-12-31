@@ -1,0 +1,6 @@
+.rai-template {
+  padding-block: var(--rai-gutter);
+}
+.rai-setup {
+  max-inline-size: 38rem;
+}

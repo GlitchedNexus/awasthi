@@ -20,3 +20,6 @@ export const RightToLeft: StoryObj<typeof meta> = {
     labels: { apply: "تطبيق", cancel: "إلغاء", clear: "مسح", placeholder: "اختر التواريخ" },
   },
 };
+export const BlockedDates: StoryObj<typeof meta> = {
+  args: { disabledDays: { dayOfWeek: [0, 6] }, label: "Weekday bookings" },
+};

@@ -13,3 +13,10 @@ export const Configuration: StoryObj<typeof meta> = {
     code: JSON.stringify({ name: "Design studio", members: 4, active: true }, null, 2),
   },
 };
+export const LongLine: StoryObj<typeof meta> = {
+  args: {
+    label: "Build output",
+    code: "Generated build report for the international workspace in reports/builds/latest.json",
+    hideCopy: true,
+  },
+};

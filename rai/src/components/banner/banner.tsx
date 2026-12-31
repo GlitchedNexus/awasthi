@@ -1,4 +1,4 @@
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Alert, type AlertProps } from "../alert/alert";
 import { Button } from "../button/button";
 import { XIcon } from "lucide-react";

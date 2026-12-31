@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { latencyByDay, signupsBySource } from "../chart/story-data";
+import { latencyByDay, signupsBySource } from "../../fixtures/charts";
 import { LineChart } from "./line-chart";
 
 type Day = (typeof latencyByDay)[number];

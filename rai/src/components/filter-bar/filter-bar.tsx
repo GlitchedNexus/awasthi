@@ -1,7 +1,7 @@
 import { useRef, type ComponentProps } from "react";
 import { Button } from "../button/button";
 import { SearchInput } from "../search-input/search-input";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 
 export type FilterBarProps = Omit<ComponentProps<"search">, "onChange" | "onReset"> & {
   /** Accessible name for the search region and input, also used as the placeholder. */

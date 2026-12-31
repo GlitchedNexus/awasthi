@@ -1,0 +1,3 @@
+# Keep the local Next.js consumer’s dependencies separate from Rai’s workspace.
+packages:
+  - "."

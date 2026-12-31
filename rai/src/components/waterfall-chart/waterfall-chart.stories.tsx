@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { WaterfallChart } from "./waterfall-chart";
-import { queueChanges } from "../chart/story-data";
+import { queueChanges } from "../../fixtures/analytics";
 const meta = {
   title: "Data Visualization/Waterfall Chart",
   component: WaterfallChart,
@@ -34,3 +34,4 @@ export const CrossingZero: Story = {
 export const Table: Story = { args: { defaultView: "table" } };
 export const Empty: Story = { args: { data: [] } };
 export const Textured: Story = { args: { texture: true } };
+export const NoOpeningBalance: Story = { args: { initial: undefined } };

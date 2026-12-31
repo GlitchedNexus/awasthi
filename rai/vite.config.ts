@@ -13,13 +13,31 @@ export default defineConfig({
     banner: { js: '"use client";' },
   },
   lint: {
-    plugins: ["typescript", "react", "jsx-a11y"],
+    plugins: ["typescript", "react", "jsx-a11y", "import"],
     categories: { correctness: "error" },
+    overrides: [
+      {
+        files: ["src/**/*.{ts,tsx}"],
+        rules: {
+          // ARC-007. Type-only dependencies disappear from the runtime graph.
+          "import/no-cycle": ["error", { ignoreTypes: true, ignoreExternal: true }],
+          "import/no-self-import": "error",
+        },
+      },
+    ],
     options: { typeAware: true, typeCheck: true },
-    ignorePatterns: ["test/consumer/**"],
+    // Consumer projects resolve Rai only after the package has been built.
+    ignorePatterns: ["test/consumer/**", "test/next/**", "test/package.test.ts"],
   },
   fmt: {
-    ignorePatterns: ["dist/**", "storybook-static/**", "test/consumer/dist/**"],
+    ignorePatterns: [
+      "dist/**",
+      "storybook-static/**",
+      "test/consumer/dist/**",
+      "test/next/.next/**",
+      "test/next/next-env.d.ts",
+      "test/next/pnpm-lock.yaml",
+    ],
   },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],

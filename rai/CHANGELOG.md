@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-31
+
+### Upgrading from 0.2.0
+
+- Existing component imports and props stay the same. All 82 component families are now Established.
+- `WaterfallChart` now throws a `RangeError` if the net change overflows, even when each running balance is finite. If your data approaches JavaScript’s numeric limits, rescale values before charting.
+
+### Added
+
+- Copy any of the six patterns or five template stories from Storybook’s **Code** panel into a React 19 project. Each example includes public Rai imports, its starting screen, sample data and required styles.
+- A standalone Rai archive lets you install the package from a local `.tgz` file. The release workflow checks the archive in Next.js and compares its integrity with npm’s publish preview.
+
+### Changed
+
+- AppSwitcher, Calendar, CodeBlock, ContextMenu, DateRangePicker, DonutChart, Histogram, PasswordInput, PinInput, ScatterChart, UserMenu and WaterfallChart moved from Preview to Established.
+- The [documentation](docs/README.md) now groups setup, foundations, styling, components and composition by task. Separate [pattern](docs/composition/patterns.md) and [template](docs/composition/templates.md) guides link to live examples and source files.
+
+### Fixed
+
+- Long app names truncate within the available width. Long chart legend and table labels wrap on narrow screens.
+- Overflowing code blocks receive keyboard focus for horizontal scrolling.
+- Disabling PasswordInput or its FieldRoot conceals the password and disables the visibility toggle. PinInput keeps the first digit visible when Firefox enters a complete code in one composition.
+- DateRangePicker respects `triggerProps.disabled`, closes when disabled and prevents applying a draft that includes newly blocked dates.
+- Histogram keeps bin boundaries finite across opposite numeric extremes.
+
+### Contributor tooling
+
+- Migrated tooling and integration tests to TypeScript. Added import boundary and public API checks, a local Next.js setup command and [release instructions](docs/contributing/releases.md).
+- Updated Vite+ to 1.12.0, pnpm to 12.29.0 and the transitive `ws` dependency to 8.23.4 for security fixes.
+
 ## 0.2.0 — 2026-12-30
 
 ### Upgrading from 0.1.0

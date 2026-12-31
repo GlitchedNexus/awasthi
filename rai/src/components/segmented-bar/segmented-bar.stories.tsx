@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { storageByType } from "../chart/story-data";
+import { storageByType } from "../../fixtures/charts";
 import { SegmentedBar } from "./segmented-bar";
 
 const bytes = (value: number) =>

@@ -1,7 +1,7 @@
 import { Meter as BaseMeter } from "@base-ui/react/meter";
 import { CircleAlertIcon, TriangleAlertIcon } from "lucide-react";
 import type { ComponentProps } from "react";
-import { withClassName } from "../../class-name";
+import { withClassName } from "../../internal/utils/class-name";
 import { Icon } from "../icon/icon";
 
 export type MeterProps = Omit<ComponentProps<typeof BaseMeter.Root>, "children"> & {
