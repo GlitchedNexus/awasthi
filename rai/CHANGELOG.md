@@ -7,6 +7,8 @@
 - Disabling PasswordInput or its FieldRoot conceals the password and disables the visibility toggle. PinInput now keeps the first slot visible when Firefox commits a complete code in one composition.
 - DonutChart, Histogram, ScatterChart and WaterfallChart moved from Preview to Established. No migration is required for existing finite data within the supported range.
 - Long legend and table labels wrap on narrow screens. Histogram keeps bin boundaries finite across opposite numeric extremes. WaterfallChart now throws a `RangeError` if the net change overflows. Rescale those values before charting.
+- Calendar, DateRangePicker and ContextMenu moved from Preview to Established with their existing APIs.
+- DateRangePicker now respects `triggerProps.disabled`, closes when disabled and prevents applying a draft that includes newly blocked dates.
 
 ## 0.2.0 — 2026-12-30
 

@@ -517,3 +517,56 @@ test("@cross-browser long donut labels stay readable on a narrow screen", async 
   await expect(page.getByRole("row", { name: "Archive 0 0%" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test("@cross-browser navigate leap day and discard a blocked booking", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 620 });
+  await open(page, "components-calendar--leap-month", "dark");
+  await page.getByRole("button", { name: /February 28,/ }).press("ArrowRight");
+  await expect(page.getByRole("button", { name: /February 29,/ })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: /March 1,/ })).toBeFocused();
+  await open(page, "components-date-range-picker--blocked-dates", "light");
+  const trigger = page.getByRole("button", { name: /Weekday bookings/ });
+  await trigger.click();
+  await page.getByRole("button", { name: /October 2,/ }).click();
+  await page.getByRole("button", { name: /October 5,/ }).click();
+  await expect(page.getByRole("button", { name: "Apply" })).toBeDisabled();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText("Select dates");
+});
+
+test("@cross-browser disabled context actions stay inactive near the viewport edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 360 });
+  await open(page, "components-context-menu--read-only-archive", "light");
+  const trigger = page.locator(".rai-context-trigger");
+  const bounds = await trigger.boundingBox();
+  if (!bounds) throw new Error("Missing menu trigger");
+  await trigger.click({ button: "right", position: { x: bounds.width - 3, y: bounds.height - 3 } });
+  const menu = page.getByRole("menu", { name: "File actions" });
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  const archive = menu.getByRole("menuitem", { name: "Archive" });
+  await expect(archive).toBeDisabled();
+  await archive.click({ force: true });
+  await expect(trigger).not.toContainText("Archived");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("@cross-browser the range dialog keeps its direction and localized controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 620 });
+  await open(page, "components-date-range-picker--right-to-left", "dark");
+  const trigger = page.getByRole("button", { name: /الفترة/ });
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "الفترة" });
+  await expect(dialog).toHaveCSS("direction", "rtl");
+  await expect(dialog.getByRole("button", { name: "تطبيق" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "مسح" })).toBeVisible();
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await dialog.getByRole("button", { name: "إلغاء" }).click();
+  await expect(trigger).toBeFocused();
+});
